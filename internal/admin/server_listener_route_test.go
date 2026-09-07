@@ -394,6 +394,38 @@ func TestRoutesEmitPaginationHeadersForKindScopedPagination(t *testing.T) {
 	}
 }
 
+func TestRouteKindFilteringDoesNotMutateCachedStreamRoutes(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t)
+	server.store.Publish(&ir.Snapshot{
+		GeneratedAt: time.Now().UTC(),
+		StreamRoutes: []ir.StreamRoute{
+			{Name: "b-tls", Namespace: "default", Kind: "TLS"},
+			{Name: "a-tcp", Namespace: "default", Kind: "TCP"},
+			{Name: "c-udp", Namespace: "ops", Kind: "UDP"},
+		},
+	})
+
+	var filtered routeListResponse
+	recorder := performRequest(t, server, http.MethodGet, "/v1/routes?kind=tls", &filtered)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", recorder.Code, recorder.Body.String())
+	}
+	if got := strings.Join(streamRouteKeys(filtered.Stream), ","); got != "default/b-tls" {
+		t.Fatalf("unexpected TLS-filtered stream routes: %s", got)
+	}
+
+	var routes routeListResponse
+	recorder = performRequest(t, server, http.MethodGet, "/v1/routes", &routes)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", recorder.Code, recorder.Body.String())
+	}
+	if got := strings.Join(streamRouteKeys(routes.Stream), ","); got != "default/a-tcp,default/b-tls,ops/c-udp" {
+		t.Fatalf("default stream route cache was mutated: %s", got)
+	}
+}
+
 func TestSnapshotHealthEndpointReportsCurrentSnapshotIdentity(t *testing.T) {
 	server := newTestServer(t)
 

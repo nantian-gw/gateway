@@ -18,6 +18,7 @@ type snapshotDetailIndexCache struct {
 type snapshotDetailIndex struct {
 	snapshot        *ir.Snapshot
 	listenerList    []ir.Listener
+	routeList       routeListResponse
 	visibleBackends []ir.BackendCluster
 	listeners       map[string]ir.Listener
 	backends        map[detailBackendKey]ir.BackendCluster
@@ -78,9 +79,11 @@ func buildSnapshotDetailIndex(snapshot *ir.Snapshot) *snapshotDetailIndex {
 
 	visible := visibleBackends(snapshot, false)
 	listeners := displayListeners(snapshot.Listeners)
+	routes := buildSnapshotRouteLists(snapshot)
 	index := &snapshotDetailIndex{
 		snapshot:        snapshot,
 		listenerList:    listeners,
+		routeList:       routes,
 		visibleBackends: append([]ir.BackendCluster(nil), visible...),
 		listeners:       make(map[string]ir.Listener, len(listeners)),
 		backends:        make(map[detailBackendKey]ir.BackendCluster, len(visible)),
@@ -149,6 +152,13 @@ func (i *snapshotDetailIndex) listenersList() []ir.Listener {
 		return nil
 	}
 	return i.listenerList
+}
+
+func (i *snapshotDetailIndex) routeLists() routeListResponse {
+	if i == nil {
+		return newRouteListResponse()
+	}
+	return i.routeList
 }
 
 func (i *snapshotDetailIndex) visibleBackendList() []ir.BackendCluster {

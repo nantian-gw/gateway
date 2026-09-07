@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/nantian-gw/gateway/internal/infrastructure"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"github.com/nantian-gw/gateway/internal/infrastructure"
 )
 
 type infrastructureSortField string
@@ -176,7 +176,7 @@ func sortInfrastructureResources(
 	order sortOrder,
 ) {
 	sort.Slice(items, func(i, j int) bool {
-		return orderedLess(order, compareInfrastructureResources(field, items[i], items[j])...)
+		return orderedLess(order, compareInfrastructureResources(field, items[i], items[j]))
 	})
 }
 
@@ -184,48 +184,48 @@ func compareInfrastructureResources(
 	field infrastructureSortField,
 	left infrastructure.InfrastructureResource,
 	right infrastructure.InfrastructureResource,
-) []int {
+) int {
 	switch field {
 	case infrastructureSortByRole:
-		return []int{
+		return firstNonZero(
 			strings.Compare(left.Role, right.Role),
 			compareInt(infrastructureStateRank(left.State), infrastructureStateRank(right.State)),
 			strings.Compare(left.Kind, right.Kind),
 			strings.Compare(left.Namespace, right.Namespace),
 			strings.Compare(left.Name, right.Name),
-		}
+		)
 	case infrastructureSortByKind:
-		return []int{
+		return firstNonZero(
 			strings.Compare(left.Kind, right.Kind),
 			compareInt(infrastructureStateRank(left.State), infrastructureStateRank(right.State)),
 			strings.Compare(left.Role, right.Role),
 			strings.Compare(left.Namespace, right.Namespace),
 			strings.Compare(left.Name, right.Name),
-		}
+		)
 	case infrastructureSortByNamespace:
-		return []int{
+		return firstNonZero(
 			strings.Compare(left.Namespace, right.Namespace),
 			strings.Compare(left.Name, right.Name),
 			compareInt(infrastructureStateRank(left.State), infrastructureStateRank(right.State)),
 			strings.Compare(left.Role, right.Role),
 			strings.Compare(left.Kind, right.Kind),
-		}
+		)
 	case infrastructureSortByName:
-		return []int{
+		return firstNonZero(
 			strings.Compare(left.Name, right.Name),
 			strings.Compare(left.Namespace, right.Namespace),
 			compareInt(infrastructureStateRank(left.State), infrastructureStateRank(right.State)),
 			strings.Compare(left.Role, right.Role),
 			strings.Compare(left.Kind, right.Kind),
-		}
+		)
 	default:
-		return []int{
+		return firstNonZero(
 			compareInt(infrastructureStateRank(left.State), infrastructureStateRank(right.State)),
 			strings.Compare(left.Role, right.Role),
 			strings.Compare(left.Kind, right.Kind),
 			strings.Compare(left.Namespace, right.Namespace),
 			strings.Compare(left.Name, right.Name),
-		}
+		)
 	}
 }
 
