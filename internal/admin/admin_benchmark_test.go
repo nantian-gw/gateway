@@ -27,6 +27,7 @@ func BenchmarkFilterRoutesQueryRouteFanout(b *testing.B) {
 			b.ReportAllocs()
 
 			snapshot := adminBenchmarkSnapshot(routeCount)
+			index := buildSnapshotDetailIndex(snapshot)
 			query := url.Values{
 				"kind":   []string{"http"},
 				"sort":   []string{"name"},
@@ -37,7 +38,7 @@ func BenchmarkFilterRoutesQueryRouteFanout(b *testing.B) {
 
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				response, _, err := filterRoutes(snapshot, query, 0)
+				response, _, err := filterRouteLists(index.routeLists(), query, 0)
 				if err != nil {
 					b.Fatalf("filterRoutes returned error: %v", err)
 				}

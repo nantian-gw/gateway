@@ -41,6 +41,16 @@ func TestSnapshotDetailIndexCacheReusesSnapshotAndRefreshesOnPublish(t *testing.
 	if listedWeb.Name == "" || listedWeb.Address != "192.0.2.10" {
 		t.Fatalf("unexpected indexed listener list %v: %+v", listenerNames(listenerList), listenerList)
 	}
+	routeLists := first.routeLists()
+	if len(routeLists.HTTP) != 1 || routeLists.HTTP[0].Name != "web" {
+		t.Fatalf("unexpected indexed HTTP route list: %+v", routeLists.HTTP)
+	}
+	if len(routeLists.GRPC) != 1 || routeLists.GRPC[0].Name != "grpc" {
+		t.Fatalf("unexpected indexed GRPC route list: %+v", routeLists.GRPC)
+	}
+	if len(routeLists.Stream) != 1 || routeLists.Stream[0].Name != "passthrough" {
+		t.Fatalf("unexpected indexed stream route list: %+v", routeLists.Stream)
+	}
 
 	backend, ok := first.backend("default", "api:80")
 	if !ok || backend.Name != "api:80" || backend.Namespace != "default" {
@@ -93,6 +103,10 @@ func TestSnapshotDetailIndexCacheReusesSnapshotAndRefreshesOnPublish(t *testing.
 	}
 	if got := refreshed.listenersList(); len(got) != 1 || got[0].Name != "edge" {
 		t.Fatalf("unexpected refreshed listener list: %+v", got)
+	}
+	routeLists = refreshed.routeLists()
+	if len(routeLists.HTTP) != 1 || routeLists.HTTP[0].Name != "edge" {
+		t.Fatalf("unexpected refreshed route list: %+v", routeLists)
 	}
 }
 

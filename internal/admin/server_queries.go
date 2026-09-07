@@ -42,7 +42,8 @@ func (s *Server) handleListenerDetail(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleRoutes(w http.ResponseWriter, r *http.Request) {
-	items, meta, err := filterRoutes(s.store.Current(), r.URL.Query(), s.maxListItems)
+	index := s.snapshotDetailIndex(s.store.Current())
+	items, meta, err := filterRouteLists(index.routeLists(), r.URL.Query(), s.maxListItems)
 	if err != nil {
 		s.respondQueryError(w, err)
 		return

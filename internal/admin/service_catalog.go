@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 type ServiceCatalogEntry struct {
@@ -231,14 +231,18 @@ func sortServiceCatalogEntries(items []ServiceCatalogEntry, field serviceCatalog
 		case serviceCatalogSortByName:
 			return orderedLess(
 				order,
-				strings.Compare(left.Name, right.Name),
-				strings.Compare(left.Namespace, right.Namespace),
+				firstNonZero(
+					strings.Compare(left.Name, right.Name),
+					strings.Compare(left.Namespace, right.Namespace),
+				),
 			)
 		default:
 			return orderedLess(
 				order,
-				strings.Compare(left.Namespace, right.Namespace),
-				strings.Compare(left.Name, right.Name),
+				firstNonZero(
+					strings.Compare(left.Namespace, right.Namespace),
+					strings.Compare(left.Name, right.Name),
+				),
 			)
 		}
 	})
