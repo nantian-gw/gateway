@@ -4,12 +4,14 @@ import (
 	"net/http"
 	"runtime"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	dto "github.com/prometheus/client_model/go"
+	"google.golang.org/protobuf/proto"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
 )
 
@@ -399,7 +401,9 @@ func metricsGatherer(metrics *Metrics) prometheus.Gatherer {
 		ctrlmetrics.Registry,
 		defaultRuntimeCollectorsRegistry(),
 	)
-	return deduplicatingGatherer{gatherers: gatherers}
+	return canonicalAliasGatherer{
+		source: deduplicatingGatherer{gatherers: gatherers},
+	}
 }
 
 func metricsHandlerForGatherer(gatherer prometheus.Gatherer) http.Handler {
@@ -447,6 +451,67 @@ func (g deduplicatingGatherer) Gather() ([]*dto.MetricFamily, error) {
 	}
 
 	return families, errs.MaybeUnwrap()
+}
+
+type canonicalAliasGatherer struct {
+	source prometheus.Gatherer
+}
+
+func (g canonicalAliasGatherer) Gather() ([]*dto.MetricFamily, error) {
+	families, err := g.source.Gather()
+	seen := make(map[string]struct{}, len(families)*2)
+	for _, family := range families {
+		if family == nil {
+			continue
+		}
+		name := family.GetName()
+		if name != "" {
+			seen[name] = struct{}{}
+		}
+	}
+
+	out := make([]*dto.MetricFamily, 0, len(families)*2)
+	out = append(out, families...)
+	for _, family := range families {
+		if family == nil {
+			continue
+		}
+		aliasName, ok := canonicalMetricAliasName(family.GetName())
+		if !ok {
+			continue
+		}
+		if _, exists := seen[aliasName]; exists {
+			continue
+		}
+		alias, ok := proto.Clone(family).(*dto.MetricFamily)
+		if !ok {
+			continue
+		}
+		alias.Name = proto.String(aliasName)
+		seen[aliasName] = struct{}{}
+		out = append(out, alias)
+	}
+
+	return out, err
+}
+
+func canonicalMetricAliasName(name string) (string, bool) {
+	switch {
+	case name == "":
+		return "", false
+	case strings.HasPrefix(name, "nantian_gw_"):
+		return "", false
+	case strings.HasPrefix(name, "nantian_gateway_controlplane_"):
+		return "nantian_gw_controlplane_" + strings.TrimPrefix(name, "nantian_gateway_controlplane_"), true
+	case strings.HasPrefix(name, "nantian_gateway_snapshot_"):
+		return "nantian_gw_controlplane_snapshot_" + strings.TrimPrefix(name, "nantian_gateway_snapshot_"), true
+	case name == "nantian_gateway_build_info":
+		return "nantian_gw_controlplane_build_info", true
+	case strings.HasPrefix(name, "nantian_controlplane_"):
+		return "nantian_gw_controlplane_" + strings.TrimPrefix(name, "nantian_controlplane_"), true
+	default:
+		return "", false
+	}
 }
 
 func defaultRuntimeCollectorsRegistry() *prometheus.Registry {
