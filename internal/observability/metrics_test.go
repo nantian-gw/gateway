@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	translatormetrics "github.com/nantian-gw/gateway/internal/translator/shared"
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
@@ -127,6 +128,47 @@ func TestHandlerExposesCustomMetricValuesAndPrometheusContentType(t *testing.T) 
 		if !strings.Contains(body, sample) {
 			t.Fatalf("expected metric sample %q in response body", sample)
 		}
+	}
+}
+
+func TestHandlerExposesCanonicalMetricAliases(t *testing.T) {
+	metrics := NewMetrics()
+	metrics.BuildsTotal.Inc()
+	metrics.SnapshotBuildDurationSeconds.Observe(0.02)
+	metrics.AdminAPIRequestsTotal.WithLabelValues(http.MethodGet, "summary", "2xx").Add(2)
+	metrics.XDSActiveStreams.Set(3)
+
+	resource := fmt.Sprintf("alias_test_%d", time.Now().UnixNano())
+	translatormetrics.RecordTranslationError(resource)
+
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodGet, "/metrics", http.NoBody)
+	Handler(metrics).ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("expected status %d, got %d, body=%q", http.StatusOK, recorder.Code, recorder.Body.String())
+	}
+
+	body := recorder.Body.String()
+	for _, sample := range []string{
+		"\nnantian_gateway_snapshot_builds_total 1",
+		"\nnantian_gw_controlplane_snapshot_builds_total 1",
+		"\nnantian_gateway_snapshot_build_duration_seconds_count 1",
+		"\nnantian_gw_controlplane_snapshot_build_duration_seconds_count 1",
+		"\nnantian_gateway_controlplane_admin_requests_total{method=\"GET\",route=\"summary\",status_class=\"2xx\"} 2",
+		"\nnantian_gw_controlplane_admin_requests_total{method=\"GET\",route=\"summary\",status_class=\"2xx\"} 2",
+		"\nnantian_gateway_controlplane_xds_active_streams 3",
+		"\nnantian_gw_controlplane_xds_active_streams 3",
+		fmt.Sprintf("\nnantian_controlplane_translator_errors_total{resource=\"%s\"} 1", resource),
+		fmt.Sprintf("\nnantian_gw_controlplane_translator_errors_total{resource=\"%s\"} 1", resource),
+	} {
+		if !strings.Contains(body, sample) {
+			t.Fatalf("expected metric sample %q in response body", sample)
+		}
+	}
+
+	if strings.Contains(body, "nantian_gw_controlplane_go_threads") {
+		t.Fatal("runtime go_* metrics must not receive controlplane aliases")
 	}
 }
 

@@ -1,6 +1,9 @@
 package shared
 
-import "github.com/prometheus/client_golang/prometheus"
+import (
+	"github.com/prometheus/client_golang/prometheus"
+	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
+)
 
 var (
 	MetricTranslationErrors = prometheus.NewCounterVec(
@@ -21,8 +24,8 @@ var (
 )
 
 func init() {
-	prometheus.MustRegister(MetricTranslationErrors)
-	prometheus.MustRegister(MetricTranslationDuration)
+	ctrlmetrics.Registry.MustRegister(MetricTranslationErrors)
+	ctrlmetrics.Registry.MustRegister(MetricTranslationDuration)
 }
 
 func RecordTranslationError(resource string) {
