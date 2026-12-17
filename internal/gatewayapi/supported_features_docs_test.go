@@ -99,20 +99,10 @@ func TestUpstreamMatrixFeaturesCoverGatewayAPIFeatureSets(t *testing.T) {
 			expected.Insert(string(feature.Name))
 		}
 	}
-	for _, featureSet := range []sets.Set[gatewayfeatures.Feature]{
-		gatewayfeatures.GatewayExtendedFeatures,
-		gatewayfeatures.GRPCRouteExtendedFeatures,
-		gatewayfeatures.HTTPRouteExtendedFeatures,
-		gatewayfeatures.TLSRouteExtendedFeatures,
-		gatewayfeatures.MeshExtendedFeatures,
-		gatewayfeatures.BackendTLSPolicyExtendedFeatures,
-	} {
-		for feature := range featureSet {
+	for _, featureSet := range upstreamFeatureSets() {
+		for _, feature := range featureSet.features {
 			expected.Insert(string(feature.Name))
 		}
-	}
-	for name := range gatewayfeatures.UDPRouteFeatures {
-		expected.Insert(string(name))
 	}
 
 	actual := upstreamMatrixFeatures()
@@ -194,7 +184,7 @@ func parseNantianSpecificDeclarations(t *testing.T, content string) map[string]b
 		if !strings.HasPrefix(line, "- ") {
 			continue
 		}
-		for _, match := range backtickNamePattern.FindAllStringSubmatch(line, -1) {
+		if match := backtickNamePattern.FindStringSubmatch(line); len(match) == 2 {
 			out[match[1]] = true
 		}
 	}
@@ -226,27 +216,36 @@ func splitMarkdownRow(line string) []string {
 	return cells
 }
 
+type upstreamFeatureSet struct {
+	group    string
+	features []gatewayfeatures.Feature
+}
+
+func upstreamFeatureSets() []upstreamFeatureSet {
+	udpRouteFeatures := make([]gatewayfeatures.Feature, 0, len(gatewayfeatures.UDPRouteFeatures))
+	for _, feature := range gatewayfeatures.UDPRouteFeatures {
+		udpRouteFeatures = append(udpRouteFeatures, feature)
+	}
+	return []upstreamFeatureSet{
+		{group: "Gateway ext", features: gatewayfeatures.GatewayExtendedFeatures.UnsortedList()},
+		{group: "GRPCRoute ext", features: gatewayfeatures.GRPCRouteExtendedFeatures.UnsortedList()},
+		{group: "HTTPRoute ext", features: gatewayfeatures.HTTPRouteExtendedFeatures.UnsortedList()},
+		{group: "TLSRoute ext", features: gatewayfeatures.TLSRouteExtendedFeatures.UnsortedList()},
+		{group: "Mesh ext", features: gatewayfeatures.MeshExtendedFeatures.UnsortedList()},
+		{group: "BackendTLSPolicy ext", features: gatewayfeatures.BackendTLSPolicyExtendedFeatures.UnsortedList()},
+		{group: "UDPRoute", features: udpRouteFeatures},
+	}
+}
+
 func upstreamMatrixFeatures() map[string]upstreamFeatureDoc {
 	out := map[string]upstreamFeatureDoc{}
-	add := func(group string, feature gatewayfeatures.Feature) {
-		out[string(feature.Name)] = upstreamFeatureDoc{
-			group:   group,
-			channel: string(feature.Channel),
+	for _, featureSet := range upstreamFeatureSets() {
+		for _, feature := range featureSet.features {
+			out[string(feature.Name)] = upstreamFeatureDoc{
+				group:   featureSet.group,
+				channel: string(feature.Channel),
+			}
 		}
-	}
-	addSet := func(group string, features sets.Set[gatewayfeatures.Feature]) {
-		for _, feature := range features.UnsortedList() {
-			add(group, feature)
-		}
-	}
-	addSet("Gateway ext", gatewayfeatures.GatewayExtendedFeatures)
-	addSet("GRPCRoute ext", gatewayfeatures.GRPCRouteExtendedFeatures)
-	addSet("HTTPRoute ext", gatewayfeatures.HTTPRouteExtendedFeatures)
-	addSet("TLSRoute ext", gatewayfeatures.TLSRouteExtendedFeatures)
-	addSet("Mesh ext", gatewayfeatures.MeshExtendedFeatures)
-	addSet("BackendTLSPolicy ext", gatewayfeatures.BackendTLSPolicyExtendedFeatures)
-	for _, feature := range gatewayfeatures.UDPRouteFeatures {
-		add("UDPRoute", feature)
 	}
 	return out
 }
