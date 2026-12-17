@@ -488,10 +488,12 @@ func deltaSecretResources(snap *ir.Snapshot, addedChanged []string) ([]*controlv
 			continue
 		}
 		proto := &controlv1.SecretMaterial{
-			Namespace: item.Namespace,
-			Name:      item.Name,
-			CertPem:   item.CertPEM,
-			KeyPem:    item.KeyPEM,
+			Namespace:        item.Namespace,
+			Name:             item.Name,
+			CertPem:          item.CertPEM,
+			KeyPem:           item.KeyPEM,
+			Htpasswd:         item.Htpasswd,
+			OidcClientSecret: item.OIDCClientSecret,
 		}
 		if r := resourceToDelta(item.Name, ResourceVersion(item), proto); r != nil {
 			resources = append(resources, r)

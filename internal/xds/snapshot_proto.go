@@ -191,10 +191,12 @@ func toProtoSnapshotWithLogger(snapshot *ir.Snapshot, logger *slog.Logger) *cont
 		// In production, the xDS channel must be encrypted with gRPC TLS
 		// (grpcTLS.enabled=true) to protect keys in transit.
 		out.Secrets = append(out.Secrets, &controlv1.SecretMaterial{
-			Namespace: item.Namespace,
-			Name:      item.Name,
-			CertPem:   item.CertPEM,
-			KeyPem:    item.KeyPEM,
+			Namespace:        item.Namespace,
+			Name:             item.Name,
+			CertPem:          item.CertPEM,
+			KeyPem:           item.KeyPEM,
+			Htpasswd:         item.Htpasswd,
+			OidcClientSecret: item.OIDCClientSecret,
 		})
 	}
 

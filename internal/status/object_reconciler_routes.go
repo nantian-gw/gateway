@@ -2,6 +2,7 @@ package status
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	corev1 "k8s.io/api/core/v1"
@@ -21,6 +22,7 @@ import (
 	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
+	"github.com/nantian-gw/gateway/internal/translator/backends"
 )
 
 func (r *Reconciler) ReconcileHTTPRouteObject(ctx context.Context, key client.ObjectKey) error {
@@ -535,19 +537,95 @@ func (r *Reconciler) reconcileSecurityPolicyObject(ctx context.Context, key clie
 	}
 
 	desired := obj.DeepCopy()
-	desired.Status.Conditions = []metav1.Condition{
-		{
-			Type:               constants.StrAccepted,
-			Status:             metav1.ConditionTrue,
-			Reason:             constants.StrAccepted,
-			Message:            "SecurityPolicy is accepted by nantian-gw",
-			ObservedGeneration: obj.Generation,
-			LastTransitionTime: metav1.Now(),
-		},
+	condition := metav1.Condition{
+		Type:               constants.StrAccepted,
+		Status:             metav1.ConditionTrue,
+		Reason:             constants.StrAccepted,
+		Message:            "SecurityPolicy is accepted by nantian-gw",
+		ObservedGeneration: obj.Generation,
+		LastTransitionTime: metav1.Now(),
 	}
+	if reason, message := r.securityPolicySecretIssue(ctx, &obj); reason != "" {
+		condition.Status = metav1.ConditionFalse
+		condition.Reason = reason
+		condition.Message = message
+	}
+	desired.Status.Conditions = []metav1.Condition{condition}
 
 	if apiequality.Semantic.DeepEqual(obj.Status, desired.Status) {
 		return nil
 	}
+	if condition.Status == metav1.ConditionFalse {
+		r.recorder.Eventf(&obj, corev1.EventTypeWarning, condition.Reason, "%s", condition.Message)
+	}
 	return r.client.Status().Patch(ctx, desired, client.MergeFrom(&obj))
+}
+
+type securityPolicySecretRef struct {
+	field      string
+	secretName string
+	key        string
+}
+
+func (r *Reconciler) securityPolicySecretIssue(
+	ctx context.Context,
+	obj *securitypolicy.SecurityPolicy,
+) (string, string) {
+	if obj.Spec.AuthN == nil {
+		return "", ""
+	}
+
+	var refs []securityPolicySecretRef
+	if obj.Spec.AuthN.BasicAuth != nil && obj.Spec.AuthN.BasicAuth.HtpasswdRef != "" {
+		refs = append(refs, securityPolicySecretRef{
+			field:      "authn.basicAuth.htpasswdRef",
+			secretName: obj.Spec.AuthN.BasicAuth.HtpasswdRef,
+			key:        backends.SecretKeyHtpasswd,
+		})
+	}
+	if obj.Spec.AuthN.OIDC != nil {
+		if obj.Spec.AuthN.OIDC.ClientSecretRef != "" {
+			refs = append(refs, securityPolicySecretRef{
+				field:      "authn.oidc.clientSecretRef",
+				secretName: obj.Spec.AuthN.OIDC.ClientSecretRef,
+				key:        backends.SecretKeyClientSecret,
+			})
+		}
+		if obj.Spec.AuthN.OIDC.SessionSigningKeyRef != "" {
+			refs = append(refs, securityPolicySecretRef{
+				field:      "authn.oidc.sessionSigningKeyRef",
+				secretName: obj.Spec.AuthN.OIDC.SessionSigningKeyRef,
+				key:        backends.SecretKeySessionSigningKey,
+			})
+		}
+	}
+
+	for _, ref := range refs {
+		var secret corev1.Secret
+		key := client.ObjectKey{Namespace: obj.Namespace, Name: ref.secretName}
+		if err := r.reader.Get(ctx, key, &secret); err != nil {
+			if apierrors.IsNotFound(err) {
+				return "SecretNotFound", fmt.Sprintf(
+					"referenced Secret %q for %s was not found",
+					ref.secretName,
+					ref.field,
+				)
+			}
+			return "SecretUnreadable", fmt.Sprintf(
+				"referenced Secret %q for %s could not be read: %v",
+				ref.secretName,
+				ref.field,
+				err,
+			)
+		}
+		if len(secret.Data[ref.key]) == 0 {
+			return "SecretKeyMissing", fmt.Sprintf(
+				"referenced Secret %q for %s does not contain a non-empty %q key",
+				ref.secretName,
+				ref.field,
+				ref.key,
+			)
+		}
+	}
+	return "", ""
 }

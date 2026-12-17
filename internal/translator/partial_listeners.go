@@ -7,12 +7,15 @@ import (
 
 	"golang.org/x/sync/errgroup"
 	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/api/meta"
+	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/translator/backends"
 	"github.com/nantian-gw/gateway/internal/translator/policies"
@@ -61,13 +64,29 @@ func (t *Translator) BuildGatewayListenersForSnapshot(
 	listenerSets = mergeListenerSetLists(listenerSets, referencedListenerSets)
 
 	var (
-		supportObjects  translatorSupportObjects
-		referenceGrants []gatewayv1beta1.ReferenceGrant
+		supportObjects   translatorSupportObjects
+		referenceGrants  []gatewayv1beta1.ReferenceGrant
+		securityPolicies []securitypolicy.SecurityPolicy
 	)
 	group, groupCtx := errgroup.WithContext(ctx)
 	group.Go(func() error {
+		var list securitypolicy.SecurityPolicyList
+		if err := cl.List(groupCtx, &list); err != nil {
+			if !meta.IsNoMatchError(err) && !runtime.IsNotRegisteredError(err) {
+				return err
+			}
+			return nil
+		}
+		securityPolicies = list.Items
+		return nil
+	})
+	if err := group.Wait(); err != nil {
+		return nil, err
+	}
+	group, groupCtx = errgroup.WithContext(ctx)
+	group.Go(func() error {
 		var err error
-		supportObjects, err = t.loadSupportObjects(groupCtx, cl, gateways, listenerSets, nil, nil, nil, nil, nil, nil)
+		supportObjects, err = t.loadSupportObjects(groupCtx, cl, gateways, listenerSets, nil, nil, nil, nil, nil, nil, securityPolicies)
 		return err
 	})
 	group.Go(func() error {
@@ -95,7 +114,7 @@ func (t *Translator) BuildGatewayListenersForSnapshot(
 		}
 		updated = ApplyPartialSnapshot(current, nil, listeners)
 	}
-	secrets := rebuildGatewaySecretMaterials(current.Secrets, listeners, gatewayKeys, supportObjects.secrets)
+	secrets := rebuildGatewaySecretMaterials(current.Secrets, listeners, gatewayKeys, supportObjects.secrets, securityPolicies)
 	updated = ApplyPartialSnapshotWithSecrets(updated, nil, listeners, secrets)
 	t.injectFallbackCertificates(ctx, cl, updated)
 	return updated, nil
@@ -487,10 +506,15 @@ func rebuildGatewaySecretMaterials(
 	updatedListeners []ir.Listener,
 	gatewayKeys []client.ObjectKey,
 	secrets []corev1.Secret,
+	securityPolicies []securitypolicy.SecurityPolicy,
 ) []ir.SecretMaterial {
-	updated := gatewaySecretMaterialKeysFromListeners(updatedListeners, gatewayKeys)
-	referenced := listenerSecretMaterialKeys(updatedListeners)
-	replacements := filterSecretMaterialsByKeys(backends.TranslateSecrets(secrets), updated)
+	policyKeys := securityPolicySecretKeySet(securityPolicies)
+	refreshed := gatewaySecretMaterialKeysFromListeners(updatedListeners, gatewayKeys)
+	for key := range policyKeys {
+		refreshed[key] = struct{}{}
+	}
+	referenced := secretMaterialKeepKeys(updatedListeners, securityPolicies)
+	replacements := filterSecretMaterialsByKeys(backends.TranslateSecrets(secrets), refreshed)
 	replacementKeys := make(map[string]struct{}, len(replacements))
 	for _, secret := range replacements {
 		replacementKeys[shared.BackendObjectKey(secret.Namespace, secret.Name)] = struct{}{}
@@ -505,10 +529,24 @@ func rebuildGatewaySecretMaterials(
 		if _, replace := replacementKeys[key]; replace {
 			continue
 		}
+		if _, refreshedKey := refreshed[key]; refreshedKey {
+			continue
+		}
 		out = append(out, secret)
 	}
 	out = append(out, replacements...)
 	return out
+}
+
+func secretMaterialKeepKeys(
+	listeners []ir.Listener,
+	securityPolicies []securitypolicy.SecurityPolicy,
+) map[string]struct{} {
+	keys := listenerSecretMaterialKeys(listeners)
+	for key := range securityPolicySecretKeySet(securityPolicies) {
+		keys[key] = struct{}{}
+	}
+	return keys
 }
 
 func listenerSecretMaterialKeys(listeners []ir.Listener) map[string]struct{} {

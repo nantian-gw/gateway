@@ -205,6 +205,13 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 		return nil, err
 	}
 
+	var securityPolicyList securitypolicy.SecurityPolicyList
+	if err := cl.List(ctx, &securityPolicyList); err != nil &&
+		!meta.IsNoMatchError(err) && !runtime.IsNotRegisteredError(err) {
+		return nil, err
+	}
+	securityPolicies = securityPolicyList.Items
+
 	group, groupCtx := errgroup.WithContext(ctx)
 	group.Go(func() error {
 		var err error
@@ -224,6 +231,7 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 			udpRoutes.Items,
 			tlsRoutes.Items,
 			nil,
+			securityPolicies,
 		)
 		return err
 	})
@@ -346,17 +354,6 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 			return nil
 		}
 		routePolicies = list.Items
-		return nil
-	})
-	group.Go(func() error {
-		var list securitypolicy.SecurityPolicyList
-		if err := cl.List(groupCtx, &list); err != nil {
-			if !meta.IsNoMatchError(err) && !runtime.IsNotRegisteredError(err) {
-				return err
-			}
-			return nil
-		}
-		securityPolicies = list.Items
 		return nil
 	})
 	group.Go(func() error {
@@ -595,7 +592,7 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 	policies.AttachRoutes(snapshot, filteredGateways, supportObjects.namespaces, listenerSets.Items, gatewayAllowsListenerSet, mergeListenerSetListeners)
 	snapshot.Secrets = filterSecretMaterialsByKeys(
 		backends.TranslateSecrets(supportObjects.secrets),
-		listenerSecretMaterialKeys(snapshot.Listeners),
+		secretMaterialKeepKeys(snapshot.Listeners, securityPolicies),
 	)
 	t.injectFallbackCertificates(ctx, cl, snapshot)
 	if err := t.limits.ValidateSnapshot(snapshot); err != nil {

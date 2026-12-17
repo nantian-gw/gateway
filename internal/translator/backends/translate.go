@@ -278,18 +278,36 @@ func TranslateServiceImportBackends(
 	return out
 }
 
+// Secret data keys for SecurityPolicy auth material. TLS Secrets use
+// tls.crt/tls.key; BasicAuth htpasswd, OIDC client secrets, and OIDC session
+// signing keys are read from these dedicated keys regardless of Secret type.
+const (
+	SecretKeyHtpasswd          = "htpasswd"
+	SecretKeyClientSecret      = "client-secret"
+	SecretKeySessionSigningKey = "session-signing-key"
+)
+
 func TranslateSecrets(secrets []corev1.Secret) []ir.SecretMaterial {
 	out := make([]ir.SecretMaterial, 0)
 	for _, secret := range secrets {
-		if secret.Type != corev1.SecretTypeTLS {
-			continue
-		}
-		out = append(out, ir.SecretMaterial{
+		material := ir.SecretMaterial{
 			Namespace: secret.Namespace,
 			Name:      secret.Name,
-			CertPEM:   string(secret.Data["tls.crt"]),
-			KeyPEM:    string(secret.Data["tls.key"]),
-		})
+		}
+		if secret.Type == corev1.SecretTypeTLS {
+			material.CertPEM = string(secret.Data["tls.crt"])
+			material.KeyPEM = string(secret.Data["tls.key"])
+		}
+		if value, ok := secret.Data[SecretKeyHtpasswd]; ok {
+			material.Htpasswd = string(value)
+		}
+		if value, ok := secret.Data[SecretKeyClientSecret]; ok {
+			material.OIDCClientSecret = string(value)
+		}
+		if value, ok := secret.Data[SecretKeySessionSigningKey]; ok && material.KeyPEM == "" {
+			material.KeyPEM = string(value)
+		}
+		out = append(out, material)
 	}
 
 	return out
