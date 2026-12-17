@@ -48,22 +48,26 @@ func toProtoAuthN(cfg *ir.SecurityAuthNConfig) *controlv1.SecurityAuthNConfig {
 		return nil
 	}
 	out := &controlv1.SecurityAuthNConfig{}
-	if cfg.JWT != nil {
+	if cfg.JWT != nil && len(cfg.JWT.Issuers) > 0 {
 		out.Jwt = &controlv1.JwtAuthConfig{
-			Issuers: []*controlv1.JwtIssuer{{
-				Issuer:       cfg.JWT.Issuer,
-				JwksUrl:      cfg.JWT.JwksURL,
-				Audience:     cfg.JWT.Audience,
-				HeaderName:   cfg.JWT.HeaderName,
-				TokenPrefix:  cfg.JWT.TokenPrefix,
-				CacheTtlSecs: cfg.JWT.CacheTTLSecs,
-			}},
+			Issuers: make([]*controlv1.JwtIssuer, 0, len(cfg.JWT.Issuers)),
 		}
-		for _, ch := range cfg.JWT.ClaimsToHeader {
-			if out.Jwt.Issuers[0].ClaimsToHeaders == nil {
-				out.Jwt.Issuers[0].ClaimsToHeaders = make(map[string]string, len(cfg.JWT.ClaimsToHeader))
+		for _, issuer := range cfg.JWT.Issuers {
+			pb := &controlv1.JwtIssuer{
+				Issuer:       issuer.Issuer,
+				JwksUrl:      issuer.JwksURL,
+				Audience:     issuer.Audience,
+				HeaderName:   issuer.HeaderName,
+				TokenPrefix:  issuer.TokenPrefix,
+				CacheTtlSecs: issuer.CacheTTLSecs,
 			}
-			out.Jwt.Issuers[0].ClaimsToHeaders[ch.Claim] = ch.Header
+			if len(issuer.ClaimsToHeader) > 0 {
+				pb.ClaimsToHeaders = make(map[string]string, len(issuer.ClaimsToHeader))
+				for _, ch := range issuer.ClaimsToHeader {
+					pb.ClaimsToHeaders[ch.Claim] = ch.Header
+				}
+			}
+			out.Jwt.Issuers = append(out.Jwt.Issuers, pb)
 		}
 	}
 	if cfg.OIDC != nil {

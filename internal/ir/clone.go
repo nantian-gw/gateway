@@ -350,6 +350,17 @@ func (c SecurityAuthZConfig) Clone() SecurityAuthZConfig {
 
 func (c JwtAuthConfig) Clone() JwtAuthConfig {
 	cloned := c
+	if c.Issuers != nil {
+		cloned.Issuers = make([]JwtIssuerConfig, len(c.Issuers))
+		for i, issuer := range c.Issuers {
+			cloned.Issuers[i] = issuer.Clone()
+		}
+	}
+	return cloned
+}
+
+func (c JwtIssuerConfig) Clone() JwtIssuerConfig {
+	cloned := c
 	cloned.ClaimsToHeader = append([]ClaimToHeader(nil), c.ClaimsToHeader...)
 	return cloned
 }
