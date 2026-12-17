@@ -166,10 +166,18 @@ func TestReconcileSecurityPolicyObjectWritesAcceptedCondition(t *testing.T) {
 		WithStatusSubresource(&securitypolicy.SecurityPolicy{}).
 		WithObjects(
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "default"}},
+			&gatewayv1.Gateway{
+				ObjectMeta: metav1.ObjectMeta{Name: "gw", Namespace: "default"},
+			},
 			&securitypolicy.SecurityPolicy{
 				ObjectMeta: metav1.ObjectMeta{Name: "my-sp", Namespace: "default", Generation: 1},
 				Spec: securitypolicy.SecurityPolicySpec{
-					TargetRefs: []gatewayv1.LocalPolicyTargetReference{},
+					TargetRefs: []gatewayv1.LocalPolicyTargetReference{{
+						Group: "gateway.networking.k8s.io",
+						Kind:  "Gateway",
+						Name:  "gw",
+					}},
+					IP: &securitypolicy.SecurityIPConfig{DenyCIDRs: []string{"10.0.0.0/8"}},
 				},
 			},
 		).

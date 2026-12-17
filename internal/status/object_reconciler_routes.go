@@ -534,13 +534,18 @@ func (r *Reconciler) reconcileSecurityPolicyObject(ctx context.Context, key clie
 		return err
 	}
 
+	status, reason, message, err := r.evaluateSecurityPolicyAcceptance(ctx, &obj)
+	if err != nil {
+		return err
+	}
+
 	desired := obj.DeepCopy()
 	desired.Status.Conditions = []metav1.Condition{
 		{
 			Type:               constants.StrAccepted,
-			Status:             metav1.ConditionTrue,
-			Reason:             constants.StrAccepted,
-			Message:            "SecurityPolicy is accepted by nantian-gw",
+			Status:             status,
+			Reason:             reason,
+			Message:            message,
 			ObservedGeneration: obj.Generation,
 			LastTransitionTime: metav1.Now(),
 		},

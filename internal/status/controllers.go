@@ -789,9 +789,17 @@ func (c *securityPolicyController) watchedObject() client.Object {
 }
 
 func (c *securityPolicyController) SetupWithManager(mgr ctrl.Manager) error {
+	targetRequests := handler.EnqueueRequestsFromMapFunc(
+		securityPolicyTargetWatchRequests(mgr.GetClient()),
+	)
+	targetPredicate := builder.WithPredicates(securityPolicyTargetExistencePredicate())
 	return ctrl.NewControllerManagedBy(mgr).
 		Named("securitypolicy-status").
 		WithOptions(statusControllerOptions(c.reconciler.options)).
 		For(&securitypolicy.SecurityPolicy{}, generationChanged).
+		Watches(&gatewayv1.Gateway{}, targetRequests, targetPredicate).
+		Watches(&gatewayv1.HTTPRoute{}, targetRequests, targetPredicate).
+		Watches(&gatewayv1.GRPCRoute{}, targetRequests, targetPredicate).
+		Watches(&corev1.Service{}, targetRequests, targetPredicate).
 		Complete(c)
 }

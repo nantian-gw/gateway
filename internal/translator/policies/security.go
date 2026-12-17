@@ -157,6 +157,9 @@ func TranslateSecurityPolicies(policies []securitypolicy.SecurityPolicy) (listen
 	routePolicies = make(map[string]ir.SecurityPolicyConfig)
 	backendPolicies = make(map[string]ir.SecurityPolicyConfig)
 	for _, p := range sortSecurityPolicies(policies) {
+		if securitypolicy.ValidateSecurityPolicySpec(p.Spec) != nil {
+			continue
+		}
 		cfg := TranslateSecurityPolicy(p)
 		for _, ref := range p.Spec.TargetRefs {
 			key := securityPolicyTargetKey(p.Namespace, string(ref.Name))
@@ -281,6 +284,9 @@ func resolveSecurityPolicies(policies []securitypolicy.SecurityPolicy) resolvedS
 		backends:   make(map[string]ir.SecurityPolicyConfig),
 	}
 	for _, policy := range sortSecurityPolicies(policies) {
+		if securitypolicy.ValidateSecurityPolicySpec(policy.Spec) != nil {
+			continue
+		}
 		cfg := TranslateSecurityPolicy(policy)
 		for _, ref := range policy.Spec.TargetRefs {
 			key := securityPolicyTargetKey(policy.Namespace, string(ref.Name))
