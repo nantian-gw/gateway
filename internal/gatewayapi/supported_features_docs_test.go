@@ -184,8 +184,10 @@ func parseNantianSpecificDeclarations(t *testing.T, content string) map[string]b
 		if !strings.HasPrefix(line, "- ") {
 			continue
 		}
-		if match := backtickNamePattern.FindStringSubmatch(line); len(match) == 2 {
-			out[match[1]] = true
+		for _, match := range backtickNamePattern.FindAllStringSubmatch(line, -1) {
+			if len(match) == 2 {
+				out[match[1]] = true
+			}
 		}
 	}
 	return out
@@ -195,7 +197,12 @@ var backtickNamePattern = regexp.MustCompile("`([^`]+)`")
 
 func markdownSection(t *testing.T, content, heading string) string {
 	t.Helper()
-	start := strings.Index(content, heading)
+	start := -1
+	if strings.HasPrefix(content, heading+"\n") {
+		start = 0
+	} else if idx := strings.Index(content, "\n"+heading+"\n"); idx >= 0 {
+		start = idx + 1
+	}
 	if start < 0 {
 		t.Fatalf("feature support doc is missing heading %q", heading)
 	}
