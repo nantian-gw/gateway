@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/nantian-gw/gateway/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License"></a>
   <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.26-00ADD8?logo=go" alt="Go"></a>
-  <a href="https://gateway-api.sigs.k8s.io/"><img src="https://img.shields.io/badge/Gateway_API-v1.5.1-326ce5?logo=kubernetes" alt="Gateway API"></a>
+  <a href="https://gateway-api.sigs.k8s.io/"><img src="https://img.shields.io/badge/Gateway_API-v1.7.0-326ce5?logo=kubernetes" alt="Gateway API"></a>
   <a href="https://nantian.dev"><img src="https://img.shields.io/badge/docs-nantian.dev-7c3aed" alt="Docs"></a>
 </p>
 
@@ -19,7 +19,7 @@
 
 Nantian Gateway 是 [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) 的一种实现，用于处理入口流量、API 路由和 AI 网关功能 —— 全部通过标准 Kubernetes 资源管理。没有自定义 CRD 用于路由，没有私有配置语言，只有 Gateway API。
 
-**如果你用过 nginx ingress 或 Envoy Gateway** —— Nantian Gateway 做同样的事，但采用 Go 控制面 + Rust 数据面，目标是完整的 Gateway API v1.5.1 兼容性，支持 54 项特性。
+**如果你用过 nginx ingress 或 Envoy Gateway** —— Nantian Gateway 做同样的事，但采用 Go 控制面 + Rust 数据面，目标是完整的 Gateway API v1.7.0 兼容性，支持 58 项特性。
 
 ### 为什么选择 Nantian Gateway？
 
@@ -110,7 +110,7 @@ kubectl apply -k deploy/kubernetes/overlays/production
 
 ## 核心特性
 
-### Gateway API v1.5.1 支持
+### Gateway API v1.7.0 支持
 
 | 路由类型 | 状态 |
 |---|---|

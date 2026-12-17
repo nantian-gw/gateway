@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-gateway_api_version="${GATEWAY_API_VERSION:-v1.5.1}"
+gateway_api_version="${GATEWAY_API_VERSION:-v1.7.0}"
 apply_file="$(go env GOMODCACHE)/sigs.k8s.io/gateway-api/conformance@${gateway_api_version}/utils/kubernetes/apply.go"
 
 if [[ ! -f "$apply_file" ]]; then

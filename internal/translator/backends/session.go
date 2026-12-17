@@ -49,9 +49,6 @@ func buildSessionPersistence(
 		Type:        string(gatewayv1.CookieBasedSessionPersistence),
 	}
 
-	if source.SessionName != nil && strings.TrimSpace(*source.SessionName) != "" {
-		out.SessionName = strings.TrimSpace(*source.SessionName)
-	}
 	if source.Type != nil {
 		out.Type = string(*source.Type)
 	}
@@ -60,17 +57,20 @@ func buildSessionPersistence(
 			out.AbsoluteTimeout = &duration
 		}
 	}
-	if source.IdleTimeout != nil {
-		if duration, err := time.ParseDuration(string(*source.IdleTimeout)); err == nil {
-			out.IdleTimeout = &duration
+	switch {
+	case out.Type == string(gatewayv1.HeaderBasedSessionPersistence):
+		if source.Header != nil && strings.TrimSpace(string(source.Header.Name)) != "" {
+			out.SessionName = strings.TrimSpace(string(source.Header.Name))
 		}
+	case source.Cookie != nil && source.Cookie.Name != nil && strings.TrimSpace(string(*source.Cookie.Name)) != "":
+		out.SessionName = strings.TrimSpace(string(*source.Cookie.Name))
 	}
 	if out.Type == string(gatewayv1.CookieBasedSessionPersistence) {
 		out.Cookie = &ir.CookieConfig{
 			LifetimeType: string(gatewayv1.SessionCookieLifetimeType),
 		}
-		if source.CookieConfig != nil && source.CookieConfig.LifetimeType != nil {
-			out.Cookie.LifetimeType = string(*source.CookieConfig.LifetimeType)
+		if source.Cookie != nil && source.Cookie.LifetimeType != nil {
+			out.Cookie.LifetimeType = string(*source.Cookie.LifetimeType)
 		}
 	}
 

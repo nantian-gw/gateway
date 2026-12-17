@@ -110,7 +110,7 @@ jobs:
     timeout-minutes: 90
     env:
       CLUSTER_NAME: release-validation
-      GATEWAY_API_VERSION: v1.5.1
+      GATEWAY_API_VERSION: v1.7.0
       CONTROLPLANE_IMAGE: ${{ needs.metadata.outputs.control_image }}
       DATAPLANE_IMAGE: ${{ needs.metadata.outputs.dataplane_image }}
       DASHBOARD_IMAGE: ${{ needs.metadata.outputs.dashboard_image }}

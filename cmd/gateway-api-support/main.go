@@ -2,9 +2,9 @@
 package main
 
 import (
-	jsoniter "github.com/json-iterator/go"
 	"flag"
 	"fmt"
+	jsoniter "github.com/json-iterator/go"
 	"io"
 	"os"
 	"sort"
@@ -76,9 +76,6 @@ func upstreamFeatureNames() sets.Set[gatewayfeatures.FeatureName] {
 	out := sets.New[gatewayfeatures.FeatureName]()
 	for _, feature := range gatewayfeatures.AllFeatures.UnsortedList() {
 		out.Insert(feature.Name)
-	}
-	for name := range gatewayfeatures.UDPRouteFeatures {
-		out.Insert(name)
 	}
 	return out
 }

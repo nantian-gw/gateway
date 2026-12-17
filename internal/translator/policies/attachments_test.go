@@ -12,7 +12,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -24,7 +23,7 @@ import (
 func TestBuildSnapshotAttachesRoutesOnlyToIntersectingListeners(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -186,7 +185,7 @@ func TestBuildSnapshotAttachesRoutesOnlyToIntersectingListeners(t *testing.T) {
 func TestBuildSnapshotScopesListenerSetParentRoutesToListenerSetListeners(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -311,7 +310,7 @@ func TestBuildSnapshotScopesListenerSetParentRoutesToListenerSetListeners(t *tes
 func TestBuildSnapshotAttachesListenerSetParentToAllDerivedListeners(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -450,7 +449,7 @@ func TestBuildSnapshotAttachesListenerSetParentToAllDerivedListeners(t *testing.
 func TestBuildSnapshotAttachesSecondListenerSetHTTPRoutingConformanceRoutes(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -730,7 +729,7 @@ func endpointSliceForListenerSetHTTPRouting(serviceName, address string) *discov
 func TestBuildSnapshotAttachesDefaultGatewayRoute(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -840,7 +839,7 @@ func TestBuildSnapshotAttachesDefaultGatewayRoute(t *testing.T) {
 func TestBuildSnapshotAttachesConformanceSameNamespaceRoute(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -956,7 +955,7 @@ func TestBuildSnapshotAttachesConformanceSameNamespaceRoute(t *testing.T) {
 func TestBuildSnapshotAttachesGRPCRouteToHTTPListener(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1070,7 +1069,7 @@ func TestBuildSnapshotAttachesGRPCRouteToHTTPListener(t *testing.T) {
 func TestBuildSnapshotAttachesMeshGRPCRouteToServiceFrontendListener(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1160,7 +1159,7 @@ func TestBuildSnapshotAttachesMeshGRPCRouteToServiceFrontendListener(t *testing.
 func TestBuildSnapshotAttachesTLSRouteToTLSListener(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1211,12 +1210,12 @@ func TestBuildSnapshotAttachesTLSRouteToTLSListener(t *testing.T) {
 					}},
 				},
 			},
-			&gatewayv1alpha2.TLSRoute{
+			&gatewayv1.TLSRoute{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "gateway-conformance-infra-test",
 					Namespace: "gateway-conformance-infra",
 				},
-				Spec: gatewayv1alpha2.TLSRouteSpec{
+				Spec: gatewayv1.TLSRouteSpec{
 					CommonRouteSpec: gatewayv1.CommonRouteSpec{
 						ParentRefs: []gatewayv1.ParentReference{{
 							Name:      "gateway-tlsroute",
@@ -1224,8 +1223,8 @@ func TestBuildSnapshotAttachesTLSRouteToTLSListener(t *testing.T) {
 						}},
 					},
 					Hostnames: []gatewayv1.Hostname{"abc.example.com"},
-					Rules: []gatewayv1alpha2.TLSRouteRule{{
-						BackendRefs: []gatewayv1alpha2.BackendRef{{
+					Rules: []gatewayv1.TLSRouteRule{{
+						BackendRefs: []gatewayv1.BackendRef{{
 							BackendObjectReference: gatewayv1.BackendObjectReference{
 								Name: "tls-backend",
 								Port: &portNumber,
@@ -1278,7 +1277,7 @@ func TestBuildSnapshotAttachesTLSRouteToTLSListener(t *testing.T) {
 func TestBuildSnapshotDoesNotAttachTLSRouteToHTTPSListener(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1323,12 +1322,12 @@ func TestBuildSnapshotDoesNotAttachTLSRouteToHTTPSListener(t *testing.T) {
 					}},
 				},
 			},
-			&gatewayv1alpha2.TLSRoute{
+			&gatewayv1.TLSRoute{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "gateway-conformance-infra-test",
 					Namespace: "gateway-conformance-infra",
 				},
-				Spec: gatewayv1alpha2.TLSRouteSpec{
+				Spec: gatewayv1.TLSRouteSpec{
 					CommonRouteSpec: gatewayv1.CommonRouteSpec{
 						ParentRefs: []gatewayv1.ParentReference{{
 							Name:      "gateway-https",
@@ -1336,8 +1335,8 @@ func TestBuildSnapshotDoesNotAttachTLSRouteToHTTPSListener(t *testing.T) {
 						}},
 					},
 					Hostnames: []gatewayv1.Hostname{"abc.example.com"},
-					Rules: []gatewayv1alpha2.TLSRouteRule{{
-						BackendRefs: []gatewayv1alpha2.BackendRef{{
+					Rules: []gatewayv1.TLSRouteRule{{
+						BackendRefs: []gatewayv1.BackendRef{{
 							BackendObjectReference: gatewayv1.BackendObjectReference{
 								Name: "tls-backend",
 								Port: &portNumber,
@@ -1398,7 +1397,7 @@ func TestBuildSnapshotDoesNotAttachTLSRouteToHTTPSListener(t *testing.T) {
 func TestBuildSnapshotAttachesTCPRouteToMatchingParentRefPort(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1442,12 +1441,12 @@ func TestBuildSnapshotAttachesTCPRouteToMatchingParentRefPort(t *testing.T) {
 					},
 				},
 			},
-			&gatewayv1alpha2.TCPRoute{
+			&gatewayv1.TCPRoute{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "route-9001",
 					Namespace: "default",
 				},
-				Spec: gatewayv1alpha2.TCPRouteSpec{
+				Spec: gatewayv1.TCPRouteSpec{
 					CommonRouteSpec: gatewayv1.CommonRouteSpec{
 						ParentRefs: []gatewayv1.ParentReference{{
 							Name:      "gateway-tcp",
@@ -1455,8 +1454,8 @@ func TestBuildSnapshotAttachesTCPRouteToMatchingParentRefPort(t *testing.T) {
 							Port:      &targetPort,
 						}},
 					},
-					Rules: []gatewayv1alpha2.TCPRouteRule{{
-						BackendRefs: []gatewayv1alpha2.BackendRef{{
+					Rules: []gatewayv1.TCPRouteRule{{
+						BackendRefs: []gatewayv1.BackendRef{{
 							BackendObjectReference: gatewayv1.BackendObjectReference{
 								Name: "tcp-backend",
 								Port: &servicePort,
@@ -1518,7 +1517,7 @@ func TestBuildSnapshotAttachesTCPRouteToMatchingParentRefPort(t *testing.T) {
 func TestBuildSnapshotDifferentiatesTLSProtocolModes(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1600,7 +1599,7 @@ func TestBuildSnapshotDifferentiatesTLSProtocolModes(t *testing.T) {
 func TestBuildSnapshotAnnotatesTLSRouteTerminateStreamRouteWithoutNativeHTTPRoutes(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1650,15 +1649,15 @@ func TestBuildSnapshotAnnotatesTLSRouteTerminateStreamRouteWithoutNativeHTTPRout
 					"tls.key": testutil.ReadTestTLSAsset(t, "client.key"),
 				},
 			},
-			&gatewayv1alpha2.TLSRoute{
+			&gatewayv1.TLSRoute{
 				ObjectMeta: metav1.ObjectMeta{Name: "tls-route", Namespace: "default"},
-				Spec: gatewayv1alpha2.TLSRouteSpec{
+				Spec: gatewayv1.TLSRouteSpec{
 					CommonRouteSpec: gatewayv1.CommonRouteSpec{
 						ParentRefs: []gatewayv1.ParentReference{{Name: "gw-tls"}},
 					},
 					Hostnames: []gatewayv1.Hostname{"example.com"},
-					Rules: []gatewayv1alpha2.TLSRouteRule{{
-						BackendRefs: []gatewayv1alpha2.BackendRef{{
+					Rules: []gatewayv1.TLSRouteRule{{
+						BackendRefs: []gatewayv1.BackendRef{{
 							BackendObjectReference: gatewayv1.BackendObjectReference{
 								Name: "echo",
 								Port: &servicePort,
@@ -1721,7 +1720,7 @@ func TestBuildSnapshotAnnotatesTLSRouteTerminateStreamRouteWithoutNativeHTTPRout
 func TestBuildSnapshotSetsTLSRouteModesFromIntersectingListenersOnSharedPort(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1787,15 +1786,15 @@ func TestBuildSnapshotSetsTLSRouteModesFromIntersectingListenersOnSharedPort(t *
 					"tls.key": testutil.ReadTestTLSAsset(t, "client.key"),
 				},
 			},
-			&gatewayv1alpha2.TLSRoute{
+			&gatewayv1.TLSRoute{
 				ObjectMeta: metav1.ObjectMeta{Name: "terminate-route", Namespace: "default"},
-				Spec: gatewayv1alpha2.TLSRouteSpec{
+				Spec: gatewayv1.TLSRouteSpec{
 					CommonRouteSpec: gatewayv1.CommonRouteSpec{
 						ParentRefs: []gatewayv1.ParentReference{{Name: "gw-tls"}},
 					},
 					Hostnames: []gatewayv1.Hostname{terminateHostname},
-					Rules: []gatewayv1alpha2.TLSRouteRule{{
-						BackendRefs: []gatewayv1alpha2.BackendRef{{
+					Rules: []gatewayv1.TLSRouteRule{{
+						BackendRefs: []gatewayv1.BackendRef{{
 							BackendObjectReference: gatewayv1.BackendObjectReference{
 								Name: "tcp-backend",
 								Port: &terminateBackendPort,
@@ -1804,15 +1803,15 @@ func TestBuildSnapshotSetsTLSRouteModesFromIntersectingListenersOnSharedPort(t *
 					}},
 				},
 			},
-			&gatewayv1alpha2.TLSRoute{
+			&gatewayv1.TLSRoute{
 				ObjectMeta: metav1.ObjectMeta{Name: "passthrough-route", Namespace: "default"},
-				Spec: gatewayv1alpha2.TLSRouteSpec{
+				Spec: gatewayv1.TLSRouteSpec{
 					CommonRouteSpec: gatewayv1.CommonRouteSpec{
 						ParentRefs: []gatewayv1.ParentReference{{Name: "gw-tls"}},
 					},
 					Hostnames: []gatewayv1.Hostname{passthroughHostname},
-					Rules: []gatewayv1alpha2.TLSRouteRule{{
-						BackendRefs: []gatewayv1alpha2.BackendRef{{
+					Rules: []gatewayv1.TLSRouteRule{{
+						BackendRefs: []gatewayv1.BackendRef{{
 							BackendObjectReference: gatewayv1.BackendObjectReference{
 								Name: "tcp-backend",
 								Port: &passthroughBackendPort,

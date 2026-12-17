@@ -9,7 +9,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -73,9 +72,9 @@ func (s *Syncer) referenceGrantReconcileRequests(
 		gateways   []gatewayv1.Gateway
 		httpRoutes []gatewayv1.HTTPRoute
 		grpcRoutes []gatewayv1.GRPCRoute
-		tcpRoutes  []gatewayv1alpha2.TCPRoute
-		udpRoutes  []gatewayv1alpha2.UDPRoute
-		tlsRoutes  []gatewayv1alpha2.TLSRoute
+		tcpRoutes  []gatewayv1.TCPRoute
+		udpRoutes  []gatewayv1.UDPRoute
+		tlsRoutes  []gatewayv1.TLSRoute
 	)
 
 	lookupGroup, lookupCtx := errgroup.WithContext(ctx)
@@ -251,7 +250,7 @@ func (s *Syncer) namespaceRoutesReferenceRelevantSelectorGateways(
 		}
 	}
 
-	var tcpRoutes gatewayv1alpha2.TCPRouteList
+	var tcpRoutes gatewayv1.TCPRouteList
 	if err := s.client.List(ctx, &tcpRoutes, client.InNamespace(namespace)); err != nil {
 		return false, err
 	}
@@ -261,7 +260,7 @@ func (s *Syncer) namespaceRoutesReferenceRelevantSelectorGateways(
 		}
 	}
 
-	var udpRoutes gatewayv1alpha2.UDPRouteList
+	var udpRoutes gatewayv1.UDPRouteList
 	if err := s.client.List(ctx, &udpRoutes, client.InNamespace(namespace)); err != nil {
 		return false, err
 	}
@@ -271,7 +270,7 @@ func (s *Syncer) namespaceRoutesReferenceRelevantSelectorGateways(
 		}
 	}
 
-	var tlsRoutes gatewayv1alpha2.TLSRouteList
+	var tlsRoutes gatewayv1.TLSRouteList
 	if err := s.client.List(ctx, &tlsRoutes, client.InNamespace(namespace)); err != nil {
 		return false, err
 	}

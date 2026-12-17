@@ -10,7 +10,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
 	"github.com/nantian-gw/gateway/internal/constants"
@@ -48,7 +47,7 @@ func (r *Reconciler) ReconcileGRPCRouteObject(ctx context.Context, key client.Ob
 }
 
 func (r *Reconciler) ReconcileTCPRouteObject(ctx context.Context, key client.ObjectKey) error {
-	var current gatewayv1alpha2.TCPRoute
+	var current gatewayv1.TCPRoute
 	if err := r.reader.Get(ctx, key, &current); err != nil {
 		if apierrors.IsNotFound(err) {
 			return nil
@@ -60,7 +59,7 @@ func (r *Reconciler) ReconcileTCPRouteObject(ctx context.Context, key client.Obj
 }
 
 func (r *Reconciler) ReconcileUDPRouteObject(ctx context.Context, key client.ObjectKey) error {
-	var current gatewayv1alpha2.UDPRoute
+	var current gatewayv1.UDPRoute
 	if err := r.reader.Get(ctx, key, &current); err != nil {
 		if apierrors.IsNotFound(err) {
 			return nil
@@ -72,7 +71,7 @@ func (r *Reconciler) ReconcileUDPRouteObject(ctx context.Context, key client.Obj
 }
 
 func (r *Reconciler) ReconcileTLSRouteObject(ctx context.Context, key client.ObjectKey) error {
-	var current gatewayv1alpha2.TLSRoute
+	var current gatewayv1.TLSRoute
 	if err := r.reader.Get(ctx, key, &current); err != nil {
 		if apierrors.IsNotFound(err) {
 			return nil

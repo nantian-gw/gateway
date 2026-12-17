@@ -447,15 +447,15 @@ func TestEmbeddedProtoGoModuleAvoidsKnownVulnerableIndirectDeps(t *testing.T) {
 }
 
 func TestGoModulesDeclarePatchedStdlibVersion(t *testing.T) {
-	for _, path := range []string{
-		repoPath("go.mod"),
-		repoPath("gen", "go", "go.mod"),
+	for path, want := range map[string]string{
+		repoPath("go.mod"):              "go 1.27.0",
+		repoPath("gen", "go", "go.mod"): "go 1.26.4",
 	} {
 		t.Run(path, func(t *testing.T) {
 			contents := string(readFile(t, path))
 
-			if !strings.Contains(contents, "go 1.26.4") {
-				t.Fatalf("%s missing %q", path, "go 1.26.4")
+			if !strings.Contains(contents, want) {
+				t.Fatalf("%s missing %q", path, want)
 			}
 			if strings.Contains(contents, "go 1.26.3") {
 				t.Fatalf("%s still contains %q", path, "go 1.26.3")

@@ -18,10 +18,10 @@ func TestValidateSessionPersistence_Nil(t *testing.T) {
 
 func TestValidateSessionPersistence_ValidCookie(t *testing.T) {
 	sp := &gatewayv1.SessionPersistence{
-		SessionName:     ptr("my-session"),
 		Type:            ptr(gatewayv1.CookieBasedSessionPersistence),
 		AbsoluteTimeout: ptr(gatewayv1.Duration("5m")),
-		CookieConfig: &gatewayv1.CookieConfig{
+		Cookie: &gatewayv1.CookieConfig{
+			Name:         ptr(gatewayv1.CookieName("my-session")),
 			LifetimeType: ptr(gatewayv1.SessionCookieLifetimeType),
 		},
 	}
@@ -32,31 +32,49 @@ func TestValidateSessionPersistence_ValidCookie(t *testing.T) {
 
 func TestValidateSessionPersistence_ValidHeader(t *testing.T) {
 	sp := &gatewayv1.SessionPersistence{
-		SessionName: ptr("header-session"),
-		Type:        ptr(gatewayv1.HeaderBasedSessionPersistence),
+		Type:   ptr(gatewayv1.HeaderBasedSessionPersistence),
+		Header: &gatewayv1.HeaderConfig{Name: gatewayv1.HeaderName("header-session")},
 	}
 	if err := ValidateSessionPersistence(sp); err != nil {
 		t.Fatalf("expected valid header config to pass, got: %v", err)
 	}
 }
 
-func TestValidateSessionPersistence_SessionNameTooLong(t *testing.T) {
+func TestValidateSessionPersistence_CookieNameTooLong(t *testing.T) {
 	sp := &gatewayv1.SessionPersistence{
-		SessionName: ptr(
-			"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz" +
+		Cookie: &gatewayv1.CookieConfig{
+			Name: ptr(gatewayv1.CookieName(
 				"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz" +
-				"abcdefghijklmnopqrstuvwxyzABCDEF",
-		),
+					"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz" +
+					"abcdefghijklmnopqrstuvwxyzABCDEF",
+			)),
+		},
 	}
 	if err := ValidateSessionPersistence(sp); err == nil {
-		t.Fatal("expected error for sessionName exceeding 128 characters")
+		t.Fatal("expected error for cookie name exceeding 128 characters")
+	}
+}
+
+func TestValidateSessionPersistence_HeaderNameTooLong(t *testing.T) {
+	sp := &gatewayv1.SessionPersistence{
+		Type: ptr(gatewayv1.HeaderBasedSessionPersistence),
+		Header: &gatewayv1.HeaderConfig{
+			Name: gatewayv1.HeaderName(
+				"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz" +
+					"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz" +
+					"abcdefghijklmnopqrstuvwxyzABCDEF",
+			),
+		},
+	}
+	if err := ValidateSessionPersistence(sp); err == nil {
+		t.Fatal("expected error for header name exceeding 128 characters")
 	}
 }
 
 func TestValidateSessionPersistence_PermanentWithoutAbsoluteTimeout(t *testing.T) {
 	sp := &gatewayv1.SessionPersistence{
 		Type: ptr(gatewayv1.CookieBasedSessionPersistence),
-		CookieConfig: &gatewayv1.CookieConfig{
+		Cookie: &gatewayv1.CookieConfig{
 			LifetimeType: ptr(gatewayv1.PermanentCookieLifetimeType),
 		},
 	}

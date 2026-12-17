@@ -1,15 +1,14 @@
 package admin
 
 import (
-	jsoniter "github.com/json-iterator/go"
 	"fmt"
+	jsoniter "github.com/json-iterator/go"
 	"strings"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 	k8syaml "sigs.k8s.io/yaml"
@@ -154,19 +153,19 @@ func metaExtractObjects(list client.ObjectList) ([]client.Object, error) {
 			out = append(out, &typed.Items[i])
 		}
 		return out, nil
-	case *gatewayv1alpha2.TCPRouteList:
+	case *gatewayv1.TCPRouteList:
 		out := make([]client.Object, 0, len(typed.Items))
 		for i := range typed.Items {
 			out = append(out, &typed.Items[i])
 		}
 		return out, nil
-	case *gatewayv1alpha2.UDPRouteList:
+	case *gatewayv1.UDPRouteList:
 		out := make([]client.Object, 0, len(typed.Items))
 		for i := range typed.Items {
 			out = append(out, &typed.Items[i])
 		}
 		return out, nil
-	case *gatewayv1alpha2.TLSRouteList:
+	case *gatewayv1.TLSRouteList:
 		out := make([]client.Object, 0, len(typed.Items))
 		for i := range typed.Items {
 			out = append(out, &typed.Items[i])

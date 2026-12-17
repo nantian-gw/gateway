@@ -50,7 +50,7 @@ if [[ "$BOOTSTRAP" == "true" ]]; then
 
     if ! kubectl get crd gatewayclasses.gateway.networking.k8s.io &>/dev/null; then
         echo "=== Installing Gateway API CRDs ==="
-        BASE="https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.1"
+        BASE="https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0"
         kubectl apply -f "$BASE/standard-install.yaml"
         kubectl apply -f "$BASE/experimental-install.yaml" || true
         kubectl wait --for=condition=established crd/gatewayclasses.gateway.networking.k8s.io --timeout=60s

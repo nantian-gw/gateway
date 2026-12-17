@@ -16,7 +16,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -111,9 +110,9 @@ func TestReconcileAttachmentScopedRequestRebuildsOnlyAttachments(t *testing.T) {
 	validatingClient.forbiddenLists = map[reflect.Type]string{
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):       "attachment-only rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):       "attachment-only rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):  "attachment-only rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):  "attachment-only rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):  "attachment-only rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):        "attachment-only rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):        "attachment-only rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):        "attachment-only rebuild should not list TLSRoutes",
 		reflect.TypeOf(&corev1.ServiceList{}):            "attachment-only rebuild should not list Services",
 		reflect.TypeOf(&discoveryv1.EndpointSliceList{}): "attachment-only rebuild should not list EndpointSlices",
 		reflect.TypeOf(&corev1.PodList{}):                "attachment-only rebuild should not list Pods",
@@ -357,9 +356,9 @@ func TestReconcileBackendScopedRequestRebuildsOnlyBackends(t *testing.T) {
 		reflect.TypeOf(&gatewayv1.GatewayList{}):             "backend-only rebuild should not list Gateways",
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "backend-only rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "backend-only rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "backend-only rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "backend-only rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "backend-only rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "backend-only rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "backend-only rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "backend-only rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "backend-only rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.ServiceList{}):                "backend-only rebuild should not list Services",
 		reflect.TypeOf(&mcsv1alpha1.ServiceImportList{}):     "backend-only rebuild should not list ServiceImports",
@@ -502,9 +501,9 @@ func TestReconcileBackendNamespaceScopedRequestRebuildsOnlyNamespaceBackends(t *
 		reflect.TypeOf(&gatewayv1.GatewayList{}):             "namespace backend rebuild should not list Gateways",
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "namespace backend rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "namespace backend rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "namespace backend rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "namespace backend rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "namespace backend rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "namespace backend rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "namespace backend rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "namespace backend rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "namespace backend rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.SecretList{}):                 "namespace backend rebuild should not list Secrets",
 		reflect.TypeOf(&corev1.ConfigMapList{}):              "namespace backend rebuild should not list ConfigMaps",
@@ -603,7 +602,7 @@ func newPartialRebuildTestScheme(t *testing.T) *runtime.Scheme {
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1alpha3.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, backend.Install)

@@ -3,8 +3,8 @@ package noderegistry
 import (
 	"context"
 	"crypto/sha256"
-	jsoniter "github.com/json-iterator/go"
 	"fmt"
+	jsoniter "github.com/json-iterator/go"
 	"log/slog"
 	"os"
 	"strings"

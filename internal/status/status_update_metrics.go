@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/prometheus/client_golang/prometheus"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/client-go/util/retry"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 	statusUpdateResourceTLSRoute         = "tlsroute"
 	statusUpdateResourceBackendLBPolicy  = "backendlbpolicy"
 	statusUpdateResourceBackendTLSPolicy = "backendtlspolicy"
-	statusUpdateResourceListenerSet     = "listenerset"
+	statusUpdateResourceListenerSet      = "listenerset"
 	statusUpdateResourceOther            = "other"
 
 	statusUpdateErrorConflict         = "conflict"

@@ -13,7 +13,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
@@ -45,12 +44,12 @@ func TestLoadStateScopesRoutesToManagedGatewaysAndServiceParents(t *testing.T) {
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteListenerSetParentIndex, statusHTTPRouteListenerSetParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, statusGRPCRouteGatewayParentIndex, statusGRPCRouteGatewayParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, statusGRPCRouteServiceParentIndex, statusGRPCRouteServiceParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, statusTCPRouteServiceParentIndex, statusTCPRouteServiceParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, statusUDPRouteServiceParentIndex, statusUDPRouteServiceParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, statusTLSRouteServiceParentIndex, statusTLSRouteServiceParentIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, statusTCPRouteServiceParentIndex, statusTCPRouteServiceParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, statusUDPRouteServiceParentIndex, statusUDPRouteServiceParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, statusTLSRouteServiceParentIndex, statusTLSRouteServiceParentIndexKeys).
 		WithObjects(
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "default"}},
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "consumer"}},

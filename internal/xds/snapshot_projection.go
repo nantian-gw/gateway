@@ -7,9 +7,9 @@ import (
 
 	controlv1 "github.com/nantian-gw/proto/gateway/control/v1"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/mesh"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 const backendRefValidityMetadataKey = "nantian.dev/backend-ref-valid"

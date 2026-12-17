@@ -18,7 +18,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/extfilter"
@@ -30,7 +29,7 @@ import (
 func TestBuildIgnoresMissingExperimentalGatewayRouteCRDs(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -60,11 +59,11 @@ func (c missingExperimentalGatewayCRDClient) List(
 	opts ...client.ListOption,
 ) error {
 	switch list.(type) {
-	case *gatewayv1alpha2.TCPRouteList:
+	case *gatewayv1.TCPRouteList:
 		return noKindMatch("TCPRoute", "v1alpha2")
-	case *gatewayv1alpha2.UDPRouteList:
+	case *gatewayv1.UDPRouteList:
 		return noKindMatch("UDPRoute", "v1alpha2")
-	case *gatewayv1alpha2.TLSRouteList:
+	case *gatewayv1.TLSRouteList:
 		return noKindMatch("TLSRoute", "v1alpha2")
 	case *gatewayv1.ListenerSetList:
 		return noKindMatch("ListenerSet", "v1")
@@ -85,7 +84,7 @@ func noKindMatch(kind, version string) error {
 func TestBuildSnapshot(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -292,7 +291,7 @@ func TestBuildSnapshot(t *testing.T) {
 func TestBuildSnapshotSkipsInvalidGatewayListeners(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -379,7 +378,7 @@ func TestBuildSnapshotSkipsInvalidGatewayListeners(t *testing.T) {
 func TestBuildSnapshotDropsHTTPRuleWithUnsupportedExternalAuthProtocol(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)

@@ -16,7 +16,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -84,9 +83,9 @@ func (t *Translator) loadRoutesAndServices(
 	listenerSets *gatewayv1.ListenerSetList,
 	httpRoutes *gatewayv1.HTTPRouteList,
 	grpcRoutes *gatewayv1.GRPCRouteList,
-	tcpRoutes *gatewayv1alpha2.TCPRouteList,
-	udpRoutes *gatewayv1alpha2.UDPRouteList,
-	tlsRoutes *gatewayv1alpha2.TLSRouteList,
+	tcpRoutes *gatewayv1.TCPRouteList,
+	udpRoutes *gatewayv1.UDPRouteList,
+	tlsRoutes *gatewayv1.TLSRouteList,
 	services *[]corev1.Service,
 	serviceImports *[]mcsv1alpha1.ServiceImport,
 	endpointSlices *[]discoveryv1.EndpointSlice,
@@ -177,9 +176,9 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 		httpRoutes          gatewayv1.HTTPRouteList
 		httpRouteRawFilters map[client.ObjectKey]routes.RawHTTPRouteFilterConfigs
 		grpcRoutes          gatewayv1.GRPCRouteList
-		tcpRoutes           gatewayv1alpha2.TCPRouteList
-		udpRoutes           gatewayv1alpha2.UDPRouteList
-		tlsRoutes           gatewayv1alpha2.TLSRouteList
+		tcpRoutes           gatewayv1.TCPRouteList
+		udpRoutes           gatewayv1.UDPRouteList
+		tlsRoutes           gatewayv1.TLSRouteList
 		referenceGrants     []gatewayv1beta1.ReferenceGrant
 		backendTLSPolicies  []gatewayv1alpha3.BackendTLSPolicy
 		backendLBPolicies   []backend.BackendLBPolicy

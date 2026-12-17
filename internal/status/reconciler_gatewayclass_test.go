@@ -71,8 +71,8 @@ func TestReconcileGatewayClassObjectPublishesSupportedVersionAndFeatures(t *test
 					ControllerName: controllerName,
 				},
 			},
-			gatewayAPICRD("gatewayclasses.gateway.networking.k8s.io", "v1.5.1"),
-			gatewayAPICRD("backendlbpolicies.gateway.networking.k8s.io", "v1.5.1"),
+			gatewayAPICRD("gatewayclasses.gateway.networking.k8s.io", "v1.7.0"),
+			gatewayAPICRD("backendlbpolicies.gateway.networking.k8s.io", "v1.7.0"),
 		).
 		Build()
 
@@ -92,7 +92,7 @@ func TestReconcileGatewayClassObjectPublishesSupportedVersionAndFeatures(t *test
 		t,
 		gatewayClass.Status.Conditions,
 		string(gatewayv1.GatewayClassConditionStatusSupportedVersion),
-		"Gateway API CRD bundle versions are supported: v1.5.1",
+		"Gateway API CRD bundle versions are supported: v1.7.0",
 	)
 	wantFeatures := gatewayapi.SupportedFeaturesForOptions(gatewayapi.FeatureOptions{EnableExperimentalGateway: true})
 	if !reflect.DeepEqual(gatewayClass.Status.SupportedFeatures, wantFeatures) {
@@ -114,7 +114,7 @@ func TestReconcileGatewayClassObjectFiltersExperimentalGatewayFeaturesWhenDisabl
 					ControllerName: controllerName,
 				},
 			},
-			gatewayAPICRD("gatewayclasses.gateway.networking.k8s.io", "v1.5.1"),
+			gatewayAPICRD("gatewayclasses.gateway.networking.k8s.io", "v1.7.0"),
 		).
 		Build()
 
@@ -142,7 +142,7 @@ func TestReconcileGatewayClassObjectFiltersExperimentalGatewayFeaturesWhenDisabl
 
 	names := supportedFeatureStatusNameSet(gatewayClass.Status.SupportedFeatures)
 	for _, name := range []gatewayv1.FeatureName{
-		gatewayv1.FeatureName(gatewayapi.SupportedTCPRoute),
+		gatewayv1.FeatureName(gatewayfeatures.SupportTCPRoute),
 		gatewayv1.FeatureName(gatewayfeatures.SupportListenerSet),
 		gatewayv1.FeatureName(gatewayfeatures.SupportUDPRoute),
 		gatewayv1.FeatureName(gatewayfeatures.SupportTLSRoute),
@@ -233,7 +233,7 @@ func TestReconcileGatewayClassObjectRejectsOlderGatewayAPIBundleVersions(t *test
 		t,
 		gatewayClass.Status.Conditions,
 		string(gatewayv1.GatewayClassConditionStatusSupportedVersion),
-		"Unsupported Gateway API CRD bundle versions detected: gatewayclasses.gateway.networking.k8s.io=v1.2.1 (supported range: v1.5.1 - v1.5.1)",
+		"Unsupported Gateway API CRD bundle versions detected: gatewayclasses.gateway.networking.k8s.io=v1.2.1 (supported range: v1.7.0 - v1.7.0)",
 	)
 }
 
@@ -396,8 +396,8 @@ func TestReconcileLoadsGatewayAPICRDsOncePerFullReconcile(t *testing.T) {
 		WithScheme(scheme).
 		WithStatusSubresource(&gatewayv1.GatewayClass{}).
 		WithObjects(
-			gatewayAPICRD("gatewayclasses.gateway.networking.k8s.io", "v1.5.1"),
-			gatewayAPICRD("gateways.gateway.networking.k8s.io", "v1.5.1"),
+			gatewayAPICRD("gatewayclasses.gateway.networking.k8s.io", "v1.7.0"),
+			gatewayAPICRD("gateways.gateway.networking.k8s.io", "v1.7.0"),
 			&gatewayv1.GatewayClass{
 				ObjectMeta: metav1.ObjectMeta{Name: "edge", Generation: 3},
 				Spec: gatewayv1.GatewayClassSpec{

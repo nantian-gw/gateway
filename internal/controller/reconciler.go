@@ -18,7 +18,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -149,23 +148,23 @@ func (s *Syncer) SetupWithManager(mgr ctrl.Manager) error {
 		Watches(&corev1.ConfigMap{}, snapshotRequests, snapshotConfigMapPredicate).
 		Watches(&discoveryv1.EndpointSlice{}, snapshotRequests, snapshotEndpointSlicePredicate)
 
-	if s.options.EnableExperimentalGateway && resourceSupported(mgr, &gatewayv1alpha2.TCPRoute{}) {
+	if s.options.EnableExperimentalGateway && resourceSupported(mgr, &gatewayv1.TCPRoute{}) {
 		controllerBuilder = controllerBuilder.Watches(
-			&gatewayv1alpha2.TCPRoute{},
+			&gatewayv1.TCPRoute{},
 			snapshotRequests,
 			snapshotMutationPredicate,
 		)
 	}
-	if s.options.EnableExperimentalGateway && resourceSupported(mgr, &gatewayv1alpha2.UDPRoute{}) {
+	if s.options.EnableExperimentalGateway && resourceSupported(mgr, &gatewayv1.UDPRoute{}) {
 		controllerBuilder = controllerBuilder.Watches(
-			&gatewayv1alpha2.UDPRoute{},
+			&gatewayv1.UDPRoute{},
 			snapshotRequests,
 			snapshotMutationPredicate,
 		)
 	}
-	if s.options.EnableExperimentalGateway && resourceSupported(mgr, &gatewayv1alpha2.TLSRoute{}) {
+	if s.options.EnableExperimentalGateway && resourceSupported(mgr, &gatewayv1.TLSRoute{}) {
 		controllerBuilder = controllerBuilder.Watches(
-			&gatewayv1alpha2.TLSRoute{},
+			&gatewayv1.TLSRoute{},
 			snapshotRequests,
 			snapshotMutationPredicate,
 		)

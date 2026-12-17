@@ -14,7 +14,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/mesh"
@@ -424,11 +423,11 @@ func TestReconcileMeshServicesUsesServiceParentRouteIndexes(t *testing.T) {
 		rawValidatingClient{
 			Client: baseClient,
 			listValidators: map[reflect.Type]func([]client.ListOption) error{
-				reflect.TypeOf(&gatewayv1.HTTPRouteList{}):      requireMatchingField(httpRouteServiceParentIndex, serviceParentIndexMarker),
-				reflect.TypeOf(&gatewayv1.GRPCRouteList{}):      requireMatchingField(grpcRouteServiceParentIndex, serviceParentIndexMarker),
-				reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}): requireMatchingField(tcpRouteServiceParentIndex, serviceParentIndexMarker),
-				reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}): requireMatchingField(udpRouteServiceParentIndex, serviceParentIndexMarker),
-				reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}): requireMatchingField(tlsRouteServiceParentIndex, serviceParentIndexMarker),
+				reflect.TypeOf(&gatewayv1.HTTPRouteList{}): requireMatchingField(httpRouteServiceParentIndex, serviceParentIndexMarker),
+				reflect.TypeOf(&gatewayv1.GRPCRouteList{}): requireMatchingField(grpcRouteServiceParentIndex, serviceParentIndexMarker),
+				reflect.TypeOf(&gatewayv1.TCPRouteList{}):  requireMatchingField(tcpRouteServiceParentIndex, serviceParentIndexMarker),
+				reflect.TypeOf(&gatewayv1.UDPRouteList{}):  requireMatchingField(udpRouteServiceParentIndex, serviceParentIndexMarker),
+				reflect.TypeOf(&gatewayv1.TLSRouteList{}):  requireMatchingField(tlsRouteServiceParentIndex, serviceParentIndexMarker),
 			},
 		},
 		"gateway.networking.k8s.io/nantian-gw",

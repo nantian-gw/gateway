@@ -10,13 +10,12 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/extfilter"
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
-	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/translator/backends"
 	"github.com/nantian-gw/gateway/internal/translator/shared"
 )
@@ -34,9 +33,9 @@ func (t *Translator) loadSupportObjects(
 	listenerSets []gatewayv1.ListenerSet,
 	httpRoutes []gatewayv1.HTTPRoute,
 	grpcRoutes []gatewayv1.GRPCRoute,
-	tcpRoutes []gatewayv1alpha2.TCPRoute,
-	udpRoutes []gatewayv1alpha2.UDPRoute,
-	tlsRoutes []gatewayv1alpha2.TLSRoute,
+	tcpRoutes []gatewayv1.TCPRoute,
+	udpRoutes []gatewayv1.UDPRoute,
+	tlsRoutes []gatewayv1.TLSRoute,
 	backendTLSPolicies []gatewayv1alpha3.BackendTLSPolicy,
 ) (translatorSupportObjects, error) {
 	var out translatorSupportObjects
@@ -187,9 +186,9 @@ func attachmentNamespaceKeys(
 	listenerSets []gatewayv1.ListenerSet,
 	httpRoutes []gatewayv1.HTTPRoute,
 	grpcRoutes []gatewayv1.GRPCRoute,
-	tcpRoutes []gatewayv1alpha2.TCPRoute,
-	udpRoutes []gatewayv1alpha2.UDPRoute,
-	tlsRoutes []gatewayv1alpha2.TLSRoute,
+	tcpRoutes []gatewayv1.TCPRoute,
+	udpRoutes []gatewayv1.UDPRoute,
+	tlsRoutes []gatewayv1.TLSRoute,
 ) []client.ObjectKey {
 	loadRouteNamespaces := gatewaysUseRouteNamespaceSelectors(gateways) || listenerSetsUseRouteNamespaceSelectors(listenerSets)
 	loadListenerSetNamespaces := gatewaysUseListenerSetNamespaceSelectors(gateways)

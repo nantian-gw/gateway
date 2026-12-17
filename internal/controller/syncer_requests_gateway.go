@@ -8,7 +8,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 )
 
 func listenerSetReconcileRequests(listenerSet *gatewayv1.ListenerSet) []reconcile.Request {
@@ -175,9 +174,9 @@ func (s *Syncer) routeAttachmentNamespacesForGateway(
 	var (
 		httpRoutes []gatewayv1.HTTPRoute
 		grpcRoutes []gatewayv1.GRPCRoute
-		tcpRoutes  []gatewayv1alpha2.TCPRoute
-		udpRoutes  []gatewayv1alpha2.UDPRoute
-		tlsRoutes  []gatewayv1alpha2.TLSRoute
+		tcpRoutes  []gatewayv1.TCPRoute
+		udpRoutes  []gatewayv1.UDPRoute
+		tlsRoutes  []gatewayv1.TLSRoute
 	)
 	lookupGroup, lookupCtx := errgroup.WithContext(ctx)
 	lookupGroup.Go(func() error {

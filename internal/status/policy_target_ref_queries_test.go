@@ -12,7 +12,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -53,9 +52,9 @@ func TestSetupIndexesStandardModeSkipsExperimentalRouteIndexes(t *testing.T) {
 	}
 
 	for _, skipped := range []client.Object{
-		&gatewayv1alpha2.TCPRoute{},
-		&gatewayv1alpha2.UDPRoute{},
-		&gatewayv1alpha2.TLSRoute{},
+		&gatewayv1.TCPRoute{},
+		&gatewayv1.UDPRoute{},
+		&gatewayv1.TLSRoute{},
 	} {
 		if seen[reflect.TypeOf(skipped)] {
 			t.Fatalf("standard mode registered experimental route index for %T", skipped)
@@ -76,9 +75,9 @@ func TestSetupIndexesExperimentalModeIncludesExperimentalRouteIndexes(t *testing
 	}
 
 	for _, want := range []client.Object{
-		&gatewayv1alpha2.TCPRoute{},
-		&gatewayv1alpha2.UDPRoute{},
-		&gatewayv1alpha2.TLSRoute{},
+		&gatewayv1.TCPRoute{},
+		&gatewayv1.UDPRoute{},
+		&gatewayv1.TLSRoute{},
 	} {
 		if !seen[reflect.TypeOf(want)] {
 			t.Fatalf("experimental mode did not register index for %T", want)
@@ -91,24 +90,24 @@ func TestSetupIndexesIgnoresMissingExperimentalTLSRouteCRD(t *testing.T) {
 		errs: map[string]error{
 			statusTLSRouteGatewayParentIndex: &meta.NoKindMatchError{
 				GroupKind: schema.GroupKind{
-					Group: gatewayv1alpha2.GroupVersion.Group,
+					Group: gatewayv1.GroupVersion.Group,
 					Kind:  "TLSRoute",
 				},
-				SearchedVersions: []string{gatewayv1alpha2.GroupVersion.Version},
+				SearchedVersions: []string{gatewayv1.GroupVersion.Version},
 			},
 			statusTLSRouteServiceParentIndex: &meta.NoKindMatchError{
 				GroupKind: schema.GroupKind{
-					Group: gatewayv1alpha2.GroupVersion.Group,
+					Group: gatewayv1.GroupVersion.Group,
 					Kind:  "TLSRoute",
 				},
-				SearchedVersions: []string{gatewayv1alpha2.GroupVersion.Version},
+				SearchedVersions: []string{gatewayv1.GroupVersion.Version},
 			},
 			statusTLSRouteBackendRefIndex: &meta.NoKindMatchError{
 				GroupKind: schema.GroupKind{
-					Group: gatewayv1alpha2.GroupVersion.Group,
+					Group: gatewayv1.GroupVersion.Group,
 					Kind:  "TLSRoute",
 				},
-				SearchedVersions: []string{gatewayv1alpha2.GroupVersion.Version},
+				SearchedVersions: []string{gatewayv1.GroupVersion.Version},
 			},
 		},
 	}
@@ -244,21 +243,21 @@ func TestCollectRouteBackendPolicyRefsIncludesAllRouteKinds(t *testing.T) {
 				}},
 			}}},
 		}},
-		tcpRoutes: []gatewayv1alpha2.TCPRoute{{
+		tcpRoutes: []gatewayv1.TCPRoute{{
 			ObjectMeta: metav1.ObjectMeta{Namespace: "tcp", Name: "tcp"},
-			Spec: gatewayv1alpha2.TCPRouteSpec{Rules: []gatewayv1alpha2.TCPRouteRule{{
-				BackendRefs: []gatewayv1alpha2.BackendRef{serviceBackendRef("tcp-backend")},
+			Spec: gatewayv1.TCPRouteSpec{Rules: []gatewayv1.TCPRouteRule{{
+				BackendRefs: []gatewayv1.BackendRef{serviceBackendRef("tcp-backend")},
 			}}},
 		}},
-		udpRoutes: []gatewayv1alpha2.UDPRoute{{
+		udpRoutes: []gatewayv1.UDPRoute{{
 			ObjectMeta: metav1.ObjectMeta{Namespace: "udp", Name: "udp"},
-			Spec: gatewayv1alpha2.UDPRouteSpec{Rules: []gatewayv1alpha2.UDPRouteRule{{
-				BackendRefs: []gatewayv1alpha2.BackendRef{serviceBackendRef("udp-backend")},
+			Spec: gatewayv1.UDPRouteSpec{Rules: []gatewayv1.UDPRouteRule{{
+				BackendRefs: []gatewayv1.BackendRef{serviceBackendRef("udp-backend")},
 			}}},
 		}},
-		tlsRoutes: []gatewayv1alpha2.TLSRoute{{
+		tlsRoutes: []gatewayv1.TLSRoute{{
 			ObjectMeta: metav1.ObjectMeta{Namespace: "tls", Name: "tls"},
-			Spec: gatewayv1alpha2.TLSRouteSpec{Rules: []gatewayv1alpha2.TLSRouteRule{{
+			Spec: gatewayv1.TLSRouteSpec{Rules: []gatewayv1.TLSRouteRule{{
 				BackendRefs: []gatewayv1.BackendRef{serviceImportBackendRef("tls", "tls-import")},
 			}}},
 		}},

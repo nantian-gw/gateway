@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-GATEWAY_API_VERSION="${GATEWAY_API_VERSION:-v1.5.1}"
+GATEWAY_API_VERSION="${GATEWAY_API_VERSION:-v1.7.0}"
 GATEWAY_API_CHANNEL="${GATEWAY_API_CHANNEL:-experimental}"
 BASE_URL="https://github.com/kubernetes-sigs/gateway-api/releases/download/${GATEWAY_API_VERSION}"
 

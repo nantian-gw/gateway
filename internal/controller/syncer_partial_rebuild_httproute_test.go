@@ -14,7 +14,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -146,9 +145,9 @@ func TestReconcileHTTPRouteScopedRequestRebuildsOnlyChangedRoute(t *testing.T) {
 	validatingClient.forbiddenLists = map[reflect.Type]string{
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "route-scoped rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "route-scoped rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "route-scoped rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "route-scoped rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "route-scoped rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "route-scoped rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "route-scoped rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "route-scoped rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "route-scoped rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.SecretList{}):                 "route-scoped rebuild should not list Secrets",
 		reflect.TypeOf(&corev1.ConfigMapList{}):              "route-scoped rebuild should not list ConfigMaps",
@@ -286,9 +285,9 @@ func TestReconcileHTTPRouteScopedRequestRefreshesMeshListenersForServiceParents(
 	validatingClient.forbiddenLists = map[reflect.Type]string{
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "route-scoped mesh rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "route-scoped mesh rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "route-scoped mesh rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "route-scoped mesh rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "route-scoped mesh rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "route-scoped mesh rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "route-scoped mesh rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "route-scoped mesh rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "route-scoped mesh rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.SecretList{}):                 "route-scoped mesh rebuild should not list Secrets",
 		reflect.TypeOf(&corev1.ConfigMapList{}):              "route-scoped mesh rebuild should not list ConfigMaps",
@@ -422,9 +421,9 @@ func TestReconcileHTTPRouteScopedRequestAttachesNewRouteToExistingGatewayListene
 	validatingClient.forbiddenLists = map[reflect.Type]string{
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "route-scoped rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "route-scoped rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "route-scoped rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "route-scoped rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "route-scoped rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "route-scoped rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "route-scoped rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "route-scoped rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "route-scoped rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.SecretList{}):                 "route-scoped rebuild should not list Secrets",
 		reflect.TypeOf(&corev1.ConfigMapList{}):              "route-scoped rebuild should not list ConfigMaps",
@@ -560,9 +559,9 @@ func TestReconcileHTTPRouteScopedRequestRebuildsMissingParentGatewayListener(t *
 		reflect.TypeOf(&gatewayv1.GatewayList{}):             "route-scoped rebuild should not list Gateways",
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "route-scoped rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "route-scoped rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "route-scoped rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "route-scoped rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "route-scoped rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "route-scoped rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "route-scoped rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "route-scoped rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "route-scoped rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.SecretList{}):                 "route-scoped rebuild should not list Secrets",
 		reflect.TypeOf(&corev1.ConfigMapList{}):              "route-scoped rebuild should not list ConfigMaps",
@@ -669,9 +668,9 @@ func TestReconcileHTTPRouteScopedRequestRefreshesMeshWorkloadsForCrossNamespaceS
 	validatingClient.forbiddenLists = map[reflect.Type]string{
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "route-scoped mesh rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "route-scoped mesh rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "route-scoped mesh rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "route-scoped mesh rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "route-scoped mesh rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "route-scoped mesh rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "route-scoped mesh rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "route-scoped mesh rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "route-scoped mesh rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.SecretList{}):                 "route-scoped mesh rebuild should not list Secrets",
 		reflect.TypeOf(&corev1.ConfigMapList{}):              "route-scoped mesh rebuild should not list ConfigMaps",

@@ -10,11 +10,10 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/mesh"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 type frontendExposureMode int
@@ -331,9 +330,9 @@ func preferredStableAckVersion(
 func collectMeshServiceParents(
 	httpRoutes []gatewayv1.HTTPRoute,
 	grpcRoutes []gatewayv1.GRPCRoute,
-	tcpRoutes []gatewayv1alpha2.TCPRoute,
-	udpRoutes []gatewayv1alpha2.UDPRoute,
-	tlsRoutes []gatewayv1alpha2.TLSRoute,
+	tcpRoutes []gatewayv1.TCPRoute,
+	udpRoutes []gatewayv1.UDPRoute,
+	tlsRoutes []gatewayv1.TLSRoute,
 ) []mesh.ServiceParentKey {
 	out := make([]mesh.ServiceParentKey, 0)
 

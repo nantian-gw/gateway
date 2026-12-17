@@ -1,6 +1,6 @@
-# Gateway API v1.5.1 Feature Support
+# Gateway API v1.7.0 Feature Support
 
-This page summarizes Nantian Gateway's current support status for upstream Gateway API v1.5.1 features that are either:
+This page summarizes Nantian Gateway's current support status for upstream Gateway API v1.7.0 features that are either:
 
 - part of an upstream `ExtendedFeatures` set, or
 - marked with upstream `experimental` channel metadata.
@@ -27,18 +27,27 @@ For conformance runs, `ALL_FEATURES=true` expands the suite to the repository-su
 | GatewayStaticAddresses | Gateway ext | standard | Yes | Yes | Supported |
 | GatewayHTTPListenerIsolation | Gateway ext | standard | Yes | Yes | Supported |
 | GatewayHTTPSListenerDetectMisdirectedRequests | Gateway ext | standard | Yes | Yes | Supported |
-| GatewayInfrastructurePropagation | Gateway ext | standard | Yes | Yes | Supported |
+| GatewayInfrastructure | Gateway ext | standard | Yes | Yes | Supported |
 | GatewayAddressEmpty | Gateway ext | standard | Yes | Yes | Supported |
 | ListenerSet | Gateway ext | standard | No | Yes | Experimental runtime only |
 | GatewayBackendClientCertificate | Gateway ext | standard | Yes | Yes | Supported |
-| GatewayFrontendClientCertificateValidation | Gateway ext | standard | No | No | Not supported |
-| GatewayFrontendClientCertificateValidationInsecureFallback | Gateway ext | standard | No | No | Not supported |
+| GatewayFrontendClientCertificateValidation | Gateway ext | standard | Yes | Yes | Supported |
+| GatewayFrontendClientCertificateValidationInsecureFallback | Gateway ext | standard | Yes | Yes | Supported |
 | GRPCRouteNamedRouteRule | GRPCRoute ext | standard | Yes | Yes | Supported |
 | HTTPRouteDestinationPortMatching | HTTPRoute ext | experimental | Yes | Yes | Supported |
 | HTTPRouteBackendRequestHeaderModification | HTTPRoute ext | standard | Yes | Yes | Supported |
 | HTTPRouteQueryParamMatching | HTTPRoute ext | standard | Yes | Yes | Supported |
 | HTTPRouteMethodMatching | HTTPRoute ext | standard | Yes | Yes | Supported |
 | HTTPRouteResponseHeaderModification | HTTPRoute ext | standard | Yes | Yes | Supported |
+| HTTPRouteRetryCodes | HTTPRoute ext | standard | Yes | Yes | Supported |
+| HTTPRouteRetryConnectionError | HTTPRoute ext | standard | Yes | Yes | Supported |
+| HTTPRouteBackendURLRewrite | HTTPRoute ext | standard | No | No | Not supported |
+| GRPCRouteRequestHeaderModifier | GRPCRoute ext | standard | No | No | Not supported |
+| GatewayRouteHostnameIntersectionPrecedence | Gateway ext | standard | No | No | Not supported |
+| GatewayAddressRoutability | Gateway ext | experimental | No | No | Not supported |
+| GatewayAddressRoutabilityCluster | Gateway ext | experimental | No | No | Not supported |
+| GatewayListenerFilters | Gateway ext | experimental | No | No | Not supported |
+| ClusterTrustBundle | Gateway ext | experimental | No | No | Not supported |
 | HTTPRoutePortRedirect | HTTPRoute ext | standard | Yes | Yes | Supported |
 | HTTPRouteSchemeRedirect | HTTPRoute ext | standard | Yes | Yes | Supported |
 | HTTPRoutePathRedirect | HTTPRoute ext | standard | Yes | Yes | Supported |
@@ -69,28 +78,34 @@ For conformance runs, `ALL_FEATURES=true` expands the suite to the repository-su
 | MeshHTTPRouteQueryParamMatching | Mesh ext | standard | Yes | Yes | Supported |
 | MeshHTTPRouteNamedRouteRule | Mesh ext | standard | Yes | Yes | Supported |
 | BackendTLSPolicySANValidation | BackendTLSPolicy ext | standard | Yes | Yes | Supported |
-| UDPRoute | UDPRoute | experimental | No | Yes | Experimental runtime only |
+| TCPRoute | TCPRoute | standard | No | Yes | Experimental runtime only |
+| UDPRoute | UDPRoute | standard | No | Yes | Experimental runtime only |
 
 ## Notes
 
-- `ListenerSet`, `TLSRouteModeTerminate`, `TLSRouteModeMixed`, and `UDPRoute` require `enableExperimentalGateway=true` even though some of them are upstream standard-channel features. That runtime gate reflects Nantian Gateway's current implementation boundary, not just the upstream channel label.
+- `ListenerSet`, `TCPRoute`, `TLSRouteModeTerminate`, `TLSRouteModeMixed`, and `UDPRoute` require `enableExperimentalGateway=true` even though they are upstream standard-channel features. That runtime gate reflects Nantian Gateway's current implementation boundary, not just the upstream channel label.
 - `HTTPRouteDestinationPortMatching` is an upstream experimental-channel feature, but Nantian Gateway currently advertises it in the default runtime.
-- The two upstream features that remain unsupported are:
-  - `GatewayFrontendClientCertificateValidation`
-  - `GatewayFrontendClientCertificateValidationInsecureFallback`
+- Upstream features not currently advertised by this repository are:
+  - `HTTPRouteBackendURLRewrite`
+  - `GRPCRouteRequestHeaderModifier`
+  - `GatewayRouteHostnameIntersectionPrecedence`
+  - `GatewayAddressRoutability`
+  - `GatewayAddressRoutabilityCluster`
+  - `GatewayListenerFilters`
+  - `ClusterTrustBundle`
+- `TCPRoute`, `UDPRoute`, and `TLSRoute` are watched and translated through `sigs.k8s.io/gateway-api/apis/v1`. Scheme registration for the legacy `gateway-api/apis/v1alpha2` package is kept only for backward-compatible object decoding and is deprecated.
 
 ## Nantian-Specific Declarations Outside The Upstream Matrix
 
 Nantian Gateway also declares:
 
-- `TCPRoute`
 - `BackendLBSessionPersistence`
 
-These names are part of Nantian Gateway's own supported-feature declarations, but they are not part of the upstream Gateway API v1.5.1 `pkg/features` support matrix summarized on this page.
+This name is part of Nantian Gateway's own supported-feature declarations, but it is not part of the upstream Gateway API v1.7.0 `pkg/features` support matrix summarized on this page.
 
 ## Source Of Truth In This Repository
 
-- Upstream group/channel metadata: `sigs.k8s.io/gateway-api@v1.5.1/pkg/features/*.go`
+- Upstream group/channel metadata: `sigs.k8s.io/gateway-api@v1.7.0/pkg/features/*.go`
 - Supported feature declarations: `internal/gatewayapi/supported_features.go`
 - All-features conformance expansion: `conformance/conformance_test.go`
 - All-features workflow environment: `.github/workflows/conformance.yml`

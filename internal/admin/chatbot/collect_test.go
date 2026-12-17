@@ -11,7 +11,6 @@ import (
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
@@ -28,7 +27,7 @@ func fullScheme() *runtime.Scheme {
 	utilruntime.Must(clientgoscheme.AddToScheme(s))
 	utilruntime.Must(corev1.AddToScheme(s))
 	utilruntime.Must(gatewayv1.Install(s))
-	utilruntime.Must(gatewayv1alpha2.Install(s))
+	utilruntime.Must(gatewayv1.Install(s))
 	utilruntime.Must(aiservice.AddToScheme(s))
 	utilruntime.Must(tokenpolicy.AddToScheme(s))
 	utilruntime.Must(wasmplugin.AddToScheme(s))
@@ -64,13 +63,13 @@ func TestCollectIndex_L4RouteCascade(t *testing.T) {
 			Listeners:        []gatewayv1.Listener{{Name: "tcp", Port: 9000, Protocol: gatewayv1.TCPProtocolType}},
 		},
 	}
-	tcpRoute := &gatewayv1alpha2.TCPRoute{
+	tcpRoute := &gatewayv1.TCPRoute{
 		ObjectMeta: metav1.ObjectMeta{Name: "tcp-route", Namespace: "default"},
-		Spec: gatewayv1alpha2.TCPRouteSpec{
+		Spec: gatewayv1.TCPRouteSpec{
 			CommonRouteSpec: gatewayv1.CommonRouteSpec{
 				ParentRefs: []gatewayv1.ParentReference{{Name: gatewayv1.ObjectName("tcp-gw")}},
 			},
-			Rules: []gatewayv1alpha2.TCPRouteRule{
+			Rules: []gatewayv1.TCPRouteRule{
 				{BackendRefs: []gatewayv1.BackendRef{
 					{BackendObjectReference: gatewayv1.BackendObjectReference{Name: gatewayv1.ObjectName("tcp-svc")}},
 				}},
@@ -82,9 +81,9 @@ func TestCollectIndex_L4RouteCascade(t *testing.T) {
 		Spec:       corev1.ServiceSpec{Ports: []corev1.ServicePort{{Port: 9000}}},
 	}
 	// An unattached TCPRoute (parent is an unmanaged/nonexistent Gateway) must be excluded.
-	orphan := &gatewayv1alpha2.TCPRoute{
+	orphan := &gatewayv1.TCPRoute{
 		ObjectMeta: metav1.ObjectMeta{Name: "orphan", Namespace: "default"},
-		Spec: gatewayv1alpha2.TCPRouteSpec{
+		Spec: gatewayv1.TCPRouteSpec{
 			CommonRouteSpec: gatewayv1.CommonRouteSpec{
 				ParentRefs: []gatewayv1.ParentReference{{Name: gatewayv1.ObjectName("ghost")}},
 			},

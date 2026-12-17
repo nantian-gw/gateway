@@ -14,7 +14,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
@@ -694,7 +693,7 @@ func rotationTestScheme(t *testing.T, includeBackendTLSPolicy bool) *runtime.Sch
 
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	if includeBackendTLSPolicy {
 		must(gatewayv1alpha3.Install(scheme), t)

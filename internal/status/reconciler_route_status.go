@@ -7,7 +7,6 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 )
 
 func (r *Reconciler) reconcileHTTPRouteStatus(
@@ -70,7 +69,7 @@ func (r *Reconciler) reconcileTCPRouteStatus(
 	desiredParents []routeParentEvaluation,
 ) error {
 	return r.retryStatusUpdate(statusUpdateResourceTCPRoute, func() error {
-		var current gatewayv1alpha2.TCPRoute
+		var current gatewayv1.TCPRoute
 		if err := r.reader.Get(ctx, key, &current); err != nil {
 			if apierrors.IsNotFound(err) {
 				return nil
@@ -97,7 +96,7 @@ func (r *Reconciler) reconcileUDPRouteStatus(
 	desiredParents []routeParentEvaluation,
 ) error {
 	return r.retryStatusUpdate(statusUpdateResourceUDPRoute, func() error {
-		var current gatewayv1alpha2.UDPRoute
+		var current gatewayv1.UDPRoute
 		if err := r.reader.Get(ctx, key, &current); err != nil {
 			if apierrors.IsNotFound(err) {
 				return nil
@@ -124,7 +123,7 @@ func (r *Reconciler) reconcileTLSRouteStatus(
 	desiredParents []routeParentEvaluation,
 ) error {
 	return r.retryStatusUpdate(statusUpdateResourceTLSRoute, func() error {
-		var current gatewayv1alpha2.TLSRoute
+		var current gatewayv1.TLSRoute
 		if err := r.reader.Get(ctx, key, &current); err != nil {
 			if apierrors.IsNotFound(err) {
 				return nil

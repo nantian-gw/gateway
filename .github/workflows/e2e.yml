@@ -16,7 +16,7 @@ permissions:
 
 env:
   CLUSTER_NAME: e2e
-  GATEWAY_API_VERSION: v1.5.1
+  GATEWAY_API_VERSION: v1.7.0
   CONTROLPLANE_IMAGE: ghcr.io/nantian-gw/nantian-controlplane:ci-${{ github.sha }}
 
 jobs:
@@ -177,7 +177,7 @@ jobs:
 
       - name: Run conformance tests
         run: |
-          go mod download sigs.k8s.io/gateway-api/conformance@v1.5.1
+          go mod download sigs.k8s.io/gateway-api/conformance@v1.7.0
           scripts/ci/patch-gateway-api-conformance.sh
 
           CLUSTER_NAME="${CLUSTER_NAME}-conformance" go test -tags=conformance -count=1 -v -timeout 45m ./conformance/ \

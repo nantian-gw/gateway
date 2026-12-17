@@ -12,7 +12,6 @@ import (
 	k8sruntime "k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
@@ -338,19 +337,19 @@ func (r *Reconciler) loadDefaultGatewayRoutes(
 		return nil
 	}
 
-	var tcpRoutes gatewayv1alpha2.TCPRouteList
+	var tcpRoutes gatewayv1.TCPRouteList
 	if err := r.reader.List(ctx, &tcpRoutes); err != nil {
 		return err
 	}
 	state.tcpRoutes = mergeTCPRoutesByKey(state.tcpRoutes, filterTCPRoutesByDefaultScope(tcpRoutes.Items, gateway.Spec.DefaultScope))
 
-	var udpRoutes gatewayv1alpha2.UDPRouteList
+	var udpRoutes gatewayv1.UDPRouteList
 	if err := r.reader.List(ctx, &udpRoutes); err != nil {
 		return err
 	}
 	state.udpRoutes = mergeUDPRoutesByKey(state.udpRoutes, filterUDPRoutesByDefaultScope(udpRoutes.Items, gateway.Spec.DefaultScope))
 
-	var tlsRoutes gatewayv1alpha2.TLSRouteList
+	var tlsRoutes gatewayv1.TLSRouteList
 	if err := r.reader.List(ctx, &tlsRoutes); err != nil {
 		return err
 	}
