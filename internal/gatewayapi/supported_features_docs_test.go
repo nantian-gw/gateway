@@ -4,14 +4,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"sort"
 	"strings"
 	"testing"
 
 	"k8s.io/apimachinery/pkg/util/sets"
 	gatewayfeatures "sigs.k8s.io/gateway-api/pkg/features"
 )
-
-const featureSupportDocPath = "../../docs/gateway-api-feature-support.md"
 
 type featureSupportRow struct {
 	feature                    string
@@ -27,10 +27,20 @@ type upstreamFeatureDoc struct {
 	channel string
 }
 
+func featureSupportDocPath(t *testing.T) string {
+	t.Helper()
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("locate supported_features_docs_test.go via runtime.Caller")
+	}
+	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "gateway-api-feature-support.md")
+}
+
 func TestFeatureSupportDocMatchesSupportedFeatureSets(t *testing.T) {
-	content, err := os.ReadFile(filepath.FromSlash(featureSupportDocPath))
+	docPath := featureSupportDocPath(t)
+	content, err := os.ReadFile(docPath)
 	if err != nil {
-		t.Fatalf("read %s: %v", featureSupportDocPath, err)
+		t.Fatalf("read %s: %v", docPath, err)
 	}
 	doc := string(content)
 
@@ -80,6 +90,51 @@ func TestFeatureSupportDocMatchesSupportedFeatureSets(t *testing.T) {
 	}
 
 	assertNantianSpecificDeclarations(t, doc)
+}
+
+func TestUpstreamMatrixFeaturesCoverGatewayAPIFeatureSets(t *testing.T) {
+	expected := sets.New[string]()
+	for feature := range gatewayfeatures.AllFeatures {
+		if feature.Channel == gatewayfeatures.FeatureChannelExperimental {
+			expected.Insert(string(feature.Name))
+		}
+	}
+	for _, featureSet := range []sets.Set[gatewayfeatures.Feature]{
+		gatewayfeatures.GatewayExtendedFeatures,
+		gatewayfeatures.GRPCRouteExtendedFeatures,
+		gatewayfeatures.HTTPRouteExtendedFeatures,
+		gatewayfeatures.TLSRouteExtendedFeatures,
+		gatewayfeatures.MeshExtendedFeatures,
+		gatewayfeatures.BackendTLSPolicyExtendedFeatures,
+	} {
+		for feature := range featureSet {
+			expected.Insert(string(feature.Name))
+		}
+	}
+	for name := range gatewayfeatures.UDPRouteFeatures {
+		expected.Insert(string(name))
+	}
+
+	actual := upstreamMatrixFeatures()
+	var missing, unexpected []string
+	for name := range expected {
+		if _, ok := actual[name]; !ok {
+			missing = append(missing, name)
+		}
+	}
+	for name := range actual {
+		if !expected.Has(name) {
+			unexpected = append(unexpected, name)
+		}
+	}
+	sort.Strings(missing)
+	sort.Strings(unexpected)
+	if len(missing) > 0 {
+		t.Errorf("upstreamMatrixFeatures() is missing upstream extended/experimental features: %v", missing)
+	}
+	if len(unexpected) > 0 {
+		t.Errorf("upstreamMatrixFeatures() lists non-upstream extended/experimental features: %v", unexpected)
+	}
 }
 
 func parseFeatureSupportMatrix(t *testing.T, content string) []featureSupportRow {
