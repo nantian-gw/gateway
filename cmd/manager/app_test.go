@@ -13,6 +13,7 @@ import (
 	"github.com/nantian-gw/gateway/internal/config"
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	"github.com/nantian-gw/gateway/internal/observability"
 )
@@ -44,6 +45,35 @@ func TestBuildSchemeIncludesBackendLBPolicy(t *testing.T) {
 	}
 
 	t.Fatalf("expected BackendLBPolicy GVK %s to be registered, got %v", want, gvks)
+}
+
+func TestBuildSchemeIncludesSecurityPolicy(t *testing.T) {
+	cfg := &config.Config{
+		Features: config.FeaturesConfig{
+			EnableExperimentalGateway: true,
+		},
+	}
+	scheme, err := buildScheme(cfg)
+	if err != nil {
+		t.Fatalf("buildScheme returned error: %v", err)
+	}
+
+	want := schema.GroupVersionKind{
+		Group:   securitypolicy.GroupVersion.Group,
+		Version: securitypolicy.GroupVersion.Version,
+		Kind:    "SecurityPolicy",
+	}
+	gvks, _, err := scheme.ObjectKinds(&securitypolicy.SecurityPolicy{})
+	if err != nil {
+		t.Fatalf("SecurityPolicy is not registered in the manager scheme: %v", err)
+	}
+	for _, gvk := range gvks {
+		if gvk == want {
+			return
+		}
+	}
+
+	t.Fatalf("expected SecurityPolicy GVK %s to be registered, got %v", want, gvks)
 }
 
 func TestControlplaneManagerOptionsCachesUnstructuredReads(t *testing.T) {

@@ -12,6 +12,7 @@ import (
 
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	routepolicy "github.com/nantian-gw/gateway/internal/gatewayexp/routepolicy"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
 )
@@ -155,6 +156,40 @@ func TestReconcileRoutePolicyObjectWritesAcceptedCondition(t *testing.T) {
 	}
 	assertCondition(t, obj.Status.Conditions, "Accepted", metav1.ConditionTrue, "Accepted", 1)
 	assertConditionMessage(t, obj.Status.Conditions, "Accepted", "RoutePolicy is accepted by nantian-gw")
+}
+
+func TestReconcileSecurityPolicyObjectWritesAcceptedCondition(t *testing.T) {
+	scheme := newScheme(t)
+
+	k8sClient := fake.NewClientBuilder().
+		WithScheme(scheme).
+		WithStatusSubresource(&securitypolicy.SecurityPolicy{}).
+		WithObjects(
+			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "default"}},
+			&securitypolicy.SecurityPolicy{
+				ObjectMeta: metav1.ObjectMeta{Name: "my-sp", Namespace: "default", Generation: 1},
+				Spec: securitypolicy.SecurityPolicySpec{
+					TargetRefs: []gatewayv1.LocalPolicyTargetReference{},
+				},
+			},
+		).
+		Build()
+
+	reconciler := New(k8sClient, "gateway.networking.k8s.io/nantian-gw", "127.0.0.1", discardLogger())
+	key := client.ObjectKey{Namespace: "default", Name: "my-sp"}
+	if err := reconciler.reconcileSecurityPolicyObject(context.Background(), key); err != nil {
+		t.Fatalf("reconcileSecurityPolicyObject returned error: %v", err)
+	}
+
+	var obj securitypolicy.SecurityPolicy
+	if err := k8sClient.Get(context.Background(), key, &obj); err != nil {
+		t.Fatalf("Get SecurityPolicy returned error: %v", err)
+	}
+	if len(obj.Status.Conditions) != 1 {
+		t.Fatalf("expected 1 condition, got %d", len(obj.Status.Conditions))
+	}
+	assertCondition(t, obj.Status.Conditions, "Accepted", metav1.ConditionTrue, "Accepted", 1)
+	assertConditionMessage(t, obj.Status.Conditions, "Accepted", "SecurityPolicy is accepted by nantian-gw")
 }
 
 func TestReconcileAIServiceObjectSkipsNotFound(t *testing.T) {

@@ -31,6 +31,7 @@ import (
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 	routepolicy "github.com/nantian-gw/gateway/internal/gatewayexp/routepolicy"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
 	"github.com/nantian-gw/gateway/internal/resources"
@@ -115,6 +116,7 @@ func statusControllerSetups(reconciler *Reconciler, opts Options) []controllerSe
 		controllers = append(controllers,
 			&wasmPluginController{reconciler: reconciler},
 			&routePolicyController{reconciler: reconciler},
+			&securityPolicyController{reconciler: reconciler},
 		)
 	}
 
@@ -768,5 +770,28 @@ func (c *routePolicyController) SetupWithManager(mgr ctrl.Manager) error {
 		Named("routepolicy-status").
 		WithOptions(statusControllerOptions(c.reconciler.options)).
 		For(&routepolicy.RoutePolicy{}, generationChanged).
+		Complete(c)
+}
+
+type securityPolicyController struct {
+	reconciler *Reconciler
+}
+
+func (c *securityPolicyController) Reconcile(
+	ctx context.Context,
+	req ctrl.Request,
+) (ctrl.Result, error) {
+	return ctrl.Result{}, c.reconciler.reconcileSecurityPolicyObject(ctx, req.NamespacedName)
+}
+
+func (c *securityPolicyController) watchedObject() client.Object {
+	return &securitypolicy.SecurityPolicy{}
+}
+
+func (c *securityPolicyController) SetupWithManager(mgr ctrl.Manager) error {
+	return ctrl.NewControllerManagedBy(mgr).
+		Named("securitypolicy-status").
+		WithOptions(statusControllerOptions(c.reconciler.options)).
+		For(&securitypolicy.SecurityPolicy{}, generationChanged).
 		Complete(c)
 }

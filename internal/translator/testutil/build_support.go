@@ -23,6 +23,7 @@ import (
 
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 )
 
 // Field-index constants mirrored from translator non-test sources.
@@ -57,6 +58,7 @@ func BuildSupportScheme(t *testing.T) *runtime.Scheme {
 	Must(gatewayv1alpha3.Install(scheme), t)
 	Must(gatewayv1beta1.Install(scheme), t)
 	Must(backend.Install(scheme), t)
+	Must(securitypolicy.AddToScheme(scheme), t)
 	Must(mcsv1alpha1.Install(scheme), t)
 	Must(corev1.AddToScheme(scheme), t)
 	Must(discoveryv1.AddToScheme(scheme), t)

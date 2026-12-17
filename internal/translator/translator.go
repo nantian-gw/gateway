@@ -26,6 +26,7 @@ import (
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 	gwroutepolicy "github.com/nantian-gw/gateway/internal/gatewayexp/routepolicy"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -183,6 +184,7 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 		backendTLSPolicies  []gatewayv1alpha3.BackendTLSPolicy
 		backendLBPolicies   []backend.BackendLBPolicy
 		routePolicies       []gwroutepolicy.RoutePolicy
+		securityPolicies    []securitypolicy.SecurityPolicy
 		aiServices          []aiservice.AIService
 		tokenPolicies       []tokenpolicy.TokenPolicy
 		wasmPlugins         []wasmplugin.WasmPlugin
@@ -347,6 +349,17 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 		return nil
 	})
 	group.Go(func() error {
+		var list securitypolicy.SecurityPolicyList
+		if err := cl.List(groupCtx, &list); err != nil {
+			if !meta.IsNoMatchError(err) && !runtime.IsNotRegisteredError(err) {
+				return err
+			}
+			return nil
+		}
+		securityPolicies = list.Items
+		return nil
+	})
+	group.Go(func() error {
 		var list aiservice.AIServiceList
 		if err := cl.List(groupCtx, &list); err != nil {
 			if !meta.IsNoMatchError(err) && !runtime.IsNotRegisteredError(err) {
@@ -422,6 +435,7 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 			len(backendTLSPolicies) +
 			len(backendLBPolicies) +
 			len(routePolicies) +
+			len(securityPolicies) +
 			len(services) +
 			len(serviceImports) +
 			len(pods) +
@@ -576,6 +590,7 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 			snapshot.Backends[i].WasmPlugin = &cfgCopy
 		}
 	}
+	policies.ApplySecurityPolicies(snapshot, securityPolicies)
 	snapshot.Workloads = translateWorkloads(pods)
 	policies.AttachRoutes(snapshot, filteredGateways, supportObjects.namespaces, listenerSets.Items, gatewayAllowsListenerSet, mergeListenerSetListeners)
 	snapshot.Secrets = filterSecretMaterialsByKeys(

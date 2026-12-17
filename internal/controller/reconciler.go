@@ -26,6 +26,7 @@ import (
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 	routepolicy "github.com/nantian-gw/gateway/internal/gatewayexp/routepolicy"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
 )
@@ -121,6 +122,7 @@ func (s *Syncer) SetupWithManager(mgr ctrl.Manager) error {
 	snapshotTokenPolicyPredicate := builder.WithPredicates(snapshotTokenPolicyMutationPredicate())
 	snapshotWasmPluginPredicate := builder.WithPredicates(snapshotWasmPluginMutationPredicate())
 	snapshotRoutePolicyPredicate := builder.WithPredicates(snapshotRoutePolicyMutationPredicate())
+	snapshotSecurityPolicyPredicate := builder.WithPredicates(snapshotSecurityPolicyMutationPredicate())
 	snapshotRequests := EnqueueRequestsFromX(s.snapshotReconcileRequests)
 
 	controllerBuilder := ctrl.NewControllerManagedBy(mgr).
@@ -223,6 +225,13 @@ func (s *Syncer) SetupWithManager(mgr ctrl.Manager) error {
 			&routepolicy.RoutePolicy{},
 			snapshotRequests,
 			snapshotRoutePolicyPredicate,
+		)
+	}
+	if s.options.EnableExperimentalGateway && resourceSupported(mgr, &securitypolicy.SecurityPolicy{}) {
+		controllerBuilder = controllerBuilder.Watches(
+			&securitypolicy.SecurityPolicy{},
+			snapshotRequests,
+			snapshotSecurityPolicyPredicate,
 		)
 	}
 

@@ -21,8 +21,8 @@ type SecurityPolicySpec struct {
 	AuthN      *SecurityAuthNConfig                   `json:"authn,omitempty"`
 	AuthZ      *SecurityAuthZConfig                   `json:"authz,omitempty"`
 	CORS       *SecurityCORSConfig                    `json:"cors,omitempty"`
-	RateLimit  []RateLimitRule                         `json:"rateLimit,omitempty"`
-	IP         *SecurityIPConfig                       `json:"ip,omitempty"`
+	RateLimit  []RateLimitRule                        `json:"rateLimit,omitempty"`
+	IP         *SecurityIPConfig                      `json:"ip,omitempty"`
 }
 
 type SecurityPolicyStatus struct {
@@ -30,9 +30,9 @@ type SecurityPolicyStatus struct {
 }
 
 type SecurityAuthNConfig struct {
-	JWT       *JwtAuthConfig    `json:"jwt,omitempty"`
-	OIDC      *OIDCConfig       `json:"oidc,omitempty"`
-	BasicAuth *BasicAuthConfig  `json:"basicAuth,omitempty"`
+	JWT       *JwtAuthConfig   `json:"jwt,omitempty"`
+	OIDC      *OIDCConfig      `json:"oidc,omitempty"`
+	BasicAuth *BasicAuthConfig `json:"basicAuth,omitempty"`
 }
 
 type SecurityAuthZConfig struct {
@@ -49,12 +49,12 @@ type SecurityCORSConfig struct {
 }
 
 type RateLimitRule struct {
-	Scope              string `json:"scope,omitempty"`
-	RequestsPerSecond  uint32 `json:"requestsPerSecond,omitempty"`
-	Burst              uint32 `json:"burst,omitempty"`
-	KeyType            string `json:"keyType,omitempty"`
-	OnLimit            string `json:"onLimit,omitempty"`
-	KeyHeaderName      string `json:"keyHeaderName,omitempty"`
+	Scope             string `json:"scope,omitempty"`
+	RequestsPerSecond uint32 `json:"requestsPerSecond,omitempty"`
+	Burst             uint32 `json:"burst,omitempty"`
+	KeyType           string `json:"keyType,omitempty"`
+	OnLimit           string `json:"onLimit,omitempty"`
+	KeyHeaderName     string `json:"keyHeaderName,omitempty"`
 }
 
 type SecurityIPConfig struct {
@@ -67,13 +67,13 @@ type JwtAuthConfig struct {
 }
 
 type JwtIssuer struct {
-	Issuer           string            `json:"issuer,omitempty"`
-	JwksURL          string            `json:"jwksUrl,omitempty"`
-	Audience         string            `json:"audience,omitempty"`
-	HeaderName       string            `json:"headerName,omitempty"`
-	TokenPrefix      string            `json:"tokenPrefix,omitempty"`
-	ClaimsToHeaders  map[string]string `json:"claimsToHeaders,omitempty"`
-	CacheTTLSecs     int32             `json:"cacheTtlSecs,omitempty"`
+	Issuer          string            `json:"issuer,omitempty"`
+	JwksURL         string            `json:"jwksUrl,omitempty"`
+	Audience        string            `json:"audience,omitempty"`
+	HeaderName      string            `json:"headerName,omitempty"`
+	TokenPrefix     string            `json:"tokenPrefix,omitempty"`
+	ClaimsToHeaders map[string]string `json:"claimsToHeaders,omitempty"`
+	CacheTTLSecs    int32             `json:"cacheTtlSecs,omitempty"`
 }
 
 type OIDCConfig struct {
@@ -98,11 +98,11 @@ type BasicAuthConfig struct {
 }
 
 type ExternalAuthConfig struct {
-	Protocol          string              `json:"protocol,omitempty"`
-	BackendRef        *ExternalAuthBackend `json:"backendRef,omitempty"`
-	HTTP              *ExternalAuthHTTP    `json:"http,omitempty"`
-	GRPC              *ExternalAuthGRPC    `json:"grpc,omitempty"`
-	ForwardBodyMaxSize int32              `json:"forwardBodyMaxSize,omitempty"`
+	Protocol           string               `json:"protocol,omitempty"`
+	BackendRef         *ExternalAuthBackend `json:"backendRef,omitempty"`
+	HTTP               *ExternalAuthHTTP    `json:"http,omitempty"`
+	GRPC               *ExternalAuthGRPC    `json:"grpc,omitempty"`
+	ForwardBodyMaxSize int32                `json:"forwardBodyMaxSize,omitempty"`
 }
 
 type ExternalAuthBackend struct {
@@ -133,12 +133,16 @@ func AddToScheme(scheme *runtime.Scheme) error {
 }
 
 func (in *SecurityPolicy) DeepCopyObject() runtime.Object {
-	if in == nil { return nil }
+	if in == nil {
+		return nil
+	}
 	return in.DeepCopy()
 }
 
 func (in *SecurityPolicy) DeepCopy() *SecurityPolicy {
-	if in == nil { return nil }
+	if in == nil {
+		return nil
+	}
 	out := new(SecurityPolicy)
 	*out = *in
 	in.ObjectMeta.DeepCopyInto(&out.ObjectMeta)
@@ -153,12 +157,16 @@ func (in *SecurityPolicy) DeepCopy() *SecurityPolicy {
 }
 
 func (in *SecurityPolicyList) DeepCopyObject() runtime.Object {
-	if in == nil { return nil }
+	if in == nil {
+		return nil
+	}
 	return in.DeepCopy()
 }
 
 func (in *SecurityPolicyList) DeepCopy() *SecurityPolicyList {
-	if in == nil { return nil }
+	if in == nil {
+		return nil
+	}
 	out := new(SecurityPolicyList)
 	*out = *in
 	if in.Items != nil {
@@ -179,55 +187,74 @@ func (in *SecurityPolicySpec) DeepCopyInto(out *SecurityPolicySpec) {
 	if in.AuthN != nil {
 		an := *in.AuthN
 		out.AuthN = &an
-		if an.JWT != nil {
-			jwt := *an.JWT
+		if in.AuthN.JWT != nil {
+			jwt := *in.AuthN.JWT
 			out.AuthN.JWT = &jwt
-			if jwt.Issuers != nil {
-				out.AuthN.JWT.Issuers = make([]JwtIssuer, len(jwt.Issuers))
-				for i := range jwt.Issuers {
-					out.AuthN.JWT.Issuers[i] = jwt.Issuers[i]
-					if jwt.Issuers[i].ClaimsToHeaders != nil {
-						ch := make(map[string]string, len(jwt.Issuers[i].ClaimsToHeaders))
-						for k, v := range jwt.Issuers[i].ClaimsToHeaders { ch[k] = v }
+			if in.AuthN.JWT.Issuers != nil {
+				out.AuthN.JWT.Issuers = make([]JwtIssuer, len(in.AuthN.JWT.Issuers))
+				for i := range in.AuthN.JWT.Issuers {
+					out.AuthN.JWT.Issuers[i] = in.AuthN.JWT.Issuers[i]
+					if in.AuthN.JWT.Issuers[i].ClaimsToHeaders != nil {
+						ch := make(map[string]string, len(in.AuthN.JWT.Issuers[i].ClaimsToHeaders))
+						for k, v := range in.AuthN.JWT.Issuers[i].ClaimsToHeaders {
+							ch[k] = v
+						}
 						out.AuthN.JWT.Issuers[i].ClaimsToHeaders = ch
 					}
 				}
 			}
 		}
-		if an.OIDC != nil {
-			oidc := *an.OIDC
+		if in.AuthN.OIDC != nil {
+			oidc := *in.AuthN.OIDC
 			out.AuthN.OIDC = &oidc
-			if oidc.Scopes != nil {
-				out.AuthN.OIDC.Scopes = make([]string, len(oidc.Scopes))
-				copy(out.AuthN.OIDC.Scopes, oidc.Scopes)
+			if in.AuthN.OIDC.Scopes != nil {
+				out.AuthN.OIDC.Scopes = make([]string, len(in.AuthN.OIDC.Scopes))
+				copy(out.AuthN.OIDC.Scopes, in.AuthN.OIDC.Scopes)
 			}
 		}
-		if an.BasicAuth != nil { ba := *an.BasicAuth; out.AuthN.BasicAuth = &ba }
+		if in.AuthN.BasicAuth != nil {
+			ba := *in.AuthN.BasicAuth
+			out.AuthN.BasicAuth = &ba
+		}
 	}
 	if in.AuthZ != nil {
 		az := *in.AuthZ
 		out.AuthZ = &az
-		if az.External != nil {
-			ext := *az.External
+		if in.AuthZ.External != nil {
+			ext := *in.AuthZ.External
 			out.AuthZ.External = &ext
-			if ext.BackendRef != nil { br := *ext.BackendRef; out.AuthZ.External.BackendRef = &br }
-			if ext.HTTP != nil { h := *ext.HTTP; out.AuthZ.External.HTTP = &h }
-			if ext.GRPC != nil { g := *ext.GRPC; out.AuthZ.External.GRPC = &g }
+			if in.AuthZ.External.BackendRef != nil {
+				br := *in.AuthZ.External.BackendRef
+				out.AuthZ.External.BackendRef = &br
+			}
+			if in.AuthZ.External.HTTP != nil {
+				h := *in.AuthZ.External.HTTP
+				out.AuthZ.External.HTTP = &h
+				if in.AuthZ.External.HTTP.HeadersToAdd != nil {
+					out.AuthZ.External.HTTP.HeadersToAdd = make([]string, len(in.AuthZ.External.HTTP.HeadersToAdd))
+					copy(out.AuthZ.External.HTTP.HeadersToAdd, in.AuthZ.External.HTTP.HeadersToAdd)
+				}
+			}
+			if in.AuthZ.External.GRPC != nil {
+				g := *in.AuthZ.External.GRPC
+				out.AuthZ.External.GRPC = &g
+			}
 		}
 	}
 	if in.CORS != nil {
 		c := *in.CORS
-		out.CORS = &c
 		copySlice := func(s []string) []string {
-			if s == nil { return nil }
+			if s == nil {
+				return nil
+			}
 			d := make([]string, len(s))
 			copy(d, s)
 			return d
 		}
-		c.AllowOrigins = copySlice(c.AllowOrigins)
-		c.AllowMethods = copySlice(c.AllowMethods)
-		c.AllowHeaders = copySlice(c.AllowHeaders)
-		c.ExposeHeaders = copySlice(c.ExposeHeaders)
+		c.AllowOrigins = copySlice(in.CORS.AllowOrigins)
+		c.AllowMethods = copySlice(in.CORS.AllowMethods)
+		c.AllowHeaders = copySlice(in.CORS.AllowHeaders)
+		c.ExposeHeaders = copySlice(in.CORS.ExposeHeaders)
 		out.CORS = &c
 	}
 	if in.RateLimit != nil {
@@ -237,13 +264,13 @@ func (in *SecurityPolicySpec) DeepCopyInto(out *SecurityPolicySpec) {
 	if in.IP != nil {
 		ip := *in.IP
 		out.IP = &ip
-		if ip.AllowCIDRs != nil {
-			out.IP.AllowCIDRs = make([]string, len(ip.AllowCIDRs))
-			copy(out.IP.AllowCIDRs, ip.AllowCIDRs)
+		if in.IP.AllowCIDRs != nil {
+			out.IP.AllowCIDRs = make([]string, len(in.IP.AllowCIDRs))
+			copy(out.IP.AllowCIDRs, in.IP.AllowCIDRs)
 		}
-		if ip.DenyCIDRs != nil {
-			out.IP.DenyCIDRs = make([]string, len(ip.DenyCIDRs))
-			copy(out.IP.DenyCIDRs, ip.DenyCIDRs)
+		if in.IP.DenyCIDRs != nil {
+			out.IP.DenyCIDRs = make([]string, len(in.IP.DenyCIDRs))
+			copy(out.IP.DenyCIDRs, in.IP.DenyCIDRs)
 		}
 	}
 }

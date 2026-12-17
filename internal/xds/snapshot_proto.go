@@ -12,8 +12,8 @@ import (
 
 	controlv1 "github.com/nantian-gw/proto/gateway/control/v1"
 
-	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"github.com/nantian-gw/gateway/internal/ir"
 )
 
 var newStructPB = structpb.NewStruct
@@ -46,18 +46,20 @@ func toProtoSnapshotWithLogger(snapshot *ir.Snapshot, logger *slog.Logger) *cont
 			Tls:            toProtoTLS(item.TLS),
 			Metadata:       item.Metadata,
 			BackendTls:     toProtoBackendTLS(item.BackendTLS),
+			SecurityPolicy: toProtoSecurityPolicy(item.SecurityPolicy),
 		})
 	}
 
 	for _, item := range snapshot.HTTPRoutes {
 		route := &controlv1.HttpRoute{
-			Name:        item.Name,
-			Namespace:   item.Namespace,
-			Hostnames:   item.Hostnames,
-			ParentRefs:  toProtoParents(item.ParentRefs),
-			Labels:      item.Labels,
-			Annotations: item.Annotations,
-			RoutePolicy: toProtoRoutePolicy(item.RoutePolicy),
+			Name:           item.Name,
+			Namespace:      item.Namespace,
+			Hostnames:      item.Hostnames,
+			ParentRefs:     toProtoParents(item.ParentRefs),
+			Labels:         item.Labels,
+			Annotations:    item.Annotations,
+			RoutePolicy:    toProtoRoutePolicy(item.RoutePolicy),
+			SecurityPolicy: toProtoSecurityPolicy(item.SecurityPolicy),
 		}
 
 		for _, rule := range item.Rules {
@@ -86,13 +88,14 @@ func toProtoSnapshotWithLogger(snapshot *ir.Snapshot, logger *slog.Logger) *cont
 
 	for _, item := range snapshot.GRPCRoutes {
 		route := &controlv1.GrpcRoute{
-			Name:        item.Name,
-			Namespace:   item.Namespace,
-			Hostnames:   item.Hostnames,
-			ParentRefs:  toProtoParents(item.ParentRefs),
-			Labels:      item.Labels,
-			Annotations: item.Annotations,
-			RoutePolicy: toProtoRoutePolicy(item.RoutePolicy),
+			Name:           item.Name,
+			Namespace:      item.Namespace,
+			Hostnames:      item.Hostnames,
+			ParentRefs:     toProtoParents(item.ParentRefs),
+			Labels:         item.Labels,
+			Annotations:    item.Annotations,
+			RoutePolicy:    toProtoRoutePolicy(item.RoutePolicy),
+			SecurityPolicy: toProtoSecurityPolicy(item.SecurityPolicy),
 		}
 
 		for _, rule := range item.Rules {
@@ -160,9 +163,9 @@ func toProtoSnapshotWithLogger(snapshot *ir.Snapshot, logger *slog.Logger) *cont
 			TlsValidation:      toProtoBackendTLSValidation(item.BackendTLSValidation),
 			SessionPersistence: toProtoSessionPersistence(item.SessionPersistence),
 			LoadBalancing:      toProtoLoadBalancing(item.LoadBalancing),
-		CircuitBreaker:     toProtoCircuitBreaker(item.CircuitBreaker),
-		HealthCheck:        toProtoHealthCheck(item.HealthCheck),
-		OutlierDetection:   toProtoOutlierDetection(item.OutlierDetection),
+			CircuitBreaker:     toProtoCircuitBreaker(item.CircuitBreaker),
+			HealthCheck:        toProtoHealthCheck(item.HealthCheck),
+			OutlierDetection:   toProtoOutlierDetection(item.OutlierDetection),
 			Metadata:           item.Metadata,
 		}
 
@@ -178,6 +181,7 @@ func toProtoSnapshotWithLogger(snapshot *ir.Snapshot, logger *slog.Logger) *cont
 		cluster.AiService = toProtoAIService(item.AIService)
 		cluster.TokenPolicy = toProtoTokenPolicy(item.TokenPolicy)
 		cluster.WasmPlugin = toProtoWasmPlugin(item.WasmPlugin)
+		cluster.SecurityPolicy = toProtoSecurityPolicy(item.SecurityPolicy)
 
 		out.Backends = append(out.Backends, cluster)
 	}
@@ -290,7 +294,7 @@ func toProtoOutlierDetection(item *ir.OutlierDetectionConfig) *controlv1.Outlier
 		return nil
 	}
 	out := &controlv1.OutlierDetectionConfig{
-		Consecutive_5Xx: item.Consecutive5xx,
+		Consecutive_5Xx:    item.Consecutive5xx,
 		MaxEjectionPercent: item.MaxEjectionPercent,
 	}
 	if item.Interval != nil {

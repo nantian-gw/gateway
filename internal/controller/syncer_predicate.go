@@ -23,6 +23,7 @@ import (
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 	routepolicy "github.com/nantian-gw/gateway/internal/gatewayexp/routepolicy"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
 	"github.com/nantian-gw/gateway/internal/mesh"
@@ -557,6 +558,30 @@ func routePolicySnapshotInputValue(object client.Object) (any, bool) {
 		return nil, false
 	}
 	return routePolicySnapshotInput{
+		Namespace:         item.Namespace,
+		Name:              item.Name,
+		CreationTimestamp: item.CreationTimestamp,
+		Spec:              item.Spec,
+	}, true
+}
+
+func snapshotSecurityPolicyMutationPredicate() predicate.Predicate {
+	return snapshotObjectMutationPredicate(securityPolicySnapshotInputValue)
+}
+
+type securityPolicySnapshotInput struct {
+	Namespace         string
+	Name              string
+	CreationTimestamp metav1.Time
+	Spec              securitypolicy.SecurityPolicySpec
+}
+
+func securityPolicySnapshotInputValue(object client.Object) (any, bool) {
+	item, ok := object.(*securitypolicy.SecurityPolicy)
+	if !ok || item == nil {
+		return nil, false
+	}
+	return securityPolicySnapshotInput{
 		Namespace:         item.Namespace,
 		Name:              item.Name,
 		CreationTimestamp: item.CreationTimestamp,
