@@ -73,7 +73,6 @@ func TestValidateSecurityPolicySpecAcceptsValidSpecs(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			if err := ValidateSecurityPolicySpec(tc.spec); err != nil {
@@ -251,7 +250,6 @@ func TestValidateSecurityPolicySpecRejectsInvalidSpecs(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			err := ValidateSecurityPolicySpec(tc.spec)

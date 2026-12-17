@@ -23,7 +23,6 @@ spec:
           spec:
             type: object
             required: [targetRefs]
-            additionalProperties: false
             properties:
               targetRefs:
                 type: array
@@ -31,7 +30,6 @@ spec:
                 items:
                   type: object
                   required: [group, kind, name]
-                  additionalProperties: false
                   properties:
                     group:
                       type: string
