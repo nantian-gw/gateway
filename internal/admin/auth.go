@@ -288,16 +288,41 @@ type authResult struct {
 	cachedAt      time.Time
 }
 
-type tokenReviewAuthenticator struct {
-	clientset kubernetes.Interface
-	audiences []string
-	users     map[string]struct{}
-	groups    map[string]struct{}
-	logger    *slog.Logger
-	cacheTTL  time.Duration
+const defaultTokenReviewCacheMaxEntries = 4096
 
-	mu    sync.RWMutex
-	cache map[string]authResult
+type tokenReviewAuthenticator struct {
+	clientset       kubernetes.Interface
+	audiences       []string
+	users           map[string]struct{}
+	groups          map[string]struct{}
+	logger          *slog.Logger
+	cacheTTL        time.Duration
+	maxCacheEntries int
+
+	mu          sync.RWMutex
+	cache       map[string]authResult
+	lastCleanup time.Time
+}
+
+func (a *tokenReviewAuthenticator) cacheLimit() int {
+	if a.maxCacheEntries > 0 {
+		return a.maxCacheEntries
+	}
+	return defaultTokenReviewCacheMaxEntries
+}
+
+func (a *tokenReviewAuthenticator) cleanupExpired(now time.Time) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.purgeExpiredLocked(now)
+}
+
+func (a *tokenReviewAuthenticator) purgeExpiredLocked(now time.Time) {
+	for key, entry := range a.cache {
+		if now.Sub(entry.cachedAt) >= a.cacheTTL {
+			delete(a.cache, key)
+		}
+	}
 }
 
 func (a *tokenReviewAuthenticator) authenticate(ctx context.Context, token string) (authResult, error) {
@@ -345,12 +370,31 @@ func (a *tokenReviewAuthenticator) authenticate(ctx context.Context, token strin
 		}
 	}
 
-	a.mu.Lock()
-	if a.cache == nil {
-		a.cache = make(map[string]authResult)
+	// Unauthenticated outcomes are not cached: invalid tokens are attacker-controlled,
+	// so caching them would let unique bearer values grow or churn the cache.
+	if ar.authenticated {
+		a.mu.Lock()
+		if a.cache == nil {
+			a.cache = make(map[string]authResult)
+		}
+		now := time.Now()
+		if a.lastCleanup.IsZero() || now.Sub(a.lastCleanup) >= a.cacheTTL {
+			a.purgeExpiredLocked(now)
+			a.lastCleanup = now
+		}
+		limit := a.cacheLimit()
+		if len(a.cache) >= limit {
+			a.purgeExpiredLocked(now)
+			for evictKey := range a.cache {
+				if len(a.cache) < limit {
+					break
+				}
+				delete(a.cache, evictKey)
+			}
+		}
+		a.cache[key] = ar
+		a.mu.Unlock()
 	}
-	a.cache[key] = ar
-	a.mu.Unlock()
 
 	return ar, nil
 }

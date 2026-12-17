@@ -373,6 +373,12 @@ func Load(path string) (*Config, error) {
 	if cfg.Controller.RateLimiterBucketSize <= 0 {
 		cfg.Controller.RateLimiterBucketSize = 100
 	}
+	if cfg.AdminAuth.RateLimitRPS <= 0 {
+		cfg.AdminAuth.RateLimitRPS = 20
+	}
+	if cfg.AdminAuth.RateLimitBurst <= 0 {
+		cfg.AdminAuth.RateLimitBurst = 40
+	}
 
 	return &cfg, nil
 }
