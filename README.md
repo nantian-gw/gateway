@@ -143,14 +143,17 @@ Nantian Gateway can route AI traffic and extension behavior through Kubernetes-m
 - AI provider routing and model selection.
 - Token policy and quota-oriented extension resources.
 - WasmPlugin resources for sandboxed request and response extension hooks.
+- SecurityPolicy resources for authentication, authorization, CORS, rate limiting, and IP allow/deny rules.
 - Backend TLS and load-balancing policies for upstream behavior.
 
 Related control-plane source areas:
 
-- `internal/gatewayapiexperimental/`
-- `internal/translator/ai_service.go`
-- `internal/translator/token_policy.go`
-- `internal/translator/wasm_plugin.go`
+- `internal/gatewayexp/`
+- `internal/translator/aiservice/`
+- `internal/translator/policies/token.go`
+- `internal/translator/policies/wasm.go`
+- `internal/translator/policies/security.go`
+- `internal/translator/backends/`
 
 ## Operations And Observability
 
