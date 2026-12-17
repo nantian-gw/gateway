@@ -1,6 +1,7 @@
 package ci
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -690,7 +691,7 @@ func TestControlplaneClusterRoleGrantsAccessToAllBaseCRDs(t *testing.T) {
 	for {
 		var doc clusterRoleDocument
 		err := decoder.Decode(&doc)
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {
