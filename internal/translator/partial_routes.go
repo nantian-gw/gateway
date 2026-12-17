@@ -192,6 +192,16 @@ func (t *Translator) BuildRoutesForSnapshot(
 		streamIndex++
 	}
 
+	securityPolicies, err := loadSecurityPolicies(ctx, cl)
+	if err != nil {
+		return nil, err
+	}
+	policies.ApplySecurityPolicies(&ir.Snapshot{
+		HTTPRoutes:   updatedHTTPRoutes,
+		GRPCRoutes:   updatedGRPCRoutes,
+		StreamRoutes: updatedStreamRoutes,
+	}, securityPolicies)
+
 	next := ApplyPartialSnapshot(current, nil, nil)
 	next.HTTPRoutes = mergePartialHTTPRoutes(current.HTTPRoutes, objectKeyMap(httpKeys), updatedHTTPRoutes)
 	next.GRPCRoutes = mergePartialGRPCRoutes(current.GRPCRoutes, objectKeyMap(grpcKeys), updatedGRPCRoutes)
