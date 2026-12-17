@@ -10,8 +10,9 @@ import (
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
-	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"github.com/nantian-gw/gateway/internal/gatewayapi"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 )
 
 type IndexName string
@@ -201,6 +202,15 @@ func controllerReferenceIndexContracts(includeBackendTLSPolicy bool) []fieldInde
 			Name:           gatewaySecretReferenceIndex,
 			Object:         &gatewayv1.Gateway{},
 			Extract:        gatewaySecretReferenceIndexKeys,
+			Owner:          constants.NameSnapshotSyncer,
+			WatchSource:    "Secret",
+			RequestMapping: "secretReconcileRequests",
+			Fallback:       constants.FullSnapshotRebuild,
+		},
+		{
+			Name:           securityPolicySecretReferenceIndex,
+			Object:         &securitypolicy.SecurityPolicy{},
+			Extract:        securityPolicySecretReferenceIndexKeys,
 			Owner:          constants.NameSnapshotSyncer,
 			WatchSource:    "Secret",
 			RequestMapping: "secretReconcileRequests",

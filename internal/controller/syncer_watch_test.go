@@ -27,6 +27,7 @@ import (
 
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/translator"
 )
@@ -1822,6 +1823,30 @@ func TestSnapshotReconcileRequestsQueueRouteScopedRefresh(t *testing.T) {
 	}
 }
 
+func TestSecretReconcileRequestsQueuesSnapshotForSecurityPolicySecret(t *testing.T) {
+	secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "oidc-client", Namespace: "default"}}
+	syncer := newIndexedWatchTestSyncer(
+		t,
+		secret,
+		&securitypolicy.SecurityPolicy{
+			ObjectMeta: metav1.ObjectMeta{Name: "my-sp", Namespace: "default"},
+			Spec: securitypolicy.SecurityPolicySpec{
+				AuthN: &securitypolicy.SecurityAuthNConfig{
+					OIDC: &securitypolicy.OIDCConfig{
+						ClientSecretRef:      "oidc-client",
+						SessionSigningKeyRef: "oidc-session",
+					},
+				},
+			},
+		},
+	)
+
+	got := syncer.secretReconcileRequests(context.Background(), secret)
+	if !equalReconcileRequests(got, []reconcile.Request{snapshotReconcileRequest}) {
+		t.Fatalf("expected SecurityPolicy secret update to queue snapshot rebuild, got %v", got)
+	}
+}
+
 func newIndexedWatchTestSyncer(t *testing.T, objects ...client.Object) *Syncer {
 	t.Helper()
 
@@ -1831,6 +1856,7 @@ func newIndexedWatchTestSyncer(t *testing.T, objects ...client.Object) *Syncer {
 	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
 	mustAddToScheme(t, scheme, gatewayv1alpha3.Install)
 	mustAddToScheme(t, scheme, backend.Install)
+	mustAddToScheme(t, scheme, securitypolicy.AddToScheme)
 
 	clientBuilder := fake.NewClientBuilder().
 		WithScheme(scheme).
@@ -1843,6 +1869,7 @@ func newIndexedWatchTestSyncer(t *testing.T, objects ...client.Object) *Syncer {
 		}).
 		WithObjects(objects...).
 		WithIndex(&gatewayv1.Gateway{}, gatewaySecretReferenceIndex, gatewaySecretReferenceIndexKeys).
+		WithIndex(&securitypolicy.SecurityPolicy{}, securityPolicySecretReferenceIndex, securityPolicySecretReferenceIndexKeys).
 		WithIndex(&gatewayv1.Gateway{}, gatewayConfigMapReferenceIndex, gatewayConfigMapReferenceIndexKeys).
 		WithIndex(&gatewayv1.Gateway{}, gatewayReferenceGrantNamespaceIndex, gatewayReferenceGrantNamespaceIndexKeys).
 		WithIndex(&gatewayv1.Gateway{}, gatewayNamespaceSelectorIndex, gatewayNamespaceSelectorIndexKeys).

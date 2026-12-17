@@ -128,23 +128,10 @@ func referencedSecretKeys(
 // SecurityPolicy authn configuration. Refs resolve in the policy namespace.
 func securityPolicySecretKeys(policies []securitypolicy.SecurityPolicy) []client.ObjectKey {
 	keys := make(map[string]client.ObjectKey)
-	for _, policy := range policies {
-		if policy.Spec.AuthN == nil {
-			continue
-		}
-		add := func(name string) {
-			if name == "" {
-				return
-			}
-			key := client.ObjectKey{Namespace: policy.Namespace, Name: name}
+	for i := range policies {
+		for _, name := range policies[i].AuthSecretRefs() {
+			key := client.ObjectKey{Namespace: policies[i].Namespace, Name: name}
 			keys[shared.BackendObjectKey(key.Namespace, key.Name)] = key
-		}
-		if policy.Spec.AuthN.BasicAuth != nil {
-			add(policy.Spec.AuthN.BasicAuth.HtpasswdRef)
-		}
-		if policy.Spec.AuthN.OIDC != nil {
-			add(policy.Spec.AuthN.OIDC.ClientSecretRef)
-			add(policy.Spec.AuthN.OIDC.SessionSigningKeyRef)
 		}
 	}
 	return sortedObjectKeys(keys)

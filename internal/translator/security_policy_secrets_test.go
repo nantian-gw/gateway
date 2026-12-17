@@ -116,4 +116,19 @@ func TestBuildLoadsSecurityPolicyAuthSecrets(t *testing.T) {
 	assertSecret(partial.Secrets, "basic-auth", "alice:$2y$10$hash", "", "")
 	assertSecret(partial.Secrets, "oidc-client", "", "client-secret-value", "")
 	assertSecret(partial.Secrets, "oidc-session", "", "", "session-signing-key-value")
+
+	if err := cl.Delete(context.Background(), &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{Name: "oidc-client", Namespace: "default"},
+	}); err != nil {
+		t.Fatalf("Delete oidc-client returned error: %v", err)
+	}
+	rebuilt, err := xlator.Build(context.Background(), cl)
+	if err != nil {
+		t.Fatalf("Build after secret deletion returned error: %v", err)
+	}
+	for _, secret := range rebuilt.Secrets {
+		if secret.Namespace == "default" && secret.Name == "oidc-client" {
+			t.Fatalf("deleted secret oidc-client remained in snapshot secrets: %#v", secret)
+		}
+	}
 }

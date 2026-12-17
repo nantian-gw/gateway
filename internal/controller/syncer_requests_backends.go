@@ -6,14 +6,16 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
+	"k8s.io/apimachinery/pkg/api/meta"
+	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
-	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 )
 
@@ -46,24 +48,29 @@ func (s *Syncer) secretReconcileRequests(ctx context.Context, secret *corev1.Sec
 		return nil
 	}
 
-	gateways, err := s.gatewaysForFieldIndex(
-		ctx,
-		gatewaySecretReferenceIndex,
-		namespacedIndexValue(secret.Namespace, secret.Name),
-	)
+	indexValue := namespacedIndexValue(secret.Namespace, secret.Name)
+	requests := make(map[reconcile.Request]struct{})
+
+	gateways, err := s.gatewaysForFieldIndex(ctx, gatewaySecretReferenceIndex, indexValue)
 	if err != nil {
 		s.logDependencyLookupError("Secret", secret.Namespace, secret.Name, err)
 		return []reconcile.Request{snapshotReconcileRequest}
 	}
-	if len(gateways) == 0 {
-		return nil
-	}
-
-	requests := make(map[reconcile.Request]struct{}, len(gateways))
 	if err := s.addRelevantGatewayListenerRequests(ctx, requests, gateways); err != nil {
 		s.logDependencyLookupError("Secret", secret.Namespace, secret.Name, err)
 		return []reconcile.Request{snapshotReconcileRequest}
 	}
+
+	policyReferenced, err := s.securityPolicySecretReferenced(ctx, indexValue)
+	if err != nil {
+		if !meta.IsNoMatchError(err) && !runtime.IsNotRegisteredError(err) {
+			s.logDependencyLookupError("Secret", secret.Namespace, secret.Name, err)
+			return []reconcile.Request{snapshotReconcileRequest}
+		}
+	} else if policyReferenced {
+		requests[snapshotReconcileRequest] = struct{}{}
+	}
+
 	return sortedReconcileRequestsMap(requests)
 }
 

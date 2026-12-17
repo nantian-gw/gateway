@@ -618,7 +618,7 @@ func (r *Reconciler) securityPolicySecretIssue(
 				err,
 			)
 		}
-		if len(secret.Data[ref.key]) == 0 {
+		if strings.TrimSpace(string(secret.Data[ref.key])) == "" {
 			return "SecretKeyMissing", fmt.Sprintf(
 				"referenced Secret %q for %s does not contain a non-empty %q key",
 				ref.secretName,

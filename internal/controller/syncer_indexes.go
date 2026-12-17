@@ -10,15 +10,17 @@ import (
 	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/extfilter"
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
+	"github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	"github.com/nantian-gw/gateway/internal/mesh"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 const (
 	gatewayGatewayClassNameIndex          = "nantian.dev/infrastructure.gateway.gatewayclass-name"
-	gatewaySecretReferenceIndex           = "nantian.dev/snapshot.gateway.secret-refs" //nolint:gosec // G101: field index name, not a credential
+	gatewaySecretReferenceIndex           = "nantian.dev/snapshot.gateway.secret-refs"        //nolint:gosec // G101: field index name, not a credential
+	securityPolicySecretReferenceIndex    = "nantian.dev/snapshot.securitypolicy.secret-refs" //nolint:gosec // G101: field index name, not a credential
 	gatewayConfigMapReferenceIndex        = "nantian.dev/snapshot.gateway.configmap-refs"
 	gatewayReferenceGrantNamespaceIndex   = "nantian.dev/snapshot.gateway.referencegrant-namespaces"
 	gatewayNamespaceSelectorIndex         = "nantian.dev/snapshot.gateway.namespace-selector"
@@ -63,6 +65,19 @@ func indexObjectSupported(mgr ctrl.Manager, object client.Object) bool {
 		return false
 	}
 	return resourceSupported(mgr, object)
+}
+
+func securityPolicySecretReferenceIndexKeys(object client.Object) []string {
+	policy, ok := object.(*securitypolicy.SecurityPolicy)
+	if !ok || policy == nil {
+		return nil
+	}
+
+	keys := make(map[string]struct{})
+	for _, name := range policy.AuthSecretRefs() {
+		keys[namespacedIndexValue(policy.Namespace, name)] = struct{}{}
+	}
+	return sortedIndexValues(keys)
 }
 
 func gatewaySecretReferenceIndexKeys(object client.Object) []string {

@@ -304,6 +304,7 @@ func TranslateSecrets(secrets []corev1.Secret) []ir.SecretMaterial {
 		if value, ok := secret.Data[SecretKeyClientSecret]; ok {
 			material.OIDCClientSecret = string(value)
 		}
+		// OIDC session signing keys reuse KeyPEM; a TLS tls.key takes precedence when both exist.
 		if value, ok := secret.Data[SecretKeySessionSigningKey]; ok && material.KeyPEM == "" {
 			material.KeyPEM = string(value)
 		}
