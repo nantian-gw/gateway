@@ -3,8 +3,8 @@ package xds
 import (
 	"strings"
 
-	controlv1 "github.com/nantian-gw/proto/gateway/control/v1"
 	"github.com/nantian-gw/gateway/internal/ir"
+	controlv1 "github.com/nantian-gw/proto/gateway/control/v1"
 )
 
 func toProtoSecurityPolicy(cfg *ir.SecurityPolicyConfig) *controlv1.SecurityPolicyConfig {
@@ -51,15 +51,18 @@ func toProtoAuthN(cfg *ir.SecurityAuthNConfig) *controlv1.SecurityAuthNConfig {
 	if cfg.JWT != nil {
 		out.Jwt = &controlv1.JwtAuthConfig{
 			Issuers: []*controlv1.JwtIssuer{{
-				Issuer:        cfg.JWT.Issuer,
-				JwksUrl:       cfg.JWT.JwksURL,
-				Audience:      cfg.JWT.Audience,
-				HeaderName:    cfg.JWT.HeaderName,
-				TokenPrefix:   cfg.JWT.TokenPrefix,
-				CacheTtlSecs:  cfg.JWT.CacheTTLSecs,
+				Issuer:       cfg.JWT.Issuer,
+				JwksUrl:      cfg.JWT.JwksURL,
+				Audience:     cfg.JWT.Audience,
+				HeaderName:   cfg.JWT.HeaderName,
+				TokenPrefix:  cfg.JWT.TokenPrefix,
+				CacheTtlSecs: cfg.JWT.CacheTTLSecs,
 			}},
 		}
 		for _, ch := range cfg.JWT.ClaimsToHeader {
+			if out.Jwt.Issuers[0].ClaimsToHeaders == nil {
+				out.Jwt.Issuers[0].ClaimsToHeaders = make(map[string]string, len(cfg.JWT.ClaimsToHeader))
+			}
 			out.Jwt.Issuers[0].ClaimsToHeaders[ch.Claim] = ch.Header
 		}
 	}

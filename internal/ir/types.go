@@ -233,6 +233,7 @@ type BackendCluster struct {
 	AIService            *AIServiceConfig          `json:"aiService,omitempty"`
 	TokenPolicy          *TokenPolicyConfig        `json:"tokenPolicy,omitempty"`
 	WasmPlugin           *WasmPluginConfig         `json:"wasmPlugin,omitempty"`
+	SecurityPolicy       *SecurityPolicyConfig     `json:"securityPolicy,omitempty"`
 }
 
 type BackendEndpoint struct {

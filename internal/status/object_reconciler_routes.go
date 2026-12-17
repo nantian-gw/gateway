@@ -13,11 +13,12 @@ import (
 	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/extfilter"
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
-	"github.com/nantian-gw/gateway/internal/constants"
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	routepolicy "github.com/nantian-gw/gateway/internal/gatewayexp/routepolicy"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
 )
@@ -489,7 +490,7 @@ func (r *Reconciler) reconcileWasmPluginObject(ctx context.Context, key client.O
 			ObservedGeneration: obj.Generation,
 			LastTransitionTime: metav1.Now(),
 		},
-}
+	}
 
 	if apiequality.Semantic.DeepEqual(obj.Status, desired.Status) {
 		return nil
@@ -513,6 +514,33 @@ func (r *Reconciler) reconcileRoutePolicyObject(ctx context.Context, key client.
 			Status:             metav1.ConditionTrue,
 			Reason:             constants.StrAccepted,
 			Message:            "RoutePolicy is accepted by nantian-gw",
+			ObservedGeneration: obj.Generation,
+			LastTransitionTime: metav1.Now(),
+		},
+	}
+
+	if apiequality.Semantic.DeepEqual(obj.Status, desired.Status) {
+		return nil
+	}
+	return r.client.Status().Patch(ctx, desired, client.MergeFrom(&obj))
+}
+
+func (r *Reconciler) reconcileSecurityPolicyObject(ctx context.Context, key client.ObjectKey) error {
+	var obj securitypolicy.SecurityPolicy
+	if err := r.reader.Get(ctx, key, &obj); err != nil {
+		if apierrors.IsNotFound(err) {
+			return nil
+		}
+		return err
+	}
+
+	desired := obj.DeepCopy()
+	desired.Status.Conditions = []metav1.Condition{
+		{
+			Type:               constants.StrAccepted,
+			Status:             metav1.ConditionTrue,
+			Reason:             constants.StrAccepted,
+			Message:            "SecurityPolicy is accepted by nantian-gw",
 			ObservedGeneration: obj.Generation,
 			LastTransitionTime: metav1.Now(),
 		},

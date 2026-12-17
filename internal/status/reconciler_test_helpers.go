@@ -25,6 +25,7 @@ import (
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 	routepolicy "github.com/nantian-gw/gateway/internal/gatewayexp/routepolicy"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
 )
@@ -46,6 +47,7 @@ func newScheme(t *testing.T) *runtime.Scheme {
 	must(t, tokenpolicy.AddToScheme(scheme))
 	must(t, wasmplugin.AddToScheme(scheme))
 	must(t, routepolicy.AddToScheme(scheme))
+	must(t, securitypolicy.AddToScheme(scheme))
 	return scheme
 }
 

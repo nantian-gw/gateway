@@ -19,6 +19,7 @@ import (
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 	routepolicy "github.com/nantian-gw/gateway/internal/gatewayexp/routepolicy"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
 )
@@ -49,6 +50,7 @@ func buildScheme(cfg *config.Config) (*runtime.Scheme, error) {
 			}{
 				{name: "gateway.experimental/v1alpha2", fn: backend.Install},
 				{name: "routepolicy/v1alpha1", fn: routepolicy.AddToScheme},
+				{name: "securitypolicy/v1alpha1", fn: securitypolicy.AddToScheme},
 				{name: "wasmplugin/v1alpha1", fn: wasmplugin.AddToScheme},
 			}...,
 		)

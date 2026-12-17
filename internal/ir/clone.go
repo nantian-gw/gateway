@@ -55,6 +55,7 @@ func (l Listener) Clone() Listener {
 	cloned.TLS = clonePointer(l.TLS)
 	cloned.BackendTLS = clonePointer(l.BackendTLS)
 	cloned.Status = clonePointer(l.Status)
+	cloned.SecurityPolicy = clonePointer(l.SecurityPolicy)
 	return cloned
 }
 
@@ -67,6 +68,7 @@ func (r HTTPRoute) Clone() HTTPRoute {
 	cloned.Annotations = cloneStringMap(r.Annotations)
 	cloned.Status = clonePointer(r.Status)
 	cloned.RoutePolicy = clonePointer(r.RoutePolicy)
+	cloned.SecurityPolicy = clonePointer(r.SecurityPolicy)
 	return cloned
 }
 
@@ -98,6 +100,7 @@ func (r GRPCRoute) Clone() GRPCRoute {
 	cloned.Annotations = cloneStringMap(r.Annotations)
 	cloned.Status = clonePointer(r.Status)
 	cloned.RoutePolicy = clonePointer(r.RoutePolicy)
+	cloned.SecurityPolicy = clonePointer(r.SecurityPolicy)
 	return cloned
 }
 
@@ -125,6 +128,7 @@ func (r StreamRoute) Clone() StreamRoute {
 	cloned.Annotations = cloneStringMap(r.Annotations)
 	cloned.Status = clonePointer(r.Status)
 	cloned.RoutePolicy = clonePointer(r.RoutePolicy)
+	cloned.SecurityPolicy = clonePointer(r.SecurityPolicy)
 	return cloned
 }
 
@@ -146,6 +150,7 @@ func (b BackendCluster) Clone() BackendCluster {
 	cloned.AIService = clonePointer(b.AIService)
 	cloned.TokenPolicy = clonePointer(b.TokenPolicy)
 	cloned.WasmPlugin = clonePointer(b.WasmPlugin)
+	cloned.SecurityPolicy = clonePointer(b.SecurityPolicy)
 	return cloned
 }
 
@@ -317,6 +322,80 @@ func (c WasmSandboxConfig) Clone() WasmSandboxConfig {
 
 func (c CircuitBreakerConfig) Clone() CircuitBreakerConfig {
 	return c
+}
+
+func (c SecurityPolicyConfig) Clone() SecurityPolicyConfig {
+	cloned := c
+	cloned.AuthN = clonePointer(c.AuthN)
+	cloned.AuthZ = clonePointer(c.AuthZ)
+	cloned.CORS = clonePointer(c.CORS)
+	cloned.RateLimit = append([]RateLimitRule(nil), c.RateLimit...)
+	cloned.IP = clonePointer(c.IP)
+	return cloned
+}
+
+func (c SecurityAuthNConfig) Clone() SecurityAuthNConfig {
+	cloned := c
+	cloned.JWT = clonePointer(c.JWT)
+	cloned.OIDC = clonePointer(c.OIDC)
+	cloned.BasicAuth = clonePointer(c.BasicAuth)
+	return cloned
+}
+
+func (c SecurityAuthZConfig) Clone() SecurityAuthZConfig {
+	cloned := c
+	cloned.External = clonePointer(c.External)
+	return cloned
+}
+
+func (c JwtAuthConfig) Clone() JwtAuthConfig {
+	cloned := c
+	cloned.ClaimsToHeader = append([]ClaimToHeader(nil), c.ClaimsToHeader...)
+	return cloned
+}
+
+func (c OIDCConfig) Clone() OIDCConfig {
+	cloned := c
+	cloned.Scopes = append([]string(nil), c.Scopes...)
+	return cloned
+}
+
+func (c BasicAuthConfig) Clone() BasicAuthConfig {
+	return c
+}
+
+func (c ExternalAuthConfig) Clone() ExternalAuthConfig {
+	cloned := c
+	cloned.BackendRef = clonePointer(c.BackendRef)
+	cloned.HTTP = clonePointer(c.HTTP)
+	cloned.GRPC = clonePointer(c.GRPC)
+	return cloned
+}
+
+func (c ExternalHTTPAuth) Clone() ExternalHTTPAuth {
+	cloned := c
+	cloned.HeadersToAdd = append([]string(nil), c.HeadersToAdd...)
+	return cloned
+}
+
+func (c ExternalGRPCAuth) Clone() ExternalGRPCAuth {
+	return c
+}
+
+func (c SecurityCORSConfig) Clone() SecurityCORSConfig {
+	cloned := c
+	cloned.AllowOrigins = append([]string(nil), c.AllowOrigins...)
+	cloned.AllowMethods = append([]string(nil), c.AllowMethods...)
+	cloned.AllowHeaders = append([]string(nil), c.AllowHeaders...)
+	cloned.ExposeHeaders = append([]string(nil), c.ExposeHeaders...)
+	return cloned
+}
+
+func (c SecurityIPConfig) Clone() SecurityIPConfig {
+	cloned := c
+	cloned.AllowCIDRs = append([]string(nil), c.AllowCIDRs...)
+	cloned.DenyCIDRs = append([]string(nil), c.DenyCIDRs...)
+	return cloned
 }
 
 // cloneStringMap returns a shallow copy of a string map.
