@@ -278,8 +278,20 @@ components:
           type: string
         apiEndpoint:
           type: string
+          format: uri
+          description: |
+            Base URL of the OpenAI-compatible API. Must use `https` with a
+            non-empty host and no userinfo. `http` is rejected unless the
+            control plane enables `CHATBOT_ALLOW_HTTP_ENDPOINT=true` for
+            development. When `CHATBOT_ALLOWED_ENDPOINT_HOSTS` is set, the
+            host must be one of its comma-separated entries.
         apiKey:
           type: string
+          description: |
+            Provide a new key to replace the stored key, or the masked value
+            returned by GET to keep it. Changing `apiEndpoint` without
+            supplying a new key returns 400 so the stored key is never reused
+            for a different endpoint.
         model:
           type: string
         temperature:
@@ -1170,6 +1182,12 @@ paths:
       responses:
         '200':
           description: Config updated
+        '400':
+          description: |
+            Invalid request: malformed or disallowed `apiEndpoint` (non-https
+            scheme, missing host, userinfo, or host outside
+            `CHATBOT_ALLOWED_ENDPOINT_HOSTS`), `apiEndpoint` change without a
+            new `apiKey`, or out-of-range temperature.
 
   /v1/chatbot/chat:
     post:
