@@ -12,13 +12,13 @@ import (
 const defaultCleanupInterval = 5 * time.Minute
 
 type rateLimiter struct {
-	rate           float64
-	burst          float64
-	now            func() time.Time
-	trustedProxies []*net.IPNet
-	mu             sync.Mutex
-	client         map[string]tokenBucket
-	done           chan struct{}
+	rate       float64
+	burst      float64
+	now        func() time.Time
+	ipResolver *clientIPResolver
+	mu         sync.Mutex
+	client     map[string]tokenBucket
+	done       chan struct{}
 }
 
 type tokenBucket struct {
@@ -62,12 +62,12 @@ func newRateLimiter(rps int64, burstOrWindow any, trustedProxies []string) *rate
 	}
 
 	rl := &rateLimiter{
-		rate:           rate,
-		burst:          float64(burst),
-		now:            func() time.Time { return time.Now().UTC() },
-		trustedProxies: parseTrustedProxies(trustedProxies),
-		client:         make(map[string]tokenBucket),
-		done:           make(chan struct{}),
+		rate:       rate,
+		burst:      float64(burst),
+		now:        func() time.Time { return time.Now().UTC() },
+		ipResolver: newClientIPResolver(trustedProxies),
+		client:     make(map[string]tokenBucket),
+		done:       make(chan struct{}),
 	}
 	go rl.periodicCleanup()
 	return rl
@@ -163,37 +163,18 @@ func normalizeClientIP(remoteAddr string) string {
 	return remoteAddr
 }
 
-// clientIP resolves the rate-limit key. X-Forwarded-For is only honored when the
-// direct peer (RemoteAddr) is a configured trusted proxy; otherwise the header is
-// spoofable and would let clients evade limits or explode the per-key map, so the
-// direct peer address is used instead.
+// clientIP resolves the rate-limit key using the shared trusted-proxy-aware
+// resolver. Forwarded headers are only honored from trusted proxy peers;
+// otherwise the direct peer address is used.
 func (rl *rateLimiter) clientIP(r *http.Request) string {
-	host := normalizeClientIP(r.RemoteAddr)
-	if rl.trustsPeer(host) {
-		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-			if idx := strings.IndexByte(xff, ','); idx > 0 {
-				return strings.TrimSpace(xff[:idx])
-			}
-			return strings.TrimSpace(xff)
-		}
+	if rl.ipResolver == nil {
+		return normalizeClientIP(r.RemoteAddr)
 	}
-	return host
-}
-
-func (rl *rateLimiter) trustsPeer(host string) bool {
-	if len(rl.trustedProxies) == 0 {
-		return false
-	}
-	ip := net.ParseIP(host)
+	ip := rl.ipResolver.resolve(r)
 	if ip == nil {
-		return false
+		return ""
 	}
-	for _, network := range rl.trustedProxies {
-		if network.Contains(ip) {
-			return true
-		}
-	}
-	return false
+	return ip.String()
 }
 
 func parseTrustedProxies(entries []string) []*net.IPNet {
