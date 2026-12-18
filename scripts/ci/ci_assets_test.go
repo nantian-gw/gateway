@@ -639,7 +639,7 @@ func TestConformanceWorkflowHasScheduledAllFeaturesJob(t *testing.T) {
 
 	for _, want := range []string{
 		"Gateway API Conformance (All Features)",
-		"github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
+		"needs: gateway-api",
 		`CLUSTER_NAME: conformance-all-features`,
 		`CONFORMANCE_EXPERIMENTAL: "true"`,
 		`ALL_FEATURES: "true"`,
