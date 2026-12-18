@@ -35,10 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `adminAuth.tokenReviewAudiences`. When set, only tokens actually issued for one
   of the configured audiences are accepted, closing a token-confusion gap where
   any valid ServiceAccount token in the cluster was accepted.
-- Admin rate limiter now honors `X-Forwarded-For` only when the direct peer is a
-  configured trusted proxy (`adminAuth.trustedProxies`, list of CIDRs/IPs).
-  Otherwise the direct `RemoteAddr` is used, preventing limit-bypass and unbounded
-  per-key map growth via spoofed headers.
+- Admin IP allowlist (`adminAuth.allowFromCIDRs`) and rate limiter both now
+  honor `X-Forwarded-For` / `X-Real-IP` only when the direct peer is a configured
+  trusted proxy (`adminAuth.trustedProxies`, list of CIDRs/IPs), including when
+  clients send repeated forwarded header lines.
+  Otherwise the direct `RemoteAddr` is used, preventing allowlist-bypass and
+  limit-bypass/unbounded per-key map growth via spoofed headers.
 - TokenReview verification now reuses a single Kubernetes clientset, honors the
   request context for cancellation/deadline, and caches results for 30s (keyed by a
   SHA-256 of the token) to reduce load on the API server.

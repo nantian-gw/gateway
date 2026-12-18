@@ -112,8 +112,8 @@ func wrapAuthHandler(next http.Handler, opts Options) http.Handler {
 // ipWhitelistMiddleware wraps a handler to restrict access by client IP.  Probes
 // (/livez, /readyz) are allowed through regardless.  When AllowFromCIDRs is empty
 // (the default) no IP restriction is applied.  When CIDRs are configured, the
-// middleware extracts the client IP from X-Forwarded-For, X-Real-IP, or RemoteAddr
-// and returns 403 if the IP does not match any configured CIDR.
+// middleware resolves the client IP via the trusted-proxy-aware resolver and
+// returns 403 if the IP is missing or does not match any configured CIDR.
 func ipWhitelistMiddleware(next http.Handler, opts Options) http.Handler {
 	cidrs := opts.AllowFromCIDRs
 	if len(cidrs) == 0 {
@@ -121,6 +121,7 @@ func ipWhitelistMiddleware(next http.Handler, opts Options) http.Handler {
 	}
 
 	parsed := parseCIDRs(cidrs)
+	resolver := newClientIPResolver(opts.TrustedProxies)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if isProbePath(r.URL.Path) {
@@ -128,11 +129,12 @@ func ipWhitelistMiddleware(next http.Handler, opts Options) http.Handler {
 			return
 		}
 
-		ip := clientIP(r)
+		ip := resolver.resolve(r)
 		if ip == nil || !cidrContains(parsed, ip) {
 			if opts.Logger != nil {
 				opts.Logger.Warn("admin API request denied by IP whitelist",
 					"remote", r.RemoteAddr,
+					"client", ipString(ip),
 					"xff", r.Header.Get("X-Forwarded-For"),
 				)
 			}
@@ -144,28 +146,11 @@ func ipWhitelistMiddleware(next http.Handler, opts Options) http.Handler {
 	})
 }
 
-// clientIP extracts the client IP from the request, checking X-Forwarded-For,
-// X-Real-IP, and RemoteAddr in that order.
-func clientIP(r *http.Request) net.IP {
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		// Use the leftmost (original client) IP.
-		parts := strings.SplitN(xff, ",", 2)
-		addr := strings.TrimSpace(parts[0])
-		if ip := net.ParseIP(addr); ip != nil {
-			return ip
-		}
+func ipString(ip net.IP) string {
+	if ip == nil {
+		return ""
 	}
-	if xri := r.Header.Get("X-Real-IP"); xri != "" {
-		addr := strings.TrimSpace(xri)
-		if ip := net.ParseIP(addr); ip != nil {
-			return ip
-		}
-	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return nil
-	}
-	return net.ParseIP(host)
+	return ip.String()
 }
 
 func parseCIDRs(entries []string) []*net.IPNet {

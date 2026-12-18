@@ -105,3 +105,184 @@ func TestRateLimiterHonorsXFFOnlyFromTrustedProxy(t *testing.T) {
 		t.Fatalf("trusted peer must honor XFF, got %q", got)
 	}
 }
+
+func TestRateLimiterXFFSkipsTrustedProxyHopsFromRight(t *testing.T) {
+	limiter := newRateLimiter(100, 100, []string{"10.0.0.0/8"})
+	defer limiter.Stop()
+
+	r := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+	r.RemoteAddr = "10.1.2.3:5000"
+	r.Header.Set("X-Forwarded-For", "127.0.0.1, 203.0.113.9, 10.9.9.9")
+	if got := limiter.clientIP(r); got != "203.0.113.9" {
+		t.Fatalf("expected rightmost untrusted hop 203.0.113.9, got %q", got)
+	}
+
+	r.Header.Set("X-Forwarded-For", "127.0.0.1, not-an-ip")
+	if got := limiter.clientIP(r); got != "10.1.2.3" {
+		t.Fatalf("malformed XFF must fall back to the direct peer, got %q", got)
+	}
+
+	r.Header.Del("X-Forwarded-For")
+	r.Header.Add("X-Forwarded-For", "10.5.5.5")
+	r.Header.Add("X-Forwarded-For", "203.0.113.9")
+	if got := limiter.clientIP(r); got != "203.0.113.9" {
+		t.Fatalf("expected rightmost untrusted hop across repeated lines, got %q", got)
+	}
+}
+
+func TestIPWhitelistIgnoresForwardedHeadersFromUntrustedPeer(t *testing.T) {
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	handler := ipWhitelistMiddleware(next, Options{
+		AllowFromCIDRs: []string{"10.0.0.0/8"},
+	})
+
+	cases := []struct {
+		name string
+		xff  string
+		xri  string
+	}{
+		{name: "spoofed XFF loopback", xff: "127.0.0.1"},
+		{name: "spoofed XFF allowed CIDR", xff: "10.1.2.3"},
+		{name: "spoofed X-Real-IP allowed CIDR", xri: "10.1.2.3"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+			r.RemoteAddr = "203.0.113.5:1234"
+			if tc.xff != "" {
+				r.Header.Set("X-Forwarded-For", tc.xff)
+			}
+			if tc.xri != "" {
+				r.Header.Set("X-Real-IP", tc.xri)
+			}
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, r)
+			if w.Code != http.StatusForbidden {
+				t.Fatalf("expected 403 for untrusted peer with spoofed headers, got %d", w.Code)
+			}
+		})
+	}
+
+	// Empty trustedProxies default: direct untrusted peer in the allowed CIDR is admitted.
+	r := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+	r.RemoteAddr = "10.1.2.3:1234"
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 for allowed direct peer, got %d", w.Code)
+	}
+}
+
+func TestIPWhitelistHonorsForwardedHeadersFromTrustedProxy(t *testing.T) {
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	handler := ipWhitelistMiddleware(next, Options{
+		AllowFromCIDRs: []string{"10.0.0.0/8"},
+		TrustedProxies: []string{"10.0.0.0/8"},
+	})
+
+	cases := []struct {
+		name       string
+		xff        string
+		xri        string
+		wantStatus int
+	}{
+		{name: "forwarded client inside CIDR", xff: "10.5.5.5", wantStatus: http.StatusOK},
+		{name: "forwarded client outside CIDR", xff: "203.0.113.9", wantStatus: http.StatusForbidden},
+		{name: "spoofed leftmost ignored when rightmost untrusted outside", xff: "10.5.5.5, 203.0.113.9", wantStatus: http.StatusForbidden},
+		{name: "trusted hops skipped from right", xff: "10.5.5.5, 10.9.9.9", wantStatus: http.StatusOK},
+		{name: "X-Real-IP from trusted peer inside CIDR", xri: "10.7.7.7", wantStatus: http.StatusOK},
+		{name: "X-Real-IP from trusted peer outside CIDR", xri: "203.0.113.9", wantStatus: http.StatusForbidden},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+			r.RemoteAddr = "10.0.0.1:1234"
+			if tc.xff != "" {
+				r.Header.Set("X-Forwarded-For", tc.xff)
+			}
+			if tc.xri != "" {
+				r.Header.Set("X-Real-IP", tc.xri)
+			}
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, r)
+			if w.Code != tc.wantStatus {
+				t.Fatalf("expected %d, got %d", tc.wantStatus, w.Code)
+			}
+		})
+	}
+}
+
+func TestIPWhitelistFailsClosedOnMalformedForwardedHeaders(t *testing.T) {
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	handler := ipWhitelistMiddleware(next, Options{
+		AllowFromCIDRs: []string{"10.0.0.0/8"},
+		TrustedProxies: []string{"10.0.0.0/8"},
+	})
+	r := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+	r.RemoteAddr = "10.0.0.1:1234"
+	r.Header.Set("X-Forwarded-For", "not-an-ip")
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for malformed XFF, got %d", w.Code)
+	}
+}
+
+func TestIPWhitelistHandlesRepeatedForwardedHeaderLines(t *testing.T) {
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	handler := ipWhitelistMiddleware(next, Options{
+		AllowFromCIDRs: []string{"10.0.0.0/8"},
+		TrustedProxies: []string{"10.0.0.0/8"},
+	})
+
+	cases := []struct {
+		name       string
+		headers    func(http.Header)
+		wantStatus int
+	}{
+		{
+			name: "client allowed value first, proxy appended separate line",
+			headers: func(h http.Header) {
+				h.Add("X-Forwarded-For", "10.5.5.5")
+				h.Add("X-Forwarded-For", "203.0.113.9")
+			},
+			wantStatus: http.StatusForbidden,
+		},
+		{
+			name: "trusted proxy hop on separate line is skipped",
+			headers: func(h http.Header) {
+				h.Add("X-Forwarded-For", "10.5.5.5")
+				h.Add("X-Forwarded-For", "10.9.9.9")
+			},
+			wantStatus: http.StatusOK,
+		},
+		{
+			name: "conflicting X-Real-IP lines fail closed",
+			headers: func(h http.Header) {
+				h.Add("X-Real-IP", "10.7.7.7")
+				h.Add("X-Real-IP", "203.0.113.9")
+			},
+			wantStatus: http.StatusForbidden,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+			r.RemoteAddr = "10.0.0.1:1234"
+			tc.headers(r.Header)
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, r)
+			if w.Code != tc.wantStatus {
+				t.Fatalf("expected %d, got %d", tc.wantStatus, w.Code)
+			}
+		})
+	}
+}
