@@ -207,14 +207,20 @@ func (t *Translator) buildBackendsForKeyMaps(
 		nil,
 	)
 
-	return mergePartialBackends(current, replacementKeys, backends.TranslateBackendsWithIndexes(
+	updatedBackends := backends.TranslateBackendsWithIndexes(
 		filteredServices,
 		serviceImports,
 		backendTLSPolicies,
 		backendLBPolicies,
 		backends.DefaultConnectTimeout,
 		indexes,
-	)), nil
+	)
+	securityPolicies, err := loadSecurityPolicies(ctx, cl)
+	if err != nil {
+		return nil, err
+	}
+	policies.ApplySecurityPoliciesToBackends(updatedBackends, securityPolicies)
+	return mergePartialBackends(current, replacementKeys, updatedBackends), nil
 }
 
 func expandMeshShadowBackendKeys(
