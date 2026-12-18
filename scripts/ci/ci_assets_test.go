@@ -1,7 +1,9 @@
 package ci
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -653,6 +655,105 @@ func TestConformanceWorkflowHasScheduledAllFeaturesJob(t *testing.T) {
 	if strings.Contains(contents, `            -all-features \`) {
 		t.Fatalf("conformance workflow should use ALL_FEATURES env instead of hard-coding -all-features")
 	}
+}
+
+type clusterRoleDocument struct {
+	Kind     string `yaml:"kind"`
+	Metadata struct {
+		Name string `yaml:"name"`
+	} `yaml:"metadata"`
+	Rules []clusterRoleRule `yaml:"rules"`
+}
+
+type clusterRoleRule struct {
+	APIGroups []string `yaml:"apiGroups"`
+	Resources []string `yaml:"resources"`
+	Verbs     []string `yaml:"verbs"`
+}
+
+type crdDocument struct {
+	Spec struct {
+		Group string `yaml:"group"`
+		Names struct {
+			Plural string `yaml:"plural"`
+		} `yaml:"names"`
+		Versions []struct {
+			Subresources struct {
+				Status *struct{} `yaml:"status"`
+			} `yaml:"subresources"`
+		} `yaml:"versions"`
+	} `yaml:"spec"`
+}
+
+func TestControlplaneClusterRoleGrantsAccessToAllBaseCRDs(t *testing.T) {
+	decoder := yaml.NewDecoder(strings.NewReader(string(readFile(t, repoPath("deploy", "kubernetes", "base", "rbac.yaml")))))
+	var role *clusterRoleDocument
+	for {
+		var doc clusterRoleDocument
+		err := decoder.Decode(&doc)
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatalf("parse rbac.yaml: %v", err)
+		}
+		if doc.Kind == "ClusterRole" && doc.Metadata.Name == "nantian-gw-controlplane" {
+			role = &doc
+		}
+	}
+	if role == nil {
+		t.Fatalf("rbac.yaml does not define ClusterRole nantian-gw-controlplane")
+	}
+
+	crdPaths, err := filepath.Glob(repoPath("deploy", "kubernetes", "base", "*-crd.yaml"))
+	if err != nil {
+		t.Fatalf("glob CRD manifests: %v", err)
+	}
+	if len(crdPaths) == 0 {
+		t.Fatalf("no CRD manifests found under deploy/kubernetes/base")
+	}
+
+	for _, path := range crdPaths {
+		var crd crdDocument
+		if err := yaml.Unmarshal(readFile(t, path), &crd); err != nil {
+			t.Fatalf("parse %s: %v", path, err)
+		}
+		t.Run(crd.Spec.Names.Plural, func(t *testing.T) {
+			expectClusterRoleRule(t, role, crd.Spec.Group, crd.Spec.Names.Plural, []string{"create", "delete", "get", "list", "update", "watch"})
+			for _, version := range crd.Spec.Versions {
+				if version.Subresources.Status != nil {
+					expectClusterRoleRule(t, role, crd.Spec.Group, crd.Spec.Names.Plural+"/status", []string{"get", "patch", "update"})
+					break
+				}
+			}
+		})
+	}
+}
+
+func expectClusterRoleRule(t *testing.T, role *clusterRoleDocument, group, resource string, requiredVerbs []string) {
+	t.Helper()
+
+	for _, rule := range role.Rules {
+		if !containsString(rule.APIGroups, group) || !containsString(rule.Resources, resource) {
+			continue
+		}
+		for _, verb := range requiredVerbs {
+			if !containsString(rule.Verbs, verb) {
+				t.Fatalf("ClusterRole %s rule for %s %s is missing verb %q", role.Metadata.Name, group, resource, verb)
+			}
+		}
+		return
+	}
+	t.Fatalf("ClusterRole %s has no rule for %s %s", role.Metadata.Name, group, resource)
+}
+
+func containsString(values []string, want string) bool {
+	for _, value := range values {
+		if value == want {
+			return true
+		}
+	}
+	return false
 }
 
 func portKey(port int, protocol string) string {

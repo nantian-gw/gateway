@@ -848,6 +848,10 @@ type SecurityAuthZConfig struct {
 }
 
 type JwtAuthConfig struct {
+	Issuers []JwtIssuerConfig `json:"issuers,omitempty"`
+}
+
+type JwtIssuerConfig struct {
 	Issuer         string          `json:"issuer,omitempty"`
 	JwksURL        string          `json:"jwksUrl,omitempty"`
 	Audience       string          `json:"audience,omitempty"`
