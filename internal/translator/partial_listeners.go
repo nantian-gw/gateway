@@ -97,6 +97,13 @@ func (t *Translator) BuildGatewayListenersForSnapshot(
 	}
 	secrets := rebuildGatewaySecretMaterials(current.Secrets, listeners, gatewayKeys, supportObjects.secrets)
 	updated = ApplyPartialSnapshotWithSecrets(updated, nil, listeners, secrets)
+	securityPolicies, err := loadSecurityPolicies(ctx, cl)
+	if err != nil {
+		return nil, err
+	}
+	listenerSnapshot := &ir.Snapshot{Listeners: updated.Listeners}
+	policies.ApplySecurityPolicies(listenerSnapshot, securityPolicies)
+	updated.Listeners = listenerSnapshot.Listeners
 	t.injectFallbackCertificates(ctx, cl, updated)
 	return updated, nil
 }
