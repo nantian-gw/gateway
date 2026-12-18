@@ -36,6 +36,42 @@ func featureSupportDocPath(t *testing.T) string {
 	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "gateway-api-feature-support.md")
 }
 
+func TestFeatureSupportDocMatchesGatewayAPIVersion(t *testing.T) {
+	docPath := featureSupportDocPath(t)
+	content, err := os.ReadFile(docPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", docPath, err)
+	}
+	heading, _, _ := strings.Cut(string(content), "\n")
+	heading = strings.TrimSpace(heading)
+	const prefix = "# Gateway API "
+	const suffix = " Feature Support"
+	if !strings.HasPrefix(heading, prefix) || !strings.HasSuffix(heading, suffix) {
+		t.Fatalf("feature support doc title = %q, want %q", heading, "# Gateway API v<version> Feature Support")
+	}
+	wantVersion := strings.TrimSuffix(strings.TrimPrefix(heading, prefix), suffix)
+
+	goModPath := filepath.Join(filepath.Dir(docPath), "..", "go.mod")
+	goMod, err := os.ReadFile(goModPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", goModPath, err)
+	}
+	gotVersion := ""
+	for _, line := range strings.Split(string(goMod), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) >= 2 && fields[0] == "sigs.k8s.io/gateway-api" {
+			gotVersion = fields[1]
+			break
+		}
+	}
+	if gotVersion == "" {
+		t.Fatalf("%s does not require sigs.k8s.io/gateway-api", goModPath)
+	}
+	if wantVersion != gotVersion {
+		t.Errorf("feature support doc title version = %q, want go.mod gateway-api version %q", wantVersion, gotVersion)
+	}
+}
+
 func TestFeatureSupportDocMatchesSupportedFeatureSets(t *testing.T) {
 	docPath := featureSupportDocPath(t)
 	content, err := os.ReadFile(docPath)
@@ -158,9 +194,10 @@ func parseFeatureSupportMatrix(t *testing.T, content string) []featureSupportRow
 func assertNantianSpecificDeclarations(t *testing.T, content string) {
 	t.Helper()
 	declared := parseNantianSpecificDeclarations(t, content)
+	knownUpstream := upstreamFeatureNameSet()
 	want := map[string]bool{}
 	for name := range SupportedFeatureNameSet() {
-		if isKnownUpstreamFeature(name) {
+		if knownUpstream.Has(name) {
 			continue
 		}
 		want[string(name)] = true
@@ -197,20 +234,25 @@ var backtickNamePattern = regexp.MustCompile("`([^`]+)`")
 
 func markdownSection(t *testing.T, content, heading string) string {
 	t.Helper()
+	lines := strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n")
 	start := -1
-	if strings.HasPrefix(content, heading+"\n") {
-		start = 0
-	} else if idx := strings.Index(content, "\n"+heading+"\n"); idx >= 0 {
-		start = idx + 1
+	for i, line := range lines {
+		if strings.TrimRight(line, " \t") == heading {
+			start = i
+			break
+		}
 	}
 	if start < 0 {
 		t.Fatalf("feature support doc is missing heading %q", heading)
 	}
-	rest := content[start+len(heading):]
-	if end := strings.Index(rest, "\n## "); end >= 0 {
-		rest = rest[:end]
+	end := len(lines)
+	for i := start + 1; i < len(lines); i++ {
+		if strings.HasPrefix(strings.TrimRight(lines[i], " \t"), "## ") {
+			end = i
+			break
+		}
 	}
-	return rest
+	return strings.Join(lines[start+1:end], "\n")
 }
 
 func splitMarkdownRow(line string) []string {
@@ -257,12 +299,15 @@ func upstreamMatrixFeatures() map[string]upstreamFeatureDoc {
 	return out
 }
 
-func isKnownUpstreamFeature(name gatewayfeatures.FeatureName) bool {
-	if gatewayfeatures.GetFeature(name).Name != "" {
-		return true
+func upstreamFeatureNameSet() sets.Set[gatewayfeatures.FeatureName] {
+	names := sets.New[gatewayfeatures.FeatureName]()
+	for feature := range gatewayfeatures.AllFeatures {
+		names.Insert(feature.Name)
 	}
-	_, ok := gatewayfeatures.UDPRouteFeatures[name]
-	return ok
+	for name := range gatewayfeatures.UDPRouteFeatures {
+		names.Insert(name)
+	}
+	return names
 }
 
 func yesNo(value bool) string {
