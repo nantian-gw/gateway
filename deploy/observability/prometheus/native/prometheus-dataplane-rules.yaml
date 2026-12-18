@@ -2,11 +2,11 @@ groups:
   - name: nantian-gw-dataplane
     rules:
       - record: nantian_gateway_dataplane_ready_replicas
-        expr: sum by (namespace, job) (nantian_gateway_dataplane_runtime_supervisor_http_states)
+        expr: sum by (namespace, job) (nantian_gateway_dataplane_ready)
       - record: nantian_gateway_dataplane_targets
-        expr: count by (namespace, job) (nantian_gateway_dataplane_runtime_supervisor_http_states)
+        expr: count by (namespace, job) (nantian_gateway_dataplane_ready)
       - record: nantian_gateway_dataplane_not_ready_replicas
-        expr: count by (namespace, job) (nantian_gateway_dataplane_runtime_supervisor_http_states == 0)
+        expr: count by (namespace, job) (nantian_gateway_dataplane_ready == 0)
       # Container resource rules require cAdvisor + kube-state-metrics
       - record: nantian_gateway_dataplane_container_cpu_cores
         expr: |
