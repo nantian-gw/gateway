@@ -10,12 +10,14 @@ func testSecurityPolicyConfig() *ir.SecurityPolicyConfig {
 	return &ir.SecurityPolicyConfig{
 		AuthN: &ir.SecurityAuthNConfig{
 			JWT: &ir.JwtAuthConfig{
-				Issuer:       "https://issuer.example",
-				JwksURL:      "https://issuer.example/.well-known/jwks.json",
-				Audience:     "gateway",
-				HeaderName:   "Authorization",
-				TokenPrefix:  "Bearer ",
-				CacheTTLSecs: 60,
+				Issuers: []ir.JwtIssuerConfig{{
+					Issuer:       "https://issuer.example",
+					JwksURL:      "https://issuer.example/.well-known/jwks.json",
+					Audience:     "gateway",
+					HeaderName:   "Authorization",
+					TokenPrefix:  "Bearer ",
+					CacheTTLSecs: 60,
+				}},
 			},
 		},
 		IP: &ir.SecurityIPConfig{
@@ -95,5 +97,71 @@ func TestToProtoSnapshotProjectsSecurityPolicyOnAllResourceKinds(t *testing.T) {
 	}
 	if out.HttpRoutes[0].SecurityPolicy.Ip.DenyCidrs[0] != "10.1.0.0/16" {
 		t.Fatalf("unexpected HTTPRoute deny CIDRs: %#v", out.HttpRoutes[0].SecurityPolicy.Ip)
+	}
+}
+
+func TestToProtoAuthNTranslatesAllJWTIssuers(t *testing.T) {
+	cfg := &ir.SecurityAuthNConfig{
+		JWT: &ir.JwtAuthConfig{
+			Issuers: []ir.JwtIssuerConfig{
+				{
+					Issuer:       "https://issuer-a.example",
+					JwksURL:      "https://issuer-a.example/jwks.json",
+					Audience:     "gateway",
+					HeaderName:   "Authorization",
+					TokenPrefix:  "Bearer ",
+					CacheTTLSecs: 30,
+					ClaimsToHeader: []ir.ClaimToHeader{
+						{Claim: "sub", Header: "X-Subject"},
+						{Claim: "tier", Header: "X-Tier"},
+					},
+				},
+				{
+					Issuer:       "https://issuer-b.example",
+					JwksURL:      "https://issuer-b.example/jwks.json",
+					Audience:     "service-b",
+					CacheTTLSecs: 120,
+					ClaimsToHeader: []ir.ClaimToHeader{
+						{Claim: "email", Header: "X-Email"},
+					},
+				},
+			},
+		},
+	}
+
+	got := toProtoAuthN(cfg)
+	if got == nil || got.Jwt == nil {
+		t.Fatalf("toProtoAuthN returned no JWT config: %#v", got)
+	}
+	if len(got.Jwt.Issuers) != 2 {
+		t.Fatalf("proto issuers = %d, want 2: %#v", len(got.Jwt.Issuers), got.Jwt.Issuers)
+	}
+	first := got.Jwt.Issuers[0]
+	if first.Issuer != "https://issuer-a.example" || first.JwksUrl != "https://issuer-a.example/jwks.json" ||
+		first.Audience != "gateway" || first.CacheTtlSecs != 30 {
+		t.Fatalf("unexpected first issuer: %#v", first)
+	}
+	if first.ClaimsToHeaders["sub"] != "X-Subject" || first.ClaimsToHeaders["tier"] != "X-Tier" {
+		t.Fatalf("unexpected first issuer claims: %#v", first.ClaimsToHeaders)
+	}
+	second := got.Jwt.Issuers[1]
+	if second.Issuer != "https://issuer-b.example" || second.Audience != "service-b" ||
+		second.CacheTtlSecs != 120 || second.ClaimsToHeaders["email"] != "X-Email" {
+		t.Fatalf("unexpected second issuer: %#v", second)
+	}
+}
+
+func TestToProtoAuthNEmptyJWTIssuersProducesNoJWTConfig(t *testing.T) {
+	for _, jwt := range []*ir.JwtAuthConfig{
+		{},
+		{Issuers: []ir.JwtIssuerConfig{}},
+	} {
+		got := toProtoAuthN(&ir.SecurityAuthNConfig{JWT: jwt})
+		if got == nil {
+			t.Fatal("toProtoAuthN returned nil authn config")
+		}
+		if got.Jwt != nil {
+			t.Fatalf("empty issuer list produced JWT config: %#v", got.Jwt)
+		}
 	}
 }
