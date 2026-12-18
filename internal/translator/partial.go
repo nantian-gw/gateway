@@ -89,14 +89,20 @@ func (t *Translator) BuildBackends(ctx context.Context, cl client.Client) ([]ir.
 		nil,
 	)
 
-	return backends.TranslateBackendsWithIndexes(
+	translatedBackends := backends.TranslateBackendsWithIndexes(
 		filteredServices,
 		serviceImports.Items,
 		backendTLSPolicies,
 		backendLBPolicies.Items,
 		t.limits.DefaultConnectTimeout,
 		indexes,
-	), nil
+	)
+	securityPolicies, err := loadSecurityPolicies(ctx, cl)
+	if err != nil {
+		return nil, err
+	}
+	policies.ApplySecurityPoliciesToBackends(translatedBackends, securityPolicies)
+	return translatedBackends, nil
 }
 
 func (t *Translator) RebuildAttachmentsForNamespaces(
