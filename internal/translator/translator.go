@@ -348,15 +348,9 @@ func (t *Translator) Build(ctx context.Context, cl client.Client) (snapshot *ir.
 		return nil
 	})
 	group.Go(func() error {
-		var list securitypolicy.SecurityPolicyList
-		if err := cl.List(groupCtx, &list); err != nil {
-			if !meta.IsNoMatchError(err) && !runtime.IsNotRegisteredError(err) {
-				return err
-			}
-			return nil
-		}
-		securityPolicies = list.Items
-		return nil
+		var err error
+		securityPolicies, err = loadSecurityPolicies(groupCtx, cl)
+		return err
 	})
 	group.Go(func() error {
 		var list aiservice.AIServiceList
