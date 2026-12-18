@@ -170,3 +170,86 @@ func assertDenyCIDR(t *testing.T, cfg *ir.SecurityPolicyConfig, want, label stri
 		t.Fatalf("%s deny CIDRs = %v, want [%s]", label, cfg.IP.DenyCIDRs, want)
 	}
 }
+
+func TestTranslateSecurityPolicyJWTMultipleIssuers(t *testing.T) {
+	policy := securitypolicy.SecurityPolicy{
+		ObjectMeta: metav1.ObjectMeta{Name: "jwt", Namespace: "default"},
+		Spec: securitypolicy.SecurityPolicySpec{
+			TargetRefs: []gatewayv1.LocalPolicyTargetReference{securityPolicyTarget("HTTPRoute", "route")},
+			AuthN: &securitypolicy.SecurityAuthNConfig{
+				JWT: &securitypolicy.JwtAuthConfig{
+					Issuers: []securitypolicy.JwtIssuer{
+						{
+							Issuer:       "https://issuer-a.example",
+							JwksURL:      "https://issuer-a.example/jwks.json",
+							Audience:     "gateway",
+							HeaderName:   "Authorization",
+							TokenPrefix:  "Bearer ",
+							CacheTTLSecs: 30,
+							ClaimsToHeaders: map[string]string{
+								"z-claim": "X-Z",
+								"sub":     "X-Subject",
+							},
+						},
+						{
+							Issuer:          "https://issuer-b.example",
+							JwksURL:         "https://issuer-b.example/jwks.json",
+							Audience:        "service-b",
+							CacheTTLSecs:    120,
+							ClaimsToHeaders: map[string]string{"email": "X-Email"},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	cfg := policies.TranslateSecurityPolicy(policy)
+	if cfg.AuthN == nil || cfg.AuthN.JWT == nil {
+		t.Fatalf("JWT config not translated: %#v", cfg.AuthN)
+	}
+	if len(cfg.AuthN.JWT.Issuers) != 2 {
+		t.Fatalf("IR issuers = %d, want 2: %#v", len(cfg.AuthN.JWT.Issuers), cfg.AuthN.JWT.Issuers)
+	}
+	first := cfg.AuthN.JWT.Issuers[0]
+	if first.Issuer != "https://issuer-a.example" || first.JwksURL != "https://issuer-a.example/jwks.json" ||
+		first.Audience != "gateway" || first.HeaderName != "Authorization" ||
+		first.TokenPrefix != "Bearer " || first.CacheTTLSecs != 30 {
+		t.Fatalf("unexpected first issuer: %#v", first)
+	}
+	if len(first.ClaimsToHeader) != 2 ||
+		first.ClaimsToHeader[0] != (ir.ClaimToHeader{Claim: "sub", Header: "X-Subject"}) ||
+		first.ClaimsToHeader[1] != (ir.ClaimToHeader{Claim: "z-claim", Header: "X-Z"}) {
+		t.Fatalf("unexpected first issuer claims (want sorted): %#v", first.ClaimsToHeader)
+	}
+	second := cfg.AuthN.JWT.Issuers[1]
+	if second.Issuer != "https://issuer-b.example" || second.JwksURL != "https://issuer-b.example/jwks.json" ||
+		second.Audience != "service-b" || second.CacheTTLSecs != 120 {
+		t.Fatalf("unexpected second issuer: %#v", second)
+	}
+	if len(second.ClaimsToHeader) != 1 || second.ClaimsToHeader[0] != (ir.ClaimToHeader{Claim: "email", Header: "X-Email"}) {
+		t.Fatalf("unexpected second issuer claims: %#v", second.ClaimsToHeader)
+	}
+}
+
+func TestTranslateSecurityPolicyJWTEmptyIssuers(t *testing.T) {
+	for _, jwt := range []*securitypolicy.JwtAuthConfig{
+		{},
+		{Issuers: []securitypolicy.JwtIssuer{}},
+	} {
+		policy := securitypolicy.SecurityPolicy{
+			ObjectMeta: metav1.ObjectMeta{Name: "jwt-empty", Namespace: "default"},
+			Spec: securitypolicy.SecurityPolicySpec{
+				TargetRefs: []gatewayv1.LocalPolicyTargetReference{securityPolicyTarget("HTTPRoute", "route")},
+				AuthN:      &securitypolicy.SecurityAuthNConfig{JWT: jwt},
+			},
+		}
+		cfg := policies.TranslateSecurityPolicy(policy)
+		if cfg.AuthN == nil {
+			t.Fatal("expected AuthN config to be present")
+		}
+		if cfg.AuthN.JWT != nil {
+			t.Fatalf("empty issuer list produced JWT config: %#v", cfg.AuthN.JWT)
+		}
+	}
+}
