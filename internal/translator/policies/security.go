@@ -49,32 +49,34 @@ func translateAuthN(in *securitypolicy.SecurityAuthNConfig) *ir.SecurityAuthNCon
 		return nil
 	}
 	out := &ir.SecurityAuthNConfig{}
-	if in.JWT != nil {
-		j := &ir.JwtAuthConfig{}
-		if len(in.JWT.Issuers) > 0 {
-			iss := in.JWT.Issuers[0]
-			j.Issuer = iss.Issuer
-			j.JwksURL = iss.JwksURL
-			if iss.Audience != "" {
-				j.Audience = iss.Audience
+	if in.JWT != nil && len(in.JWT.Issuers) > 0 {
+		j := &ir.JwtAuthConfig{
+			Issuers: make([]ir.JwtIssuerConfig, 0, len(in.JWT.Issuers)),
+		}
+		for _, iss := range in.JWT.Issuers {
+			issuer := ir.JwtIssuerConfig{
+				Issuer:       iss.Issuer,
+				JwksURL:      iss.JwksURL,
+				Audience:     iss.Audience,
+				HeaderName:   iss.HeaderName,
+				TokenPrefix:  iss.TokenPrefix,
+				CacheTTLSecs: iss.CacheTTLSecs,
 			}
-			j.HeaderName = iss.HeaderName
-			j.TokenPrefix = iss.TokenPrefix
-			j.CacheTTLSecs = iss.CacheTTLSecs
 			if len(iss.ClaimsToHeaders) > 0 {
-				j.ClaimsToHeader = make([]ir.ClaimToHeader, 0, len(iss.ClaimsToHeaders))
+				issuer.ClaimsToHeader = make([]ir.ClaimToHeader, 0, len(iss.ClaimsToHeaders))
 				claims := make([]string, 0, len(iss.ClaimsToHeaders))
 				for claim := range iss.ClaimsToHeaders {
 					claims = append(claims, claim)
 				}
 				sort.Strings(claims)
 				for _, claim := range claims {
-					j.ClaimsToHeader = append(j.ClaimsToHeader, ir.ClaimToHeader{
+					issuer.ClaimsToHeader = append(issuer.ClaimsToHeader, ir.ClaimToHeader{
 						Claim:  claim,
 						Header: iss.ClaimsToHeaders[claim],
 					})
 				}
 			}
+			j.Issuers = append(j.Issuers, issuer)
 		}
 		out.JWT = j
 	}
