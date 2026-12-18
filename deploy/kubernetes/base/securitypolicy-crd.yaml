@@ -86,6 +86,7 @@ spec:
                         type: string
                       clientSecretRef:
                         type: string
+                        description: Name of a Secret in the SecurityPolicy namespace holding the OIDC client secret under the "client-secret" key.
                       callbackPath:
                         type: string
                       scopes:
@@ -96,6 +97,7 @@ spec:
                         type: string
                       sessionSigningKeyRef:
                         type: string
+                        description: Name of a Secret in the SecurityPolicy namespace holding the OIDC session signing key under the "session-signing-key" key.
                       sessionCookieName:
                         type: string
                       sessionTtlSecs:
@@ -106,6 +108,7 @@ spec:
                     properties:
                       htpasswdRef:
                         type: string
+                        description: Name of a Secret in the SecurityPolicy namespace holding the htpasswd file under the "htpasswd" key.
                       bcrypt:
                         type: boolean
                       realm:

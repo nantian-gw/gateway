@@ -320,10 +320,12 @@ type CircuitBreakerConfig struct {
 }
 
 type SecretMaterial struct {
-	Namespace string `json:"namespace"`
-	Name      string `json:"name"`
-	CertPEM   string `json:"certPEM,omitempty"`
-	KeyPEM    string `json:"keyPEM,omitempty"`
+	Namespace        string `json:"namespace"`
+	Name             string `json:"name"`
+	CertPEM          string `json:"certPEM,omitempty"`
+	KeyPEM           string `json:"keyPEM,omitempty"`
+	Htpasswd         string `json:"htpasswd,omitempty"`
+	OIDCClientSecret string `json:"oidcClientSecret,omitempty"`
 }
 
 type Workload struct {

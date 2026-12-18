@@ -1,6 +1,8 @@
 package securitypolicy
 
 import (
+	"sort"
+
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -124,6 +126,37 @@ type SecurityPolicyList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []SecurityPolicy `json:"items"`
+}
+
+// AuthSecretRefs returns the unique local Secret names referenced by authn configuration.
+func (s *SecurityPolicy) AuthSecretRefs() []string {
+	if s == nil || s.Spec.AuthN == nil {
+		return nil
+	}
+
+	seen := make(map[string]struct{}, 3)
+	add := func(name string) {
+		if name != "" {
+			seen[name] = struct{}{}
+		}
+	}
+	if s.Spec.AuthN.BasicAuth != nil {
+		add(s.Spec.AuthN.BasicAuth.HtpasswdRef)
+	}
+	if s.Spec.AuthN.OIDC != nil {
+		add(s.Spec.AuthN.OIDC.ClientSecretRef)
+		add(s.Spec.AuthN.OIDC.SessionSigningKeyRef)
+	}
+	if len(seen) == 0 {
+		return nil
+	}
+
+	out := make([]string, 0, len(seen))
+	for name := range seen {
+		out = append(out, name)
+	}
+	sort.Strings(out)
+	return out
 }
 
 func AddToScheme(scheme *runtime.Scheme) error {

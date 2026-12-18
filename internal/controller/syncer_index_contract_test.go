@@ -88,6 +88,7 @@ func TestControllerReferenceIndexContractsDeclareSemantics(t *testing.T) {
 		tlsRouteReferenceGrantNamespaceIndex,
 		listenerSetParentGatewayIndex,
 		backendTLSPolicyConfigMapRefIndex,
+		securityPolicySecretReferenceIndex,
 	}
 
 	if len(contracts) != len(wantNames) {

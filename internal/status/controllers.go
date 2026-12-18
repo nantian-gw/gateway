@@ -793,5 +793,33 @@ func (c *securityPolicyController) SetupWithManager(mgr ctrl.Manager) error {
 		Named("securitypolicy-status").
 		WithOptions(statusControllerOptions(c.reconciler.options)).
 		For(&securitypolicy.SecurityPolicy{}, generationChanged).
+		Watches(
+			&corev1.Secret{},
+			handler.EnqueueRequestsFromMapFunc(func(ctx context.Context, object client.Object) []reconcile.Request {
+				return securityPolicyStatusRequestsForSecret(ctx, mgr.GetClient(), object)
+			}),
+			builder.WithPredicates(securityPolicySecretDependencyPredicate()),
+		).
 		Complete(c)
+}
+
+func securityPolicySecretDependencyPredicate() predicate.Predicate {
+	return predicate.Funcs{
+		CreateFunc: func(event event.CreateEvent) bool {
+			_, ok := event.Object.(*corev1.Secret)
+			return ok
+		},
+		UpdateFunc: func(event event.UpdateEvent) bool {
+			oldSecret, okOld := event.ObjectOld.(*corev1.Secret)
+			newSecret, okNew := event.ObjectNew.(*corev1.Secret)
+			if !okOld || !okNew || oldSecret == nil || newSecret == nil {
+				return false
+			}
+			return !reflect.DeepEqual(oldSecret.Data, newSecret.Data)
+		},
+		DeleteFunc: func(event event.DeleteEvent) bool {
+			_, ok := event.Object.(*corev1.Secret)
+			return ok
+		},
+	}
 }

@@ -14,9 +14,10 @@ import (
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/extfilter"
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
-	"github.com/nantian-gw/gateway/internal/constants"
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	"github.com/nantian-gw/gateway/internal/translator/backends"
 	"github.com/nantian-gw/gateway/internal/translator/shared"
 )
@@ -38,10 +39,11 @@ func (t *Translator) loadSupportObjects(
 	udpRoutes []gatewayv1alpha2.UDPRoute,
 	tlsRoutes []gatewayv1alpha2.TLSRoute,
 	backendTLSPolicies []gatewayv1alpha3.BackendTLSPolicy,
+	securityPolicies []securitypolicy.SecurityPolicy,
 ) (translatorSupportObjects, error) {
 	var out translatorSupportObjects
 
-	secretKeys := referencedSecretKeys(gateways)
+	secretKeys := referencedSecretKeys(gateways, securityPolicies)
 	configMapKeys := referencedConfigMapKeys(gateways, httpRoutes, grpcRoutes, backendTLSPolicies)
 	namespaceKeys := attachmentNamespaceKeys(gateways, listenerSets, httpRoutes, grpcRoutes, tcpRoutes, udpRoutes, tlsRoutes)
 
@@ -77,7 +79,10 @@ func (t *Translator) loadSupportObjects(
 	return out, nil
 }
 
-func referencedSecretKeys(gateways []gatewayv1.Gateway) []client.ObjectKey {
+func referencedSecretKeys(
+	gateways []gatewayv1.Gateway,
+	securityPolicies []securitypolicy.SecurityPolicy,
+) []client.ObjectKey {
 	keys := make(map[string]client.ObjectKey)
 	for _, gateway := range gateways {
 		for _, listener := range gatewayapi.EffectiveListeners(gateway) {
@@ -112,7 +117,33 @@ func referencedSecretKeys(gateways []gatewayv1.Gateway) []client.ObjectKey {
 		keys[shared.BackendObjectKey(key.Namespace, key.Name)] = key
 	}
 
+	for _, key := range securityPolicySecretKeys(securityPolicies) {
+		keys[shared.BackendObjectKey(key.Namespace, key.Name)] = key
+	}
+
 	return sortedObjectKeys(keys)
+}
+
+// securityPolicySecretKeys returns the local Secret references declared by
+// SecurityPolicy authn configuration. Refs resolve in the policy namespace.
+func securityPolicySecretKeys(policies []securitypolicy.SecurityPolicy) []client.ObjectKey {
+	keys := make(map[string]client.ObjectKey)
+	for i := range policies {
+		for _, name := range policies[i].AuthSecretRefs() {
+			key := client.ObjectKey{Namespace: policies[i].Namespace, Name: name}
+			keys[shared.BackendObjectKey(key.Namespace, key.Name)] = key
+		}
+	}
+	return sortedObjectKeys(keys)
+}
+
+func securityPolicySecretKeySet(policies []securitypolicy.SecurityPolicy) map[string]struct{} {
+	keys := securityPolicySecretKeys(policies)
+	out := make(map[string]struct{}, len(keys))
+	for _, key := range keys {
+		out[shared.BackendObjectKey(key.Namespace, key.Name)] = struct{}{}
+	}
+	return out
 }
 
 func referencedConfigMapKeys(

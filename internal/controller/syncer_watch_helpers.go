@@ -9,6 +9,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
+
+	securitypolicy "github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 )
 
 func (s *Syncer) logDependencyLookupError(kind, namespace, name string, err error) {
@@ -44,6 +46,33 @@ func sortedIndexValues(values map[string]struct{}) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+func (s *Syncer) securityPolicySecretReferenced(
+	ctx context.Context,
+	indexValue string,
+) (bool, error) {
+	var list securitypolicy.SecurityPolicyList
+	err := s.client.List(ctx, &list, client.MatchingFields{securityPolicySecretReferenceIndex: indexValue})
+	if err == nil {
+		return len(list.Items) > 0, nil
+	}
+	if !isMissingFieldIndexError(err) {
+		return false, err
+	}
+
+	list = securitypolicy.SecurityPolicyList{}
+	if err := s.client.List(ctx, &list); err != nil {
+		return false, err
+	}
+	for i := range list.Items {
+		for _, name := range list.Items[i].AuthSecretRefs() {
+			if namespacedIndexValue(list.Items[i].Namespace, name) == indexValue {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
 }
 
 func (s *Syncer) gatewaysForFieldIndex(

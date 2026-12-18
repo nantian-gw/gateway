@@ -10,6 +10,7 @@ import (
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
+	"github.com/nantian-gw/gateway/internal/gatewayexp/securitypolicy"
 	"github.com/nantian-gw/gateway/internal/mesh"
 )
 
@@ -84,6 +85,11 @@ func SetupIndexes(ctx context.Context, indexer client.FieldIndexer, options ...O
 		}
 		if err := indexer.IndexField(ctx, &gatewayv1alpha2.TLSRoute{}, statusTLSRouteBackendRefIndex, statusTLSRouteBackendRefIndexKeys); err != nil && !meta.IsNoMatchError(err) {
 			return fmt.Errorf("index TLSRoute backend refs: %w", err)
+		}
+	}
+	if opts.EnableExperimentalGateway {
+		if err := indexer.IndexField(ctx, &securitypolicy.SecurityPolicy{}, statusSecurityPolicySecretRefIndex, statusSecurityPolicySecretRefIndexKeys); err != nil && !isOptionalPolicyIndexUnavailable(err) {
+			return fmt.Errorf("index SecurityPolicy secret refs: %w", err)
 		}
 	}
 	if err := setupPolicyTargetRefIndexes(ctx, indexer); err != nil {
