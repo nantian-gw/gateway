@@ -47,9 +47,10 @@ adminAuth:
   # tokenReviewAudiences: ["nantian-controlplane-admin"]
   # allowedGroups: ["platform:admins"]
   # allowedUsers: []
-  # trustedProxies: X-Forwarded-For is honored only when the direct peer falls
-  #   within one of these CIDRs; otherwise the connection's RemoteAddr is used
-  #   as the rate-limit key. Leave empty when clients connect directly.
+  # trustedProxies: X-Forwarded-For / X-Real-IP are honored only when the direct
+  #   peer falls within one of these CIDRs; the resolved client IP is used for
+  #   both the allowFromCIDRs check and the rate-limit key. Otherwise the
+  #   connection's RemoteAddr is used. Leave empty when clients connect directly.
   # trustedProxies: ["10.0.0.0/8"]
 dashboard:
   enabled: true

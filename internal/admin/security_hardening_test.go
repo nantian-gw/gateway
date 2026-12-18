@@ -118,8 +118,15 @@ func TestRateLimiterXFFSkipsTrustedProxyHopsFromRight(t *testing.T) {
 	}
 
 	r.Header.Set("X-Forwarded-For", "127.0.0.1, not-an-ip")
-	if got := limiter.clientIP(r); got != "" {
-		t.Fatalf("malformed XFF must fail closed, got %q", got)
+	if got := limiter.clientIP(r); got != "10.1.2.3" {
+		t.Fatalf("malformed XFF must fall back to the direct peer, got %q", got)
+	}
+
+	r.Header.Del("X-Forwarded-For")
+	r.Header.Add("X-Forwarded-For", "10.5.5.5")
+	r.Header.Add("X-Forwarded-For", "203.0.113.9")
+	if got := limiter.clientIP(r); got != "203.0.113.9" {
+		t.Fatalf("expected rightmost untrusted hop across repeated lines, got %q", got)
 	}
 }
 
@@ -224,5 +231,58 @@ func TestIPWhitelistFailsClosedOnMalformedForwardedHeaders(t *testing.T) {
 	handler.ServeHTTP(w, r)
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 for malformed XFF, got %d", w.Code)
+	}
+}
+
+func TestIPWhitelistHandlesRepeatedForwardedHeaderLines(t *testing.T) {
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	handler := ipWhitelistMiddleware(next, Options{
+		AllowFromCIDRs: []string{"10.0.0.0/8"},
+		TrustedProxies: []string{"10.0.0.0/8"},
+	})
+
+	cases := []struct {
+		name       string
+		headers    func(http.Header)
+		wantStatus int
+	}{
+		{
+			name: "client allowed value first, proxy appended separate line",
+			headers: func(h http.Header) {
+				h.Add("X-Forwarded-For", "10.5.5.5")
+				h.Add("X-Forwarded-For", "203.0.113.9")
+			},
+			wantStatus: http.StatusForbidden,
+		},
+		{
+			name: "trusted proxy hop on separate line is skipped",
+			headers: func(h http.Header) {
+				h.Add("X-Forwarded-For", "10.5.5.5")
+				h.Add("X-Forwarded-For", "10.9.9.9")
+			},
+			wantStatus: http.StatusOK,
+		},
+		{
+			name: "conflicting X-Real-IP lines fail closed",
+			headers: func(h http.Header) {
+				h.Add("X-Real-IP", "10.7.7.7")
+				h.Add("X-Real-IP", "203.0.113.9")
+			},
+			wantStatus: http.StatusForbidden,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+			r.RemoteAddr = "10.0.0.1:1234"
+			tc.headers(r.Header)
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, r)
+			if w.Code != tc.wantStatus {
+				t.Fatalf("expected %d, got %d", tc.wantStatus, w.Code)
+			}
+		})
 	}
 }

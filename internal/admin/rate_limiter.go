@@ -172,7 +172,9 @@ func (rl *rateLimiter) clientIP(r *http.Request) string {
 	}
 	ip := rl.ipResolver.resolve(r)
 	if ip == nil {
-		return ""
+		// Malformed forwarded headers fail closed for the allowlist, but the
+		// limiter still needs a stable per-peer key instead of one empty bucket.
+		return normalizeClientIP(r.RemoteAddr)
 	}
 	return ip.String()
 }
