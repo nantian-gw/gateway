@@ -3,6 +3,8 @@ name: Conformance
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: "0 2 * * *"
 
@@ -111,7 +113,7 @@ jobs:
 
   gateway-api-all-features:
     name: Gateway API Conformance (All Features)
-    if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: gateway-api
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
