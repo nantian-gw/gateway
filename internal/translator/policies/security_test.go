@@ -170,3 +170,54 @@ func assertDenyCIDR(t *testing.T, cfg *ir.SecurityPolicyConfig, want, label stri
 		t.Fatalf("%s deny CIDRs = %v, want [%s]", label, cfg.IP.DenyCIDRs, want)
 	}
 }
+
+func TestTranslateSecurityPoliciesSkipsEmptyAndInvalidPolicies(t *testing.T) {
+	empty := securitypolicy.SecurityPolicy{
+		ObjectMeta: metav1.ObjectMeta{Name: "empty", Namespace: "default"},
+		Spec: securitypolicy.SecurityPolicySpec{
+			TargetRefs: []gatewayv1.LocalPolicyTargetReference{securityPolicyTarget("Service", "backend")},
+		},
+	}
+	badCIDR := denyAllPolicy("bad-cidr", "default", securityPolicyTarget("Service", "backend"))
+	badCIDR.Spec.IP = &securitypolicy.SecurityIPConfig{DenyCIDRs: []string{"not-a-cidr"}}
+	unsupportedTarget := denyAllPolicy("unsupported", "default", gatewayv1.LocalPolicyTargetReference{
+		Group: "apps",
+		Kind:  "Deployment",
+		Name:  "backend",
+	})
+
+	listeners, routes, backends := policies.TranslateSecurityPolicies([]securitypolicy.SecurityPolicy{
+		empty, badCIDR, unsupportedTarget,
+	})
+	if len(listeners) != 0 || len(routes) != 0 || len(backends) != 0 {
+		t.Fatalf("invalid policies produced configs: listeners=%#v routes=%#v backends=%#v", listeners, routes, backends)
+	}
+
+	valid := denyAllPolicy("valid", "default", securityPolicyTarget("Service", "backend"))
+	_, _, backends = policies.TranslateSecurityPolicies([]securitypolicy.SecurityPolicy{badCIDR, valid})
+	if len(backends) != 1 {
+		t.Fatalf("backend policies = %#v, want only the valid policy", backends)
+	}
+	assertDenyCIDR(t, ptrSecurityPolicyConfig(backends["default/backend"]), "10.0.0.0/8", "valid backend policy")
+}
+
+func TestApplySecurityPoliciesSkipsMalformedCIDRPolicy(t *testing.T) {
+	invalid := denyAllPolicy("bad", "default", securityPolicyTarget("Gateway", "gw"))
+	invalid.Spec.IP = &securitypolicy.SecurityIPConfig{DenyCIDRs: []string{"not-a-cidr"}}
+	snapshot := &ir.Snapshot{
+		Listeners: []ir.Listener{{
+			Name:     "listener",
+			Metadata: map[string]string{constants.KubeNamespace: "default", "gateway": "gw"},
+		}},
+	}
+
+	policies.ApplySecurityPolicies(snapshot, []securitypolicy.SecurityPolicy{invalid})
+
+	if snapshot.Listeners[0].SecurityPolicy != nil {
+		t.Fatalf("malformed SecurityPolicy was applied to listener: %#v", snapshot.Listeners[0].SecurityPolicy)
+	}
+}
+
+func ptrSecurityPolicyConfig(cfg ir.SecurityPolicyConfig) *ir.SecurityPolicyConfig {
+	return &cfg
+}
