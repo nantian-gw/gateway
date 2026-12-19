@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -103,5 +104,138 @@ func TestRateLimiterHonorsXFFOnlyFromTrustedProxy(t *testing.T) {
 	trusted := newRateLimiter(100, 100, []string{"10.0.0.0/8"})
 	if got := trusted.clientIP(req()); got != "203.0.113.9" {
 		t.Fatalf("trusted peer must honor XFF, got %q", got)
+	}
+}
+
+func TestTokenReviewCacheStaysBoundedForUniqueTokens(t *testing.T) {
+	var calls int
+	cs := newFakeTokenReviewClient(t, true, "alice", nil, &calls, nil)
+	auth := &tokenReviewAuthenticator{
+		clientset:       cs,
+		cacheTTL:        time.Minute,
+		maxCacheEntries: 8,
+	}
+
+	for i := 0; i < 50; i++ {
+		res, err := auth.authenticate(context.Background(), fmt.Sprintf("token-%d", i))
+		if err != nil {
+			t.Fatalf("authenticate error: %v", err)
+		}
+		if !res.authenticated {
+			t.Fatal("expected token to authenticate")
+		}
+	}
+	if calls != 50 {
+		t.Fatalf("expected one TokenReview per unique token, got %d", calls)
+	}
+
+	auth.mu.RLock()
+	size := len(auth.cache)
+	auth.mu.RUnlock()
+	if size > 8 {
+		t.Fatalf("cache size = %d, want <= 8", size)
+	}
+}
+
+func TestTokenReviewUnauthenticatedResultsNotCached(t *testing.T) {
+	var calls int
+	cs := newFakeTokenReviewClient(t, false, "", nil, &calls, nil)
+	auth := &tokenReviewAuthenticator{
+		clientset: cs,
+		cacheTTL:  time.Minute,
+	}
+
+	for i := 0; i < 3; i++ {
+		res, err := auth.authenticate(context.Background(), "invalid-token")
+		if err != nil {
+			t.Fatalf("authenticate error: %v", err)
+		}
+		if res.authenticated {
+			t.Fatal("expected token to be rejected")
+		}
+	}
+	if calls != 3 {
+		t.Fatalf("expected invalid token to bypass cache, got %d TokenReview calls", calls)
+	}
+
+	auth.mu.RLock()
+	defer auth.mu.RUnlock()
+	if len(auth.cache) != 0 {
+		t.Fatalf("cache size = %d, want 0", len(auth.cache))
+	}
+}
+
+func TestTokenReviewCacheCleanupRemovesExpiredEntries(t *testing.T) {
+	now := time.Now()
+	auth := &tokenReviewAuthenticator{
+		cacheTTL: time.Minute,
+		cache: map[string]authResult{
+			"expired": {authenticated: true, cachedAt: now.Add(-2 * time.Minute)},
+			"fresh":   {authenticated: true, cachedAt: now},
+		},
+	}
+
+	auth.cleanupExpired(now)
+
+	auth.mu.RLock()
+	if _, ok := auth.cache["expired"]; ok {
+		auth.mu.RUnlock()
+		t.Fatal("expected expired entry to be removed")
+	}
+	if _, ok := auth.cache["fresh"]; !ok {
+		auth.mu.RUnlock()
+		t.Fatal("expected fresh entry to be retained")
+	}
+	auth.mu.RUnlock()
+
+	// A full cache of expired entries is purged before eviction on insert.
+	var calls int
+	cs := newFakeTokenReviewClient(t, true, "alice", nil, &calls, nil)
+	auth = &tokenReviewAuthenticator{
+		clientset:       cs,
+		cacheTTL:        time.Minute,
+		maxCacheEntries: 2,
+		cache: map[string]authResult{
+			"old-1": {authenticated: true, cachedAt: now.Add(-2 * time.Minute)},
+			"old-2": {authenticated: true, cachedAt: now.Add(-2 * time.Minute)},
+		},
+	}
+	if _, err := auth.authenticate(context.Background(), "new-token"); err != nil {
+		t.Fatalf("authenticate error: %v", err)
+	}
+	auth.mu.RLock()
+	defer auth.mu.RUnlock()
+	if len(auth.cache) != 1 {
+		t.Fatalf("cache size = %d, want 1 after cleanup", len(auth.cache))
+	}
+	if _, ok := auth.cache[tokenHash("new-token")]; !ok {
+		t.Fatal("expected new token to be cached")
+	}
+}
+
+func TestAdminServerRateLimitsInvalidAuthAttemptsByDefault(t *testing.T) {
+	server := newTestServerWithOptions(t, Options{})
+	if server.rateLimiter == nil {
+		t.Fatal("expected default admin rate limiter to be installed")
+	}
+
+	for i := 0; i < defaultAdminRateLimitBurst; i++ {
+		req := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+		req.Header.Set("Authorization", "Bearer invalid-token")
+		req.RemoteAddr = "203.0.113.55:9999"
+		recorder := httptest.NewRecorder()
+		server.server.Handler.ServeHTTP(recorder, req)
+		if recorder.Code != http.StatusUnauthorized {
+			t.Fatalf("request %d status = %d, want %d", i+1, recorder.Code, http.StatusUnauthorized)
+		}
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/v1/summary", http.NoBody)
+	req.Header.Set("Authorization", "Bearer invalid-token")
+	req.RemoteAddr = "203.0.113.55:9999"
+	recorder := httptest.NewRecorder()
+	server.server.Handler.ServeHTTP(recorder, req)
+	if recorder.Code != http.StatusTooManyRequests {
+		t.Fatalf("burst overflow status = %d, want %d", recorder.Code, http.StatusTooManyRequests)
 	}
 }
