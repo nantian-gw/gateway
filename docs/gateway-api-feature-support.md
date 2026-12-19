@@ -31,8 +31,8 @@ For conformance runs, `ALL_FEATURES=true` expands the suite to the repository-su
 | GatewayAddressEmpty | Gateway ext | standard | Yes | Yes | Supported |
 | ListenerSet | Gateway ext | standard | No | Yes | Experimental runtime only |
 | GatewayBackendClientCertificate | Gateway ext | standard | Yes | Yes | Supported |
-| GatewayFrontendClientCertificateValidation | Gateway ext | standard | No | No | Not supported |
-| GatewayFrontendClientCertificateValidationInsecureFallback | Gateway ext | standard | No | No | Not supported |
+| GatewayFrontendClientCertificateValidation | Gateway ext | standard | Yes | Yes | Supported |
+| GatewayFrontendClientCertificateValidationInsecureFallback | Gateway ext | standard | Yes | Yes | Supported |
 | GRPCRouteNamedRouteRule | GRPCRoute ext | standard | Yes | Yes | Supported |
 | HTTPRouteDestinationPortMatching | HTTPRoute ext | experimental | Yes | Yes | Supported |
 | HTTPRouteBackendRequestHeaderModification | HTTPRoute ext | standard | Yes | Yes | Supported |
@@ -75,9 +75,7 @@ For conformance runs, `ALL_FEATURES=true` expands the suite to the repository-su
 
 - `ListenerSet`, `TLSRouteModeTerminate`, `TLSRouteModeMixed`, and `UDPRoute` require `enableExperimentalGateway=true` even though some of them are upstream standard-channel features. That runtime gate reflects Nantian Gateway's current implementation boundary, not just the upstream channel label.
 - `HTTPRouteDestinationPortMatching` is an upstream experimental-channel feature, but Nantian Gateway currently advertises it in the default runtime.
-- The two upstream features that remain unsupported are:
-  - `GatewayFrontendClientCertificateValidation`
-  - `GatewayFrontendClientCertificateValidationInsecureFallback`
+- No upstream feature covered by this matrix is currently unsupported; every listed feature is advertised by at least the experimental runtime.
 
 ## Nantian-Specific Declarations Outside The Upstream Matrix
 
