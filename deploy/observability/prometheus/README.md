@@ -175,6 +175,7 @@ Interpretation:
 - `count = 3` and `sum = 3`: three dataplane pods are being scraped separately and all are ready.
 - `count = 1` and `sum = 1`: only one scrape target is being discovered.
 - `count = 3` and `sum = 2`: three scrape targets exist but one dataplane pod is not ready under this metric’s definition.
+- These rules only aggregate pods Prometheus actually scrapes. A dataplane pod that is not discovered or fails scraping reduces `targets` and is not counted in `not_ready_replicas`; use `kube_deployment_spec_replicas` (shown above) for the desired replica count.
 - Empty controlplane panels usually mean the controlplane scrape object or native `scrape_configs` block is missing, the `job_controlplane` Grafana variable is not matching the real `job` label, or NetworkPolicy blocks Prometheus from reaching `nantian-gw-controlplane-metrics:18082`.
 - Empty container resource recording rules usually mean kubelet cAdvisor or
   kube-state-metrics is not scraped, or your cluster uses different namespace,

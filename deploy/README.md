@@ -10,6 +10,7 @@ deploy/
   kubernetes/
     addons/
       dataplane-hpa/
+      external-auth-headers-vap/
     base/
     overlays/
       kind/
@@ -24,6 +25,8 @@ deploy/
   Optional AI Gateway addon. Contains AIService + TokenPolicy CRDs and can be independently enabled without depending on core gateway functionality.
 - `deploy/kubernetes/addons/dataplane-hpa/`
   Optional dataplane HPA addon. The production overlay includes it by default, and release assets also separately include `hpa.yaml`.
+- `deploy/kubernetes/addons/external-auth-headers-vap/`
+  Optional admission-policy addon denying invalid or control-header ExternalAuth `allowedResponseHeaders`. Requires Kubernetes 1.30+ (`admissionregistration.k8s.io/v1`) and expects the experimental Gateway API channel CRDs because it also matches `ListenerSet` and listener filters. It is not part of `base/` or the production overlay; opt in explicitly.
 - `deploy/kubernetes/base/`
   Fixed install baseline. This is the sole shared Kubernetes manifest source of truth in the repository.
 - `deploy/kubernetes/overlays/kind/`
@@ -56,6 +59,7 @@ Files in `deploy/kubernetes/base/` are split by resource boundary:
 | `tokenpolicy-crd.yaml` | TokenPolicy CRD (AI Gateway Phase 2) |
 | `wasmplugin-crd.yaml` | WasmPlugin CRD (Wasm Support) |
 | `../addons/dataplane-hpa/hpa.yaml` | dataplane HPA addon |
+| `../addons/external-auth-headers-vap/external-auth-headers-vap.yaml` | Optional ValidatingAdmissionPolicy denying invalid ExternalAuth `allowedResponseHeaders` (requires Kubernetes 1.30+) |
 
 Responsibilities in `deploy/kubernetes/overlays/`:
 
@@ -213,6 +217,8 @@ If you're troubleshooting "why doesn't a certain Gateway have an external addres
   The current render script only replaces controlplane / dataplane images; dashboard resources come from base manifests. In production environments where the dashboard is needed, patch the `nantian-gw-dashboard` image to a published, digest-pinned image in your own overlay or release pipeline.
 - HPA:
   Use `deploy/kubernetes/addons/dataplane-hpa/hpa.yaml`, or have it automatically included via the production overlay
+- ExternalAuth response-header admission policy (optional, Kubernetes 1.30+ with experimental Gateway API CRDs):
+  Apply `deploy/kubernetes/addons/external-auth-headers-vap/` with `kubectl apply -k deploy/kubernetes/addons/external-auth-headers-vap`. It is excluded from `base/` and the production overlay so the documented Kubernetes 1.28+ baseline still installs; the control plane still rejects invalid headers through route validation when the addon is not installed.
 - Grafana observability dashboard:
   Use `deploy/observability/grafana/nantian-gw-observability-dashboard.json`
 

@@ -24,6 +24,10 @@ func ValidateHTTPRouteRules(route gatewayv1.HTTPRoute) HTTPRouteRuleValidationSu
 	}
 
 	for index, rule := range route.Spec.Rules {
+		if message := externalAuthResponseHeaderRuleError(rule); message != "" {
+			out.addInvalidRule(index, message, true)
+			continue
+		}
 		if filterType, ok := HTTPRuleHasUnsupportedFilter(rule); ok {
 			out.addInvalidRule(index, fmt.Sprintf("uses unsupported %s filter", filterType), true)
 			continue
@@ -113,7 +117,41 @@ func supportedHTTPExternalAuthFilter(filter *gatewayv1.HTTPExternalAuthFilter) b
 	if filter.ForwardBody != nil && filter.ForwardBody.MaxSize > 0 {
 		return false
 	}
-	return true
+	return externalAuthResponseHeadersRejectionReason(filter) == ""
+}
+
+func externalAuthResponseHeaderRuleError(rule gatewayv1.HTTPRouteRule) string {
+	if reason := externalAuthResponseHeaderFilterReason(rule.Filters); reason != "" {
+		return reason
+	}
+	for _, backendRef := range rule.BackendRefs {
+		if reason := externalAuthResponseHeaderFilterReason(backendRef.Filters); reason != "" {
+			return reason
+		}
+	}
+	return ""
+}
+
+func externalAuthResponseHeaderFilterReason(filters []gatewayv1.HTTPRouteFilter) string {
+	for _, filter := range filters {
+		if filter.Type != gatewayv1.HTTPRouteFilterExternalAuth {
+			continue
+		}
+		if reason := externalAuthResponseHeadersRejectionReason(filter.ExternalAuth); reason != "" {
+			return "has invalid ExternalAuth allowedResponseHeaders: " + reason
+		}
+	}
+	return ""
+}
+
+func externalAuthResponseHeadersRejectionReason(filter *gatewayv1.HTTPExternalAuthFilter) string {
+	if filter == nil || filter.HTTPAuthConfig == nil {
+		return ""
+	}
+	if err := ValidateExternalAuthAllowedResponseHeaders(filter.HTTPAuthConfig.AllowedResponseHeaders); err != nil {
+		return err.Error()
+	}
+	return ""
 }
 
 func externalAuthFilterRejectionReason(filter *gatewayv1.HTTPExternalAuthFilter) string {
@@ -128,6 +166,9 @@ func externalAuthFilterRejectionReason(filter *gatewayv1.HTTPExternalAuthFilter)
 	}
 	if filter.ForwardBody != nil && filter.ForwardBody.MaxSize > 0 {
 		return "ExternalAuth forwardBody.maxSize is not yet supported"
+	}
+	if reason := externalAuthResponseHeadersRejectionReason(filter); reason != "" {
+		return "invalid ExternalAuth allowedResponseHeaders: " + reason
 	}
 	return "unsupported ExternalAuth configuration"
 }
