@@ -304,17 +304,26 @@ func TestPostChatbotChat_ReturnsSSEStream(t *testing.T) {
 	if ct := recorder.Header().Get("Content-Type"); ct != "text/event-stream" {
 		t.Errorf("Content-Type = %q, want %q", ct, "text/event-stream")
 	}
-	if !strings.Contains(respBody, "data: Hello") {
-		t.Errorf("response missing 'data: Hello': %s", respBody)
+	frames := parseSSEFrames(t, respBody)
+	if len(frames) != 4 {
+		t.Fatalf("expected 4 frames (3 tokens + DONE), got %d: %s", len(frames), respBody)
 	}
-	if !strings.Contains(respBody, "data:  from") {
-		t.Errorf("response missing 'data:  from': %s", respBody)
+	var got strings.Builder
+	for _, f := range frames[:3] {
+		if f.Event != "" {
+			t.Fatalf("unexpected event %q for token frame", f.Event)
+		}
+		var p sseTokenPayload
+		if err := json.Unmarshal([]byte(f.Data), &p); err != nil {
+			t.Fatalf("token frame is not valid JSON: %q: %v", f.Data, err)
+		}
+		got.WriteString(p.Text)
 	}
-	if !strings.Contains(respBody, "data:  the chatbot") {
-		t.Errorf("response missing 'data:  the chatbot': %s", respBody)
+	if got.String() != "Hello from the chatbot" {
+		t.Errorf("reconstructed text = %q, want %q", got.String(), "Hello from the chatbot")
 	}
-	if !strings.Contains(respBody, "data: [DONE]") {
-		t.Errorf("response missing 'data: [DONE]': %s", respBody)
+	if frames[3].Data != "[DONE]" {
+		t.Errorf("last frame data = %q, want [DONE]", frames[3].Data)
 	}
 }
 
@@ -390,10 +399,18 @@ func TestPostChatbotChat_StreamsWithHistory(t *testing.T) {
 	}
 
 	respBody := recorder.Body.String()
-	if !strings.Contains(respBody, "data: Acknowledged") {
-		t.Errorf("response missing expected token: %s", respBody)
+	frames := parseSSEFrames(t, respBody)
+	if len(frames) != 2 {
+		t.Fatalf("expected 2 frames (token + DONE), got %d: %s", len(frames), respBody)
 	}
-	if !strings.Contains(respBody, "data: [DONE]") {
+	var p sseTokenPayload
+	if err := json.Unmarshal([]byte(frames[0].Data), &p); err != nil {
+		t.Fatalf("token frame is not valid JSON: %q: %v", frames[0].Data, err)
+	}
+	if p.Text != "Acknowledged." {
+		t.Errorf("token text = %q, want %q", p.Text, "Acknowledged.")
+	}
+	if frames[1].Data != "[DONE]" {
 		t.Errorf("response missing [DONE] signal: %s", respBody)
 	}
 }

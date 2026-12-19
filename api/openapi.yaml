@@ -1178,6 +1178,22 @@ paths:
       description: |
         Server-Sent Events stream. YAML blocks in the response are
         intercepted for dry-run validation with auto-correction.
+
+        Every frame is terminated by a blank line. JSON payloads are encoded
+        on a single `data:` line so raw newlines in model output or YAML
+        cannot break framing or inject additional events.
+
+        Frame contract:
+        - Token: unnamed frame `data: {"text":"..."}`
+        - Manifests: `event: manifests` with `data: {"manifests":"<YAML string>"}`
+        - Dry-run status: `event: dry_run_status` with
+          `data: {"success":true,"corrected":false}` or
+          `data: {"success":false,"corrected":false,"error":"..."}`
+        - Correction progress: `event: correction_progress` with
+          `data: {"attempt":1,"maxRetries":2}`
+        - Errors: `event: error`, `event: correction_error`, or
+          `event: correction_failed` with `data: {"error":"..."}`
+        - Terminal marker: unnamed frame `data: [DONE]`
       requestBody:
         required: true
         content:
