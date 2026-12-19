@@ -279,6 +279,97 @@ func TestReconcileRejectsUnsupportedHTTPExternalAuthFilter(t *testing.T) {
 	assertConditionMessage(t, parent.Conditions, string(gatewayv1.RouteConditionAccepted), "HTTPRoute rule 1 uses unsupported ExternalAuth filter")
 }
 
+func TestReconcileRejectsInvalidExternalAuthResponseHeaders(t *testing.T) {
+	scheme := newScheme(t)
+	controllerName := gatewayv1.GatewayController("gateway.networking.k8s.io/nantian-gw")
+
+	k8sClient := fake.NewClientBuilder().
+		WithScheme(scheme).
+		WithStatusSubresource(
+			&gatewayv1.GatewayClass{},
+			&gatewayv1.Gateway{},
+			&gatewayv1.HTTPRoute{},
+		).
+		WithObjects(
+			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "default"}},
+			&gatewayv1.GatewayClass{
+				ObjectMeta: metav1.ObjectMeta{Name: "nantian-gw", Generation: 1},
+				Spec: gatewayv1.GatewayClassSpec{
+					ControllerName: controllerName,
+				},
+			},
+			&gatewayv1.Gateway{
+				ObjectMeta: metav1.ObjectMeta{Name: "gw", Namespace: "default", Generation: 1},
+				Spec: gatewayv1.GatewaySpec{
+					GatewayClassName: "nantian-gw",
+					Listeners: []gatewayv1.Listener{{
+						Name:     "http",
+						Protocol: gatewayv1.HTTPProtocolType,
+						Port:     80,
+					}},
+				},
+			},
+			&corev1.Service{
+				ObjectMeta: metav1.ObjectMeta{Name: "backend", Namespace: "default"},
+				Spec: corev1.ServiceSpec{
+					Ports: []corev1.ServicePort{{Port: 8080}},
+				},
+			},
+			&gatewayv1.HTTPRoute{
+				ObjectMeta: metav1.ObjectMeta{Name: "route", Namespace: "default", Generation: 6},
+				Spec: gatewayv1.HTTPRouteSpec{
+					CommonRouteSpec: gatewayv1.CommonRouteSpec{
+						ParentRefs: []gatewayv1.ParentReference{{
+							Name: "gw",
+						}},
+					},
+					Rules: []gatewayv1.HTTPRouteRule{{
+						Filters: []gatewayv1.HTTPRouteFilter{{
+							Type: gatewayv1.HTTPRouteFilterExternalAuth,
+							ExternalAuth: &gatewayv1.HTTPExternalAuthFilter{
+								ExternalAuthProtocol: gatewayv1.HTTPRouteExternalAuthHTTPProtocol,
+								BackendRef: gatewayv1.BackendObjectReference{
+									Name: "auth",
+									Port: portPtr(9000),
+								},
+								HTTPAuthConfig: &gatewayv1.HTTPAuthConfig{
+									AllowedResponseHeaders: []string{"Transfer-Encoding"},
+								},
+							},
+						}},
+						BackendRefs: []gatewayv1.HTTPBackendRef{{
+							BackendRef: gatewayv1.BackendRef{
+								BackendObjectReference: gatewayv1.BackendObjectReference{
+									Name: "backend",
+									Port: portPtr(8080),
+								},
+							},
+						}},
+					}},
+				},
+			},
+		).
+		Build()
+
+	reconciler := New(k8sClient, string(controllerName), "127.0.0.1", discardLogger())
+	if err := reconciler.Reconcile(context.Background()); err != nil {
+		t.Fatalf("Reconcile returned error: %v", err)
+	}
+
+	var route gatewayv1.HTTPRoute
+	if err := k8sClient.Get(context.Background(), client.ObjectKey{Namespace: "default", Name: "route"}, &route); err != nil {
+		t.Fatalf("Get HTTPRoute returned error: %v", err)
+	}
+	if len(route.Status.Parents) != 1 {
+		t.Fatalf("expected 1 parent status, got %d", len(route.Status.Parents))
+	}
+
+	parent := route.Status.Parents[0]
+	assertCondition(t, parent.Conditions, string(gatewayv1.RouteConditionAccepted), metav1.ConditionFalse, string(gatewayv1.RouteReasonUnsupportedValue), 6)
+	assertCondition(t, parent.Conditions, string(gatewayv1.RouteConditionResolvedRefs), metav1.ConditionTrue, string(gatewayv1.RouteReasonResolvedRefs), 6)
+	assertConditionMessage(t, parent.Conditions, string(gatewayv1.RouteConditionAccepted), `HTTPRoute rule 1 has invalid ExternalAuth allowedResponseHeaders: allowedResponseHeaders entry "Transfer-Encoding" is a forbidden control header`)
+}
+
 func TestReconcileAcceptsGRPCRouteOnHTTPListener(t *testing.T) {
 	scheme := newScheme(t)
 	controllerName := gatewayv1.GatewayController("gateway.networking.k8s.io/nantian-gw")

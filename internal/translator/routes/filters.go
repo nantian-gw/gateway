@@ -4,6 +4,7 @@ import (
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 
 	"github.com/nantian-gw/gateway/internal/extfilter"
+	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/translator/shared"
 )
@@ -241,8 +242,11 @@ func externalHTTPAuthConfig(filter *gatewayv1.HTTPAuthConfig) map[string]any {
 	if allowedHeaders := stringsToConfig(filter.AllowedRequestHeaders); len(allowedHeaders) > 0 {
 		config["allowedHeaders"] = allowedHeaders
 	}
-	if allowedResponseHeaders := stringsToConfig(filter.AllowedResponseHeaders); len(allowedResponseHeaders) > 0 {
-		config["allowedResponseHeaders"] = allowedResponseHeaders
+	// Defense-in-depth: drop invalid headers rather than translating them. Route
+	// status validation already reports the rejection, and omitting them is
+	// fail-closed because no authorization response headers are copied.
+	if len(filter.AllowedResponseHeaders) > 0 && gatewayapi.ValidateExternalAuthAllowedResponseHeaders(filter.AllowedResponseHeaders) == nil {
+		config["allowedResponseHeaders"] = stringsToConfig(filter.AllowedResponseHeaders)
 	}
 	return config
 }
