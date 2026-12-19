@@ -12,7 +12,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
@@ -24,7 +23,6 @@ import (
 func TestBuildSnapshotIncludesBackendTLSPolicyValidation(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -119,7 +117,6 @@ func TestBuildSnapshotIncludesBackendTLSPolicyValidation(t *testing.T) {
 func TestBuildSnapshotIncludesBackendTLSPolicyCustomCAPEMs(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -207,7 +204,6 @@ func TestBuildSnapshotIncludesBackendTLSPolicyCustomCAPEMs(t *testing.T) {
 func TestBuildSnapshotSkipsBackendTLSPolicyWithUnsupportedOptions(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -266,7 +262,6 @@ func TestBuildSnapshotSkipsBackendTLSPolicyWithUnsupportedOptions(t *testing.T) 
 func TestBuildSnapshotIncludesBackendTLSPolicyWhenAtLeastOneTargetIsValid(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -331,7 +326,6 @@ func TestBuildSnapshotIncludesBackendTLSPolicyWhenAtLeastOneTargetIsValid(t *tes
 func TestBuildSnapshotAppliesBackendTLSPolicyPrecedence(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -418,7 +412,6 @@ func TestBuildSnapshotAppliesBackendTLSPolicyPrecedence(t *testing.T) {
 func TestBuildSnapshotPrefersSectionScopedBackendTLSPolicyOverCatchAll(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -508,7 +501,6 @@ func TestBuildSnapshotPrefersSectionScopedBackendTLSPolicyOverCatchAll(t *testin
 func TestBuildSnapshotKeepsValidBackendTLSCAPEMsWhenSomeRefsAreInvalid(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -584,7 +576,6 @@ func TestBuildSnapshotKeepsValidBackendTLSCAPEMsWhenSomeRefsAreInvalid(t *testin
 func TestBuildSnapshotSkipsBackendTLSPolicyWithInvalidSubjectAltName(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -648,7 +639,6 @@ func TestBuildSnapshotSkipsBackendTLSPolicyWithInvalidSubjectAltName(t *testing.
 func TestBuildSnapshotExternalAuthWithBackendTLSPolicy(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
@@ -743,7 +733,6 @@ func sectionNamePtr(value string) *gatewayv1.SectionName {
 func TestBuildSnapshotProducesBackendTLSValidationWithAllInvalidCARefs(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)

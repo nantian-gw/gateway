@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	gatewaycorev1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 func TestBackendLBPolicyDeepCopyNewFields(t *testing.T) {
@@ -15,7 +15,7 @@ func TestBackendLBPolicyDeepCopyNewFields(t *testing.T) {
 		ObjectMeta: metav1.ObjectMeta{Name: "p", Namespace: "ns"},
 		Spec: BackendLBPolicySpec{
 			TargetRefs:         []LocalPolicyTargetReference{},
-			SessionPersistence: &gatewaycorev1alpha2.SessionPersistence{SessionName: ptr("sess")},
+			SessionPersistence: &gatewayv1.SessionPersistence{Cookie: &gatewayv1.CookieConfig{Name: ptr(gatewayv1.CookieName("sess"))}},
 			LoadBalancing: &LoadBalancingPolicy{
 				Type:      ptr(LoadBalancingStrategyTypeLeastRequest),
 				SlowStart: &SlowStartConfig{Window: &slowStart},

@@ -1,10 +1,10 @@
 package main
 
 import (
-	jsoniter "github.com/json-iterator/go"
 	"errors"
 	"flag"
 	"fmt"
+	jsoniter "github.com/json-iterator/go"
 	"os"
 	"os/exec"
 	"path/filepath"

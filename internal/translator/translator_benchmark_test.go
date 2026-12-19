@@ -15,7 +15,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -411,7 +410,7 @@ func newTranslatorBenchmarkScheme(b *testing.B) *runtime.Scheme {
 	translatorBenchmarkMustAddToScheme(b, corev1.AddToScheme(scheme))
 	translatorBenchmarkMustAddToScheme(b, discoveryv1.AddToScheme(scheme))
 	translatorBenchmarkMustAddToScheme(b, gatewayv1.Install(scheme))
-	translatorBenchmarkMustAddToScheme(b, gatewayv1alpha2.Install(scheme))
+	translatorBenchmarkMustAddToScheme(b, gatewayv1.Install(scheme))
 	translatorBenchmarkMustAddToScheme(b, gatewayv1beta1.Install(scheme))
 	return scheme
 }

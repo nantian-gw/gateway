@@ -13,13 +13,12 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
 	wasmplugin "github.com/nantian-gw/gateway/internal/gatewayexp/wasmplugin"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 const (
@@ -270,7 +269,7 @@ func collectL4Routes(ctx context.Context, cl client.Client, idx *ClusterIndex, m
 	if logger == nil {
 		logger = slog.Default()
 	}
-	var tlsList gatewayv1alpha2.TLSRouteList
+	var tlsList gatewayv1.TLSRouteList
 	if err := cl.List(ctx, &tlsList); err != nil {
 		logger.Warn("chatbot rag: list tlsroutes", "error", err)
 	} else {
@@ -284,7 +283,7 @@ func collectL4Routes(ctx context.Context, cl client.Client, idx *ClusterIndex, m
 		}
 	}
 
-	var tcpList gatewayv1alpha2.TCPRouteList
+	var tcpList gatewayv1.TCPRouteList
 	if err := cl.List(ctx, &tcpList); err != nil {
 		logger.Warn("chatbot rag: list tcproutes", "error", err)
 	} else {
@@ -298,7 +297,7 @@ func collectL4Routes(ctx context.Context, cl client.Client, idx *ClusterIndex, m
 		}
 	}
 
-	var udpList gatewayv1alpha2.UDPRouteList
+	var udpList gatewayv1.UDPRouteList
 	if err := cl.List(ctx, &udpList); err != nil {
 		logger.Warn("chatbot rag: list udproutes", "error", err)
 	} else {

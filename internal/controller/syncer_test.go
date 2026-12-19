@@ -26,7 +26,6 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -38,7 +37,7 @@ import (
 func TestReconcilePublishesSnapshotFromGatewayInputs(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -173,7 +172,7 @@ func TestReconcilePublishesSnapshotFromGatewayInputs(t *testing.T) {
 func TestReconcileAllowsNilMetrics(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -203,7 +202,7 @@ func TestSyncerPublishSnapshotCreatesSpan(t *testing.T) {
 
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -248,7 +247,7 @@ func TestSyncerPublishSnapshotSpanRecordsBuildShape(t *testing.T) {
 
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -292,7 +291,7 @@ func TestSyncerPublishSnapshotSpanRecordsBuildShape(t *testing.T) {
 func TestReconcileIgnoresManagedFrontendResourceChanges(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -453,7 +452,7 @@ func TestReconcileIgnoresManagedFrontendResourceChanges(t *testing.T) {
 func TestReconcileInvalidatesCrossNamespaceBackendWhenReferenceGrantDeleted(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -614,7 +613,7 @@ func TestReconcileInvalidatesCrossNamespaceBackendWhenReferenceGrantDeleted(t *t
 func TestReconcileQueuesSettleRun(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -655,7 +654,7 @@ func TestReconcileQueuesSettleRun(t *testing.T) {
 func TestReconcileServiceParentGRPCRouteScopedRequestPublishesImmediatelyWithSettleDelay(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -751,7 +750,7 @@ func TestReconcileServiceParentGRPCRouteScopedRequestPublishesImmediatelyWithSet
 func TestReconcileDeletedServiceParentGRPCRouteScopedRequestPublishesImmediatelyWithSettleDelay(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -838,7 +837,7 @@ func TestReconcileDeletedServiceParentGRPCRouteScopedRequestPublishesImmediately
 func TestReconcileSettleRunUsesLifecycleContext(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -886,7 +885,7 @@ func TestReconcileSettleRunUsesLifecycleContext(t *testing.T) {
 func TestNewSyncerPublishesImmediatelyByDefault(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -911,7 +910,7 @@ func TestNewSyncerPublishesImmediatelyByDefault(t *testing.T) {
 func TestReconcileImmediatePublishQueuesLeaderRun(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -950,7 +949,7 @@ func TestReconcileImmediatePublishQueuesLeaderRun(t *testing.T) {
 func TestReconcileQueuesLeaderRunAfterPublishingSnapshot(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)
@@ -1264,7 +1263,7 @@ func newPeriodicRetryTestSyncer(t *testing.T, interval time.Duration) (*Syncer, 
 
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1beta1.Install)
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, discoveryv1.AddToScheme)

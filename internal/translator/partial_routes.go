@@ -9,7 +9,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -45,9 +44,9 @@ func (t *Translator) BuildRoutesForSnapshot(
 		filteredGateways []gatewayv1.Gateway
 		httpRoutes       []gatewayv1.HTTPRoute
 		grpcRoutes       []gatewayv1.GRPCRoute
-		tcpRoutes        []gatewayv1alpha2.TCPRoute
-		udpRoutes        []gatewayv1alpha2.UDPRoute
-		tlsRoutes        []gatewayv1alpha2.TLSRoute
+		tcpRoutes        []gatewayv1.TCPRoute
+		udpRoutes        []gatewayv1.UDPRoute
+		tlsRoutes        []gatewayv1.TLSRoute
 	)
 
 	group, groupCtx := errgroup.WithContext(ctx)
@@ -321,10 +320,10 @@ func loadGRPCRoutes(ctx context.Context, cl client.Client, keys []client.ObjectK
 	return out, nil
 }
 
-func loadTCPRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKey) ([]gatewayv1alpha2.TCPRoute, error) {
-	out := make([]gatewayv1alpha2.TCPRoute, 0, len(keys))
+func loadTCPRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKey) ([]gatewayv1.TCPRoute, error) {
+	out := make([]gatewayv1.TCPRoute, 0, len(keys))
 	for _, key := range keys {
-		item := &gatewayv1alpha2.TCPRoute{}
+		item := &gatewayv1.TCPRoute{}
 		if err := cl.Get(ctx, key, item); client.IgnoreNotFound(err) != nil {
 			return nil, err
 		}
@@ -335,10 +334,10 @@ func loadTCPRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKe
 	return out, nil
 }
 
-func loadUDPRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKey) ([]gatewayv1alpha2.UDPRoute, error) {
-	out := make([]gatewayv1alpha2.UDPRoute, 0, len(keys))
+func loadUDPRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKey) ([]gatewayv1.UDPRoute, error) {
+	out := make([]gatewayv1.UDPRoute, 0, len(keys))
 	for _, key := range keys {
-		item := &gatewayv1alpha2.UDPRoute{}
+		item := &gatewayv1.UDPRoute{}
 		if err := cl.Get(ctx, key, item); client.IgnoreNotFound(err) != nil {
 			return nil, err
 		}
@@ -349,10 +348,10 @@ func loadUDPRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKe
 	return out, nil
 }
 
-func loadTLSRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKey) ([]gatewayv1alpha2.TLSRoute, error) {
-	out := make([]gatewayv1alpha2.TLSRoute, 0, len(keys))
+func loadTLSRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKey) ([]gatewayv1.TLSRoute, error) {
+	out := make([]gatewayv1.TLSRoute, 0, len(keys))
 	for _, key := range keys {
-		item := &gatewayv1alpha2.TLSRoute{}
+		item := &gatewayv1.TLSRoute{}
 		if err := cl.Get(ctx, key, item); client.IgnoreNotFound(err) != nil {
 			return nil, err
 		}
@@ -366,9 +365,9 @@ func loadTLSRoutes(ctx context.Context, cl client.Client, keys []client.ObjectKe
 func routesUseDefaultGateways(
 	httpRoutes []gatewayv1.HTTPRoute,
 	grpcRoutes []gatewayv1.GRPCRoute,
-	tcpRoutes []gatewayv1alpha2.TCPRoute,
-	udpRoutes []gatewayv1alpha2.UDPRoute,
-	tlsRoutes []gatewayv1alpha2.TLSRoute,
+	tcpRoutes []gatewayv1.TCPRoute,
+	udpRoutes []gatewayv1.UDPRoute,
+	tlsRoutes []gatewayv1.TLSRoute,
 ) bool {
 	for _, route := range httpRoutes {
 		if gatewayapi.UsesDefaultGateways(route.Spec.UseDefaultGateways) {

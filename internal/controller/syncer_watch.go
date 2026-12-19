@@ -9,7 +9,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -35,11 +34,11 @@ func (s *Syncer) snapshotReconcileRequests(ctx context.Context, object client.Ob
 		return []reconcile.Request{snapshotHTTPRoutesReconcileRequestForKey(client.ObjectKeyFromObject(item))}
 	case *gatewayv1.GRPCRoute:
 		return []reconcile.Request{snapshotGRPCRoutesReconcileRequestForKey(client.ObjectKeyFromObject(item))}
-	case *gatewayv1alpha2.TCPRoute:
+	case *gatewayv1.TCPRoute:
 		return []reconcile.Request{snapshotTCPRoutesReconcileRequestForKey(client.ObjectKeyFromObject(item))}
-	case *gatewayv1alpha2.UDPRoute:
+	case *gatewayv1.UDPRoute:
 		return []reconcile.Request{snapshotUDPRoutesReconcileRequestForKey(client.ObjectKeyFromObject(item))}
-	case *gatewayv1alpha2.TLSRoute:
+	case *gatewayv1.TLSRoute:
 		return []reconcile.Request{snapshotTLSRoutesReconcileRequestForKey(client.ObjectKeyFromObject(item))}
 	case *corev1.Service:
 		if !resources.ShouldAffectSnapshot(item) {

@@ -17,7 +17,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -38,7 +37,7 @@ func newScheme(t *testing.T) *runtime.Scheme {
 	must(t, discoveryv1.AddToScheme(scheme))
 	must(t, apiextensionsv1.AddToScheme(scheme))
 	must(t, gatewayv1.Install(scheme))
-	must(t, gatewayv1alpha2.Install(scheme))
+	must(t, gatewayv1.Install(scheme))
 	must(t, backend.Install(scheme))
 	must(t, gatewayv1alpha3.Install(scheme))
 	must(t, gatewayv1beta1.Install(scheme))
@@ -322,27 +321,27 @@ func (r gatewayParentFilteringReader) List(
 			typed.Items = filterGRPCRoutesByGatewayParent(full.Items, value)
 			return nil
 		}
-	case *gatewayv1alpha2.TCPRouteList:
+	case *gatewayv1.TCPRouteList:
 		if value, ok := matchingFieldValue(opts, statusTCPRouteGatewayParentIndex); ok {
-			var full gatewayv1alpha2.TCPRouteList
+			var full gatewayv1.TCPRouteList
 			if err := r.Reader.List(ctx, &full); err != nil {
 				return err
 			}
 			typed.Items = filterTCPRoutesByGatewayParent(full.Items, value)
 			return nil
 		}
-	case *gatewayv1alpha2.UDPRouteList:
+	case *gatewayv1.UDPRouteList:
 		if value, ok := matchingFieldValue(opts, statusUDPRouteGatewayParentIndex); ok {
-			var full gatewayv1alpha2.UDPRouteList
+			var full gatewayv1.UDPRouteList
 			if err := r.Reader.List(ctx, &full); err != nil {
 				return err
 			}
 			typed.Items = filterUDPRoutesByGatewayParent(full.Items, value)
 			return nil
 		}
-	case *gatewayv1alpha2.TLSRouteList:
+	case *gatewayv1.TLSRouteList:
 		if value, ok := matchingFieldValue(opts, statusTLSRouteGatewayParentIndex); ok {
-			var full gatewayv1alpha2.TLSRouteList
+			var full gatewayv1.TLSRouteList
 			if err := r.Reader.List(ctx, &full); err != nil {
 				return err
 			}
@@ -388,8 +387,8 @@ func filterGRPCRoutesByGatewayParent(items []gatewayv1.GRPCRoute, value string) 
 	return out
 }
 
-func filterTCPRoutesByGatewayParent(items []gatewayv1alpha2.TCPRoute, value string) []gatewayv1alpha2.TCPRoute {
-	out := make([]gatewayv1alpha2.TCPRoute, 0, len(items))
+func filterTCPRoutesByGatewayParent(items []gatewayv1.TCPRoute, value string) []gatewayv1.TCPRoute {
+	out := make([]gatewayv1.TCPRoute, 0, len(items))
 	for _, item := range items {
 		if hasGatewayParentIndexValue(item.Spec.ParentRefs, item.Namespace, value) {
 			out = append(out, item)
@@ -398,8 +397,8 @@ func filterTCPRoutesByGatewayParent(items []gatewayv1alpha2.TCPRoute, value stri
 	return out
 }
 
-func filterUDPRoutesByGatewayParent(items []gatewayv1alpha2.UDPRoute, value string) []gatewayv1alpha2.UDPRoute {
-	out := make([]gatewayv1alpha2.UDPRoute, 0, len(items))
+func filterUDPRoutesByGatewayParent(items []gatewayv1.UDPRoute, value string) []gatewayv1.UDPRoute {
+	out := make([]gatewayv1.UDPRoute, 0, len(items))
 	for _, item := range items {
 		if hasGatewayParentIndexValue(item.Spec.ParentRefs, item.Namespace, value) {
 			out = append(out, item)
@@ -408,8 +407,8 @@ func filterUDPRoutesByGatewayParent(items []gatewayv1alpha2.UDPRoute, value stri
 	return out
 }
 
-func filterTLSRoutesByGatewayParent(items []gatewayv1alpha2.TLSRoute, value string) []gatewayv1alpha2.TLSRoute {
-	out := make([]gatewayv1alpha2.TLSRoute, 0, len(items))
+func filterTLSRoutesByGatewayParent(items []gatewayv1.TLSRoute, value string) []gatewayv1.TLSRoute {
+	out := make([]gatewayv1.TLSRoute, 0, len(items))
 	for _, item := range items {
 		if hasGatewayParentIndexValue(item.Spec.ParentRefs, item.Namespace, value) {
 			out = append(out, item)

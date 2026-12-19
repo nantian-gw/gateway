@@ -23,7 +23,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/infrastructure"
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -122,7 +121,7 @@ func newInfrastructureTestServer(t *testing.T) *Server {
 	utilruntime.Must(corev1.AddToScheme(scheme))
 	utilruntime.Must(discoveryv1.AddToScheme(scheme))
 	utilruntime.Must(gatewayv1.Install(scheme))
-	utilruntime.Must(gatewayv1alpha2.Install(scheme))
+	utilruntime.Must(gatewayv1.Install(scheme))
 
 	controllerName := gatewayv1.GatewayController("gateway.networking.k8s.io/nantian-gw")
 	serviceKind := gatewayv1.Kind("Service")
@@ -146,22 +145,22 @@ func newInfrastructureTestServer(t *testing.T) *Server {
 			}
 			return serviceParentRouteIndexKeys(route.Spec.ParentRefs, route.Namespace)
 		}).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, "nantian.dev/infrastructure.tcproute.service-parents", func(object client.Object) []string {
-			route, ok := object.(*gatewayv1alpha2.TCPRoute)
+		WithIndex(&gatewayv1.TCPRoute{}, "nantian.dev/infrastructure.tcproute.service-parents", func(object client.Object) []string {
+			route, ok := object.(*gatewayv1.TCPRoute)
 			if !ok {
 				return nil
 			}
 			return serviceParentRouteIndexKeys(route.Spec.ParentRefs, route.Namespace)
 		}).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, "nantian.dev/infrastructure.udproute.service-parents", func(object client.Object) []string {
-			route, ok := object.(*gatewayv1alpha2.UDPRoute)
+		WithIndex(&gatewayv1.UDPRoute{}, "nantian.dev/infrastructure.udproute.service-parents", func(object client.Object) []string {
+			route, ok := object.(*gatewayv1.UDPRoute)
 			if !ok {
 				return nil
 			}
 			return serviceParentRouteIndexKeys(route.Spec.ParentRefs, route.Namespace)
 		}).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, "nantian.dev/infrastructure.tlsroute.service-parents", func(object client.Object) []string {
-			route, ok := object.(*gatewayv1alpha2.TLSRoute)
+		WithIndex(&gatewayv1.TLSRoute{}, "nantian.dev/infrastructure.tlsroute.service-parents", func(object client.Object) []string {
+			route, ok := object.(*gatewayv1.TLSRoute)
 			if !ok {
 				return nil
 			}

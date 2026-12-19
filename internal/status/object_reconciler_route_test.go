@@ -10,7 +10,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 )
@@ -72,9 +71,9 @@ func TestReconcileHTTPRouteObjectUsesReaderStateForObservedGeneration(t *testing
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteGatewayParentIndex, statusHTTPRouteGatewayParentIndexKeys).
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteListenerSetParentIndex, statusHTTPRouteListenerSetParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, statusGRPCRouteGatewayParentIndex, statusGRPCRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
 		WithObjects(
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "default"}},
 			&gatewayv1.GatewayClass{
@@ -166,9 +165,9 @@ func TestReconcileHTTPRouteObjectBindsDefaultGateway(t *testing.T) {
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteGatewayParentIndex, statusHTTPRouteGatewayParentIndexKeys).
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteListenerSetParentIndex, statusHTTPRouteListenerSetParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, statusGRPCRouteGatewayParentIndex, statusGRPCRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
 		WithObjects(
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "default"}},
 			&gatewayv1.GatewayClass{
@@ -271,9 +270,9 @@ func TestReconcileHTTPRouteObjectKeepsListenerSetParentStatuses(t *testing.T) {
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteGatewayParentIndex, statusHTTPRouteGatewayParentIndexKeys).
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteListenerSetParentIndex, statusHTTPRouteListenerSetParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, statusGRPCRouteGatewayParentIndex, statusGRPCRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
 		WithObjects(
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "default"}},
 			&gatewayv1.GatewayClass{
@@ -475,9 +474,9 @@ func TestReconcileHTTPRouteObjectRefreshesListenerSetParentStatus(t *testing.T) 
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteGatewayParentIndex, statusHTTPRouteGatewayParentIndexKeys).
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteListenerSetParentIndex, statusHTTPRouteListenerSetParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, statusGRPCRouteGatewayParentIndex, statusGRPCRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
 		WithObjects(
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "default"}},
 			&gatewayv1.GatewayClass{
@@ -667,9 +666,9 @@ func TestReconcileHTTPRouteObjectAvoidsFullStateLists(t *testing.T) {
 			reflect.TypeOf(&gatewayv1.GatewayList{}):             "route object reconcile should fetch referenced parents directly",
 			reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "route object reconcile should not reload all HTTPRoutes",
 			reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "route object reconcile should not reload all GRPCRoutes",
-			reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "route object reconcile should not reload all TCPRoutes",
-			reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "route object reconcile should not reload all UDPRoutes",
-			reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "route object reconcile should not reload all TLSRoutes",
+			reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "route object reconcile should not reload all TCPRoutes",
+			reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "route object reconcile should not reload all UDPRoutes",
+			reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "route object reconcile should not reload all TLSRoutes",
 			reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "route object reconcile should not load ReferenceGrants when all backend refs stay in-namespace",
 			reflect.TypeOf(&corev1.ServiceList{}):                "route object reconcile should fetch referenced Services directly",
 			reflect.TypeOf(&mcsv1alpha1.ServiceImportList{}):     "route object reconcile should fetch referenced ServiceImports directly",
@@ -865,9 +864,9 @@ func TestReconcileHTTPRouteObjectScopesReferenceGrantListsToTargetNamespace(t *t
 			reflect.TypeOf(&gatewayv1.GatewayList{}):         "route object reconcile should fetch referenced parents directly",
 			reflect.TypeOf(&gatewayv1.HTTPRouteList{}):       "route object reconcile should not reload all HTTPRoutes",
 			reflect.TypeOf(&gatewayv1.GRPCRouteList{}):       "route object reconcile should not reload all GRPCRoutes",
-			reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):  "route object reconcile should not reload all TCPRoutes",
-			reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):  "route object reconcile should not reload all UDPRoutes",
-			reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):  "route object reconcile should not reload all TLSRoutes",
+			reflect.TypeOf(&gatewayv1.TCPRouteList{}):        "route object reconcile should not reload all TCPRoutes",
+			reflect.TypeOf(&gatewayv1.UDPRouteList{}):        "route object reconcile should not reload all UDPRoutes",
+			reflect.TypeOf(&gatewayv1.TLSRouteList{}):        "route object reconcile should not reload all TLSRoutes",
 			reflect.TypeOf(&corev1.ServiceList{}):            "route object reconcile should fetch referenced Services directly",
 			reflect.TypeOf(&mcsv1alpha1.ServiceImportList{}): "route object reconcile should fetch referenced ServiceImports directly",
 			reflect.TypeOf(&corev1.NamespaceList{}):          "route object reconcile should fetch the route Namespace directly",

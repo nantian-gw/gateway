@@ -20,7 +20,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -129,9 +128,9 @@ func TestReconcileGatewayListenerScopedRequestRefreshesOnlyListenersAndSecrets(t
 		reflect.TypeOf(&gatewayv1.GatewayList{}):                "gateway-listener rebuild should not list Gateways",
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):              "gateway-listener rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):              "gateway-listener rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):         "gateway-listener rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):         "gateway-listener rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):         "gateway-listener rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):               "gateway-listener rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):               "gateway-listener rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):               "gateway-listener rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}):    "gateway-listener rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.NamespaceList{}):                 "gateway-listener rebuild should not list Namespaces",
 		reflect.TypeOf(&corev1.ServiceList{}):                   "gateway-listener rebuild should not list Services",
@@ -271,9 +270,9 @@ func TestReconcileGatewayListenerScopedRequestDropsGatewayOutsideManagedClass(t 
 		reflect.TypeOf(&gatewayv1.GatewayList{}):                "gateway-listener rebuild should not list Gateways",
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):              "gateway-listener rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):              "gateway-listener rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):         "gateway-listener rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):         "gateway-listener rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):         "gateway-listener rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):               "gateway-listener rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):               "gateway-listener rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):               "gateway-listener rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}):    "gateway-listener rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.NamespaceList{}):                 "gateway-listener rebuild should not list Namespaces",
 		reflect.TypeOf(&corev1.ServiceList{}):                   "gateway-listener rebuild should not list Services",
@@ -432,9 +431,9 @@ func TestReconcileGatewayListenerScopedRequestPreservesRoutesAfterRouteScopedRec
 		reflect.TypeOf(&gatewayv1.GatewayList{}):                "gateway-listener rebuild should not list Gateways",
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):              "gateway-listener rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):              "gateway-listener rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):         "gateway-listener rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):         "gateway-listener rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):         "gateway-listener rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):               "gateway-listener rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):               "gateway-listener rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):               "gateway-listener rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}):    "gateway-listener rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.ServiceList{}):                   "gateway-listener rebuild should not list Services",
 		reflect.TypeOf(&mcsv1alpha1.ServiceImportList{}):        "gateway-listener rebuild should not list ServiceImports",

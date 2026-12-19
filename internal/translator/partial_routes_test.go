@@ -13,7 +13,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/translator/testutil"
@@ -1210,15 +1209,15 @@ func TestBuildRoutesForSnapshotAddsTLSRouteTerminateStreamRoute(t *testing.T) {
 	terminateMode := gatewayv1.TLSModeTerminate
 	servicePort := gatewayv1.PortNumber(80)
 
-	tlsRoute := &gatewayv1alpha2.TLSRoute{
+	tlsRoute := &gatewayv1.TLSRoute{
 		ObjectMeta: metav1.ObjectMeta{Name: "tls-route", Namespace: "default"},
-		Spec: gatewayv1alpha2.TLSRouteSpec{
+		Spec: gatewayv1.TLSRouteSpec{
 			CommonRouteSpec: gatewayv1.CommonRouteSpec{
 				ParentRefs: []gatewayv1.ParentReference{{Name: "gw-tls"}},
 			},
 			Hostnames: []gatewayv1.Hostname{"example.com"},
-			Rules: []gatewayv1alpha2.TLSRouteRule{{
-				BackendRefs: []gatewayv1alpha2.BackendRef{{
+			Rules: []gatewayv1.TLSRouteRule{{
+				BackendRefs: []gatewayv1.BackendRef{{
 					BackendObjectReference: gatewayv1.BackendObjectReference{
 						Name: "echo",
 						Port: &servicePort,

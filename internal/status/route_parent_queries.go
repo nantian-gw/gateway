@@ -8,7 +8,6 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/mesh"
 )
@@ -39,10 +38,10 @@ func SetupIndexes(ctx context.Context, indexer client.FieldIndexer, options ...O
 		return fmt.Errorf("index GRPCRoute gateway parents: %w", err)
 	}
 	if opts.EnableExperimentalGateway {
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys); err != nil {
+		if err := indexer.IndexField(ctx, &gatewayv1.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys); err != nil {
 			return fmt.Errorf("index TCPRoute gateway parents: %w", err)
 		}
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys); err != nil {
+		if err := indexer.IndexField(ctx, &gatewayv1.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys); err != nil {
 			return fmt.Errorf("index UDPRoute gateway parents: %w", err)
 		}
 	}
@@ -64,25 +63,25 @@ func SetupIndexes(ctx context.Context, indexer client.FieldIndexer, options ...O
 		return fmt.Errorf("index GRPCRoute backend refs: %w", err)
 	}
 	if opts.EnableExperimentalGateway {
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.TCPRoute{}, statusTCPRouteServiceParentIndex, statusTCPRouteServiceParentIndexKeys); err != nil {
+		if err := indexer.IndexField(ctx, &gatewayv1.TCPRoute{}, statusTCPRouteServiceParentIndex, statusTCPRouteServiceParentIndexKeys); err != nil {
 			return fmt.Errorf("index TCPRoute service parents: %w", err)
 		}
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.TCPRoute{}, statusTCPRouteBackendRefIndex, statusTCPRouteBackendRefIndexKeys); err != nil {
+		if err := indexer.IndexField(ctx, &gatewayv1.TCPRoute{}, statusTCPRouteBackendRefIndex, statusTCPRouteBackendRefIndexKeys); err != nil {
 			return fmt.Errorf("index TCPRoute backend refs: %w", err)
 		}
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.UDPRoute{}, statusUDPRouteServiceParentIndex, statusUDPRouteServiceParentIndexKeys); err != nil {
+		if err := indexer.IndexField(ctx, &gatewayv1.UDPRoute{}, statusUDPRouteServiceParentIndex, statusUDPRouteServiceParentIndexKeys); err != nil {
 			return fmt.Errorf("index UDPRoute service parents: %w", err)
 		}
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.UDPRoute{}, statusUDPRouteBackendRefIndex, statusUDPRouteBackendRefIndexKeys); err != nil {
+		if err := indexer.IndexField(ctx, &gatewayv1.UDPRoute{}, statusUDPRouteBackendRefIndex, statusUDPRouteBackendRefIndexKeys); err != nil {
 			return fmt.Errorf("index UDPRoute backend refs: %w", err)
 		}
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys); err != nil && !meta.IsNoMatchError(err) {
+		if err := indexer.IndexField(ctx, &gatewayv1.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys); err != nil && !meta.IsNoMatchError(err) {
 			return fmt.Errorf("index TLSRoute gateway parents: %w", err)
 		}
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.TLSRoute{}, statusTLSRouteServiceParentIndex, statusTLSRouteServiceParentIndexKeys); err != nil && !meta.IsNoMatchError(err) {
+		if err := indexer.IndexField(ctx, &gatewayv1.TLSRoute{}, statusTLSRouteServiceParentIndex, statusTLSRouteServiceParentIndexKeys); err != nil && !meta.IsNoMatchError(err) {
 			return fmt.Errorf("index TLSRoute service parents: %w", err)
 		}
-		if err := indexer.IndexField(ctx, &gatewayv1alpha2.TLSRoute{}, statusTLSRouteBackendRefIndex, statusTLSRouteBackendRefIndexKeys); err != nil && !meta.IsNoMatchError(err) {
+		if err := indexer.IndexField(ctx, &gatewayv1.TLSRoute{}, statusTLSRouteBackendRefIndex, statusTLSRouteBackendRefIndexKeys); err != nil && !meta.IsNoMatchError(err) {
 			return fmt.Errorf("index TLSRoute backend refs: %w", err)
 		}
 	}
@@ -109,7 +108,7 @@ func statusGRPCRouteGatewayParentIndexKeys(object client.Object) []string {
 }
 
 func statusTCPRouteGatewayParentIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TCPRoute)
+	route, ok := object.(*gatewayv1.TCPRoute)
 	if !ok {
 		return nil
 	}
@@ -117,7 +116,7 @@ func statusTCPRouteGatewayParentIndexKeys(object client.Object) []string {
 }
 
 func statusUDPRouteGatewayParentIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.UDPRoute)
+	route, ok := object.(*gatewayv1.UDPRoute)
 	if !ok {
 		return nil
 	}
@@ -125,7 +124,7 @@ func statusUDPRouteGatewayParentIndexKeys(object client.Object) []string {
 }
 
 func statusTLSRouteGatewayParentIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TLSRoute)
+	route, ok := object.(*gatewayv1.TLSRoute)
 	if !ok {
 		return nil
 	}
@@ -157,7 +156,7 @@ func statusGRPCRouteServiceParentIndexKeys(object client.Object) []string {
 }
 
 func statusTCPRouteServiceParentIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TCPRoute)
+	route, ok := object.(*gatewayv1.TCPRoute)
 	if !ok {
 		return nil
 	}
@@ -165,7 +164,7 @@ func statusTCPRouteServiceParentIndexKeys(object client.Object) []string {
 }
 
 func statusUDPRouteServiceParentIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.UDPRoute)
+	route, ok := object.(*gatewayv1.UDPRoute)
 	if !ok {
 		return nil
 	}
@@ -173,7 +172,7 @@ func statusUDPRouteServiceParentIndexKeys(object client.Object) []string {
 }
 
 func statusTLSRouteServiceParentIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TLSRoute)
+	route, ok := object.(*gatewayv1.TLSRoute)
 	if !ok {
 		return nil
 	}
@@ -313,7 +312,7 @@ func listTCPRoutesForGateway(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TCPRoute, error) {
+) ([]gatewayv1.TCPRoute, error) {
 	routes, _, err := listTCPRoutesForGatewayScoped(ctx, reader, key)
 	return routes, err
 }
@@ -322,8 +321,8 @@ func listTCPRoutesForGatewayScoped(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TCPRoute, bool, error) {
-	var routes gatewayv1alpha2.TCPRouteList
+) ([]gatewayv1.TCPRoute, bool, error) {
+	var routes gatewayv1.TCPRouteList
 	scoped, err := listRoutesForGateway(ctx, reader, &routes, statusTCPRouteGatewayParentIndex, key)
 	if err != nil {
 		return nil, false, err
@@ -335,7 +334,7 @@ func listUDPRoutesForGateway(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.UDPRoute, error) {
+) ([]gatewayv1.UDPRoute, error) {
 	routes, _, err := listUDPRoutesForGatewayScoped(ctx, reader, key)
 	return routes, err
 }
@@ -344,8 +343,8 @@ func listUDPRoutesForGatewayScoped(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.UDPRoute, bool, error) {
-	var routes gatewayv1alpha2.UDPRouteList
+) ([]gatewayv1.UDPRoute, bool, error) {
+	var routes gatewayv1.UDPRouteList
 	scoped, err := listRoutesForGateway(ctx, reader, &routes, statusUDPRouteGatewayParentIndex, key)
 	if err != nil {
 		return nil, false, err
@@ -357,7 +356,7 @@ func listTLSRoutesForGateway(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TLSRoute, error) {
+) ([]gatewayv1.TLSRoute, error) {
 	routes, _, err := listTLSRoutesForGatewayScoped(ctx, reader, key)
 	return routes, err
 }
@@ -366,8 +365,8 @@ func listTLSRoutesForGatewayScoped(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TLSRoute, bool, error) {
-	var routes gatewayv1alpha2.TLSRouteList
+) ([]gatewayv1.TLSRoute, bool, error) {
+	var routes gatewayv1.TLSRouteList
 	scoped, err := listRoutesForGateway(ctx, reader, &routes, statusTLSRouteGatewayParentIndex, key)
 	if err != nil {
 		return nil, false, err
@@ -396,8 +395,8 @@ func listGRPCRoutesWithServiceParents(
 func listTCPRoutesWithServiceParents(
 	ctx context.Context,
 	reader client.Reader,
-) ([]gatewayv1alpha2.TCPRoute, bool, error) {
-	var routes gatewayv1alpha2.TCPRouteList
+) ([]gatewayv1.TCPRoute, bool, error) {
+	var routes gatewayv1.TCPRouteList
 	scoped, err := listRoutesWithServiceParents(ctx, reader, &routes, statusTCPRouteServiceParentIndex)
 	return routes.Items, scoped, err
 }
@@ -405,8 +404,8 @@ func listTCPRoutesWithServiceParents(
 func listUDPRoutesWithServiceParents(
 	ctx context.Context,
 	reader client.Reader,
-) ([]gatewayv1alpha2.UDPRoute, bool, error) {
-	var routes gatewayv1alpha2.UDPRouteList
+) ([]gatewayv1.UDPRoute, bool, error) {
+	var routes gatewayv1.UDPRouteList
 	scoped, err := listRoutesWithServiceParents(ctx, reader, &routes, statusUDPRouteServiceParentIndex)
 	return routes.Items, scoped, err
 }
@@ -414,8 +413,8 @@ func listUDPRoutesWithServiceParents(
 func listTLSRoutesWithServiceParents(
 	ctx context.Context,
 	reader client.Reader,
-) ([]gatewayv1alpha2.TLSRoute, bool, error) {
-	var routes gatewayv1alpha2.TLSRouteList
+) ([]gatewayv1.TLSRoute, bool, error) {
+	var routes gatewayv1.TLSRouteList
 	scoped, err := listRoutesWithServiceParents(ctx, reader, &routes, statusTLSRouteServiceParentIndex)
 	return routes.Items, scoped, err
 }

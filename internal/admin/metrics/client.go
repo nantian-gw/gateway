@@ -2,8 +2,8 @@ package metrics
 
 import (
 	"context"
-	jsoniter "github.com/json-iterator/go"
 	"fmt"
+	jsoniter "github.com/json-iterator/go"
 	"io"
 	"net/http"
 	"net/url"
@@ -14,9 +14,9 @@ const defaultQueryTimeout = 2 * time.Second
 
 // PrometheusResponse mirrors the Prometheus HTTP API v1 response envelope.
 type PrometheusResponse struct {
-	Status string          `json:"status"`
+	Status string              `json:"status"`
 	Data   jsoniter.RawMessage `json:"data,omitempty"`
-	Error  string          `json:"error,omitempty"`
+	Error  string              `json:"error,omitempty"`
 }
 
 // PrometheusClient queries a Prometheus HTTP API.

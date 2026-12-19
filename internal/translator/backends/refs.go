@@ -3,7 +3,6 @@ package backends
 import (
 	corev1 "k8s.io/api/core/v1"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -120,7 +119,7 @@ func (t BackendRefTranslator) AnnotateGRPCRoute(target *ir.GRPCRoute, source gat
 	}
 }
 
-func (t BackendRefTranslator) AnnotateTCPRoute(target *ir.StreamRoute, source gatewayv1alpha2.TCPRoute) {
+func (t BackendRefTranslator) AnnotateTCPRoute(target *ir.StreamRoute, source gatewayv1.TCPRoute) {
 	allowCrossNamespaceRefs := RouteUsesOnlyServiceParents(target.ParentRefs)
 	for index, rule := range source.Spec.Rules {
 		target.Rules[index].BackendRefs = t.routeBackendRefs(
@@ -132,7 +131,7 @@ func (t BackendRefTranslator) AnnotateTCPRoute(target *ir.StreamRoute, source ga
 	}
 }
 
-func (t BackendRefTranslator) AnnotateUDPRoute(target *ir.StreamRoute, source gatewayv1alpha2.UDPRoute) {
+func (t BackendRefTranslator) AnnotateUDPRoute(target *ir.StreamRoute, source gatewayv1.UDPRoute) {
 	allowCrossNamespaceRefs := RouteUsesOnlyServiceParents(target.ParentRefs)
 	for index, rule := range source.Spec.Rules {
 		target.Rules[index].BackendRefs = t.routeBackendRefs(
@@ -144,7 +143,7 @@ func (t BackendRefTranslator) AnnotateUDPRoute(target *ir.StreamRoute, source ga
 	}
 }
 
-func (t BackendRefTranslator) AnnotateTLSRoute(target *ir.StreamRoute, source gatewayv1alpha2.TLSRoute) {
+func (t BackendRefTranslator) AnnotateTLSRoute(target *ir.StreamRoute, source gatewayv1.TLSRoute) {
 	allowCrossNamespaceRefs := RouteUsesOnlyServiceParents(target.ParentRefs)
 	for index, rule := range source.Spec.Rules {
 		target.Rules[index].BackendRefs = t.routeBackendRefs(

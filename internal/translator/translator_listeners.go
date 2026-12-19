@@ -13,9 +13,9 @@ import (
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	"github.com/nantian-gw/gateway/internal/ir"
-	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/translator/backends"
 	lsnr "github.com/nantian-gw/gateway/internal/translator/listeners"
 	"github.com/nantian-gw/gateway/internal/translator/shared"
@@ -68,7 +68,7 @@ func (t *Translator) translateGatewayListenersWithIndexes(
 			Protocol:   protocol,
 			BackendTLS: backends.BackendTLSForGatewayWithIndexes(gateway, indexes),
 			Metadata: map[string]string{
-				"gateway":   gateway.Name,
+				"gateway":               gateway.Name,
 				constants.KubeNamespace: gateway.Namespace,
 			},
 			Status: shared.ListenerStatusSummary(gateway.Status.Listeners, listener.Name),

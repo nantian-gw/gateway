@@ -14,7 +14,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -688,9 +687,9 @@ func supportsRouteLabels(object client.Object) bool {
 	switch object.(type) {
 	case *gatewayv1.HTTPRoute,
 		*gatewayv1.GRPCRoute,
-		*gatewayv1alpha2.TCPRoute,
-		*gatewayv1alpha2.UDPRoute,
-		*gatewayv1alpha2.TLSRoute:
+		*gatewayv1.TCPRoute,
+		*gatewayv1.UDPRoute,
+		*gatewayv1.TLSRoute:
 		return true
 	default:
 		return false
@@ -712,9 +711,9 @@ func supportsRelevantSnapshotAnnotations(object client.Object) bool {
 	switch object.(type) {
 	case *gatewayv1.HTTPRoute,
 		*gatewayv1.GRPCRoute,
-		*gatewayv1alpha2.TCPRoute,
-		*gatewayv1alpha2.UDPRoute,
-		*gatewayv1alpha2.TLSRoute:
+		*gatewayv1.TCPRoute,
+		*gatewayv1.UDPRoute,
+		*gatewayv1.TLSRoute:
 		return true
 	default:
 		return false

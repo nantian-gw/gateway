@@ -7,7 +7,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewaycorev1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 )
 
 var (
@@ -27,7 +26,7 @@ type (
 	LocalPolicyTargetReference = gatewayv1.LocalPolicyTargetReference
 	PolicyAncestorStatus       = gatewayv1.PolicyAncestorStatus
 	PolicyStatus               = gatewayv1.PolicyStatus
-	SessionPersistence         = gatewaycorev1alpha2.SessionPersistence
+	SessionPersistence         = gatewayv1.SessionPersistence
 )
 
 type LoadBalancingStrategyType string
@@ -48,7 +47,7 @@ const (
 )
 
 type LoadBalancingPolicy struct {
-Type           *LoadBalancingStrategyType `json:"type,omitempty"`
+	Type           *LoadBalancingStrategyType `json:"type,omitempty"`
 	ConsistentHash *ConsistentHashPolicy      `json:"consistentHash,omitempty"`
 	SlowStart      *SlowStartConfig           `json:"slowStart,omitempty"`
 }
@@ -63,20 +62,20 @@ type SlowStartConfig struct {
 }
 
 type HealthCheckConfig struct {
-	Type               *string         `json:"type,omitempty"`
-	Path               *string         `json:"path,omitempty"`
-	ExpectedStatus     *int32          `json:"expectedStatus,omitempty"`
-	Interval           *time.Duration  `json:"interval,omitempty"`
-	Timeout            *time.Duration  `json:"timeout,omitempty"`
-	HealthyThreshold   *uint32         `json:"healthyThreshold,omitempty"`
-	UnhealthyThreshold *uint32         `json:"unhealthyThreshold,omitempty"`
+	Type               *string        `json:"type,omitempty"`
+	Path               *string        `json:"path,omitempty"`
+	ExpectedStatus     *int32         `json:"expectedStatus,omitempty"`
+	Interval           *time.Duration `json:"interval,omitempty"`
+	Timeout            *time.Duration `json:"timeout,omitempty"`
+	HealthyThreshold   *uint32        `json:"healthyThreshold,omitempty"`
+	UnhealthyThreshold *uint32        `json:"unhealthyThreshold,omitempty"`
 }
 
 type OutlierDetectionConfig struct {
-	Consecutive5xx     *uint32         `json:"consecutive5xx,omitempty"`
-	Interval           *time.Duration  `json:"interval,omitempty"`
-	BaseEjectionTime   *time.Duration  `json:"baseEjectionTime,omitempty"`
-	MaxEjectionPercent *uint32         `json:"maxEjectionPercent,omitempty"`
+	Consecutive5xx     *uint32        `json:"consecutive5xx,omitempty"`
+	Interval           *time.Duration `json:"interval,omitempty"`
+	BaseEjectionTime   *time.Duration `json:"baseEjectionTime,omitempty"`
+	MaxEjectionPercent *uint32        `json:"maxEjectionPercent,omitempty"`
 }
 
 type BackendLBPolicySpec struct {

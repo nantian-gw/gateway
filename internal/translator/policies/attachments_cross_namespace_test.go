@@ -12,7 +12,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/mesh"
@@ -23,7 +22,7 @@ import (
 func TestBuildSnapshotDoesNotAttachCrossNamespaceRouteWhenAllowedRoutesFromSame(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -139,7 +138,7 @@ func TestBuildSnapshotDoesNotAttachCrossNamespaceRouteWhenAllowedRoutesFromSame(
 func TestBuildSnapshotAttachesCrossNamespaceRouteWhenAllowedRoutesFromAll(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -236,7 +235,7 @@ func TestBuildSnapshotAttachesCrossNamespaceRouteWhenAllowedRoutesFromAll(t *tes
 func TestBuildSnapshotAttachesRoutesOnlyForSelectorMatchedNamespacesAndParentRefPort(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -416,7 +415,7 @@ func TestBuildSnapshotAttachesRoutesOnlyForSelectorMatchedNamespacesAndParentRef
 func TestBuildSnapshotAllowsListenerSetFromSelectorMatchedNamespace(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -488,7 +487,7 @@ func TestBuildSnapshotAllowsListenerSetFromSelectorMatchedNamespace(t *testing.T
 func TestBuildSnapshotListenerSetAllowedRoutesSameUsesListenerSetNamespace(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -595,7 +594,7 @@ func TestBuildSnapshotListenerSetAllowedRoutesSameUsesListenerSetNamespace(t *te
 func TestBuildSnapshotListenerSetAllowedRoutesSelectorLoadsRouteNamespace(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -707,7 +706,7 @@ func TestBuildSnapshotListenerSetAllowedRoutesSelectorLoadsRouteNamespace(t *tes
 func TestBuildSnapshotAttachesListenerSetRoutesForMixedAllowedRoutesNamespaces(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -1000,7 +999,7 @@ func TestBuildSnapshotAttachesListenerSetRoutesForMixedAllowedRoutesNamespaces(t
 func TestBuildSnapshotSynthesizesMeshServiceListeners(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)

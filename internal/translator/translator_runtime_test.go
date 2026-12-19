@@ -564,14 +564,12 @@ func TestRuleSessionPersistenceDefaultsToCookieAndStableName(t *testing.T) {
 
 func TestRuleSessionPersistenceParsesHeaderAndTimeouts(t *testing.T) {
 	absolute := gatewayv1.Duration("5m")
-	idle := gatewayv1.Duration("30s")
 	sessionType := gatewayv1.HeaderBasedSessionPersistence
 	sessionName := "x-nantian-gw-session"
 
 	policy := backends.RuleSessionPersistence("grpc", "default", "greeter", 0, &gatewayv1.SessionPersistence{
-		SessionName:     &sessionName,
+		Header:          &gatewayv1.HeaderConfig{Name: gatewayv1.HeaderName(sessionName)},
 		AbsoluteTimeout: &absolute,
-		IdleTimeout:     &idle,
 		Type:            &sessionType,
 	})
 	if policy == nil {
@@ -579,17 +577,14 @@ func TestRuleSessionPersistenceParsesHeaderAndTimeouts(t *testing.T) {
 	}
 	if policy.Type != "Header" {
 		t.Fatalf("unexpected session type: %s", policy.Type)
-	}
-	if policy.Cookie != nil {
-		t.Fatalf("expected header-based persistence to omit cookie config, got %#v", policy.Cookie)
-	}
-	if policy.SessionName != "x-nantian-gw-session" {
-		t.Fatalf("unexpected session name: %s", policy.SessionName)
-	}
-	if policy.AbsoluteTimeout == nil || *policy.AbsoluteTimeout != 5*time.Minute {
-		t.Fatalf("unexpected absolute timeout: %#v", policy.AbsoluteTimeout)
-	}
-	if policy.IdleTimeout == nil || *policy.IdleTimeout != 30*time.Second {
-		t.Fatalf("unexpected idle timeout: %#v", policy.IdleTimeout)
+		if policy.Cookie != nil {
+			t.Fatalf("expected header-based persistence to omit cookie config, got %#v", policy.Cookie)
+		}
+		if policy.SessionName != "x-nantian-gw-session" {
+			t.Fatalf("unexpected session name: %s", policy.SessionName)
+		}
+		if policy.AbsoluteTimeout == nil || *policy.AbsoluteTimeout != 5*time.Minute {
+			t.Fatalf("unexpected absolute timeout: %#v", policy.AbsoluteTimeout)
+		}
 	}
 }

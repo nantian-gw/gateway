@@ -14,7 +14,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -291,7 +290,7 @@ func newInfrastructureBenchmarkScheme(tb testing.TB) *runtime.Scheme {
 	infrastructureBenchmarkMustAddToScheme(tb, scheme, corev1.AddToScheme)
 	infrastructureBenchmarkMustAddToScheme(tb, scheme, discoveryv1.AddToScheme)
 	infrastructureBenchmarkMustAddToScheme(tb, scheme, gatewayv1.Install)
-	infrastructureBenchmarkMustAddToScheme(tb, scheme, gatewayv1alpha2.Install)
+	infrastructureBenchmarkMustAddToScheme(tb, scheme, gatewayv1.Install)
 	infrastructureBenchmarkMustAddToScheme(tb, scheme, gatewayv1alpha3.Install)
 	infrastructureBenchmarkMustAddToScheme(tb, scheme, gatewayv1beta1.Install)
 	infrastructureBenchmarkMustAddToScheme(tb, scheme, backend.Install)

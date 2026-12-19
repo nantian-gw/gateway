@@ -17,8 +17,8 @@ import (
 
 const (
 	gatewayAPIBundleVersionAnnotation = "gateway.networking.k8s.io/bundle-version"
-	minSupportedGatewayAPIVersion     = "v1.5.1"
-	maxSupportedGatewayAPIVersion     = "v1.5.1"
+	minSupportedGatewayAPIVersion     = "v1.7.0"
+	maxSupportedGatewayAPIVersion     = "v1.7.0"
 )
 
 type gatewayAPISemver struct {
@@ -28,8 +28,8 @@ type gatewayAPISemver struct {
 }
 
 var (
-	minSupportedGatewayAPISemver = gatewayAPISemver{major: 1, minor: 5, patch: 1}
-	maxSupportedGatewayAPISemver = gatewayAPISemver{major: 1, minor: 5, patch: 1}
+	minSupportedGatewayAPISemver = gatewayAPISemver{major: 1, minor: 7, patch: 0}
+	maxSupportedGatewayAPISemver = gatewayAPISemver{major: 1, minor: 7, patch: 0}
 )
 
 type gatewayClassStatusSupportResolver struct {

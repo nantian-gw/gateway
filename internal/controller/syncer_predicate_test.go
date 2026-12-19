@@ -9,7 +9,6 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
@@ -81,7 +80,7 @@ func TestSnapshotInputMutationPredicateSkipsIrrelevantHTTPRouteAnnotationUpdates
 
 func TestSnapshotInputMutationPredicateAllowsRelevantTLSRouteAnnotationUpdates(t *testing.T) {
 	predicate := snapshotInputMutationPredicate()
-	oldRoute := &gatewayv1alpha2.TLSRoute{
+	oldRoute := &gatewayv1.TLSRoute{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:       "route",
 			Namespace:  "default",

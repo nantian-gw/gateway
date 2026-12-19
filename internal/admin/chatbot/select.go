@@ -1,9 +1,9 @@
 package chatbot
 
 import (
+	"github.com/nantian-gw/gateway/internal/constants"
 	"sort"
 	"strings"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 const (
@@ -18,25 +18,25 @@ const (
 // Matched by exact token (not substring) so short words like "ai"/"lb" do not
 // fire inside unrelated words ("explain", "bulb").
 var kindKeywordsASCII = map[string]string{
-	"gateway":   kindGateway,
-	"httproute": kindHTTPRoute,
-	constants.StrHTTP:      kindHTTPRoute,
-	"grpc":      kindGRPCRoute,
-	"grpcroute": kindGRPCRoute,
-	"tls":       kindTLSRoute,
-	"tlsroute":  kindTLSRoute,
-	"tcp":       kindTCPRoute,
-	"tcproute":  kindTCPRoute,
-	"udp":       kindUDPRoute,
-	"udproute":  kindUDPRoute,
-	"service":   kindService,
-	"ai":        kindAIService,
-	"aiservice": kindAIService,
-	"model":     kindAIService,
-	"token":     kindTokenPolicy,
-	"wasm":      kindWasmPlugin,
-	"backend":   kindBackendLBPolicy,
-	"lb":        kindBackendLBPolicy,
+	"gateway":         kindGateway,
+	"httproute":       kindHTTPRoute,
+	constants.StrHTTP: kindHTTPRoute,
+	"grpc":            kindGRPCRoute,
+	"grpcroute":       kindGRPCRoute,
+	"tls":             kindTLSRoute,
+	"tlsroute":        kindTLSRoute,
+	"tcp":             kindTCPRoute,
+	"tcproute":        kindTCPRoute,
+	"udp":             kindUDPRoute,
+	"udproute":        kindUDPRoute,
+	"service":         kindService,
+	"ai":              kindAIService,
+	"aiservice":       kindAIService,
+	"model":           kindAIService,
+	"token":           kindTokenPolicy,
+	"wasm":            kindWasmPlugin,
+	"backend":         kindBackendLBPolicy,
+	"lb":              kindBackendLBPolicy,
 }
 
 // kindKeywordsCJK maps CJK keywords to kinds. Matched by substring because

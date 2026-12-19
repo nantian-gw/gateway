@@ -8,10 +8,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
-	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"github.com/nantian-gw/gateway/internal/gatewayapi"
 )
 
 type IndexName string
@@ -289,7 +288,7 @@ func controllerReferenceIndexContracts(includeBackendTLSPolicy bool) []fieldInde
 		},
 		{
 			Name:           tcpRouteParentGatewayIndex,
-			Object:         &gatewayv1alpha2.TCPRoute{},
+			Object:         &gatewayv1.TCPRoute{},
 			Extract:        tcpRouteParentGatewayIndexKeys,
 			Owner:          constants.NameSnapshotSyncer,
 			WatchSource:    constants.KubeGateway,
@@ -298,7 +297,7 @@ func controllerReferenceIndexContracts(includeBackendTLSPolicy bool) []fieldInde
 		},
 		{
 			Name:           tcpRouteReferenceGrantNamespaceIndex,
-			Object:         &gatewayv1alpha2.TCPRoute{},
+			Object:         &gatewayv1.TCPRoute{},
 			Extract:        tcpRouteReferenceGrantNamespaceIndexKeys,
 			Owner:          constants.NameSnapshotSyncer,
 			WatchSource:    "ReferenceGrant",
@@ -307,7 +306,7 @@ func controllerReferenceIndexContracts(includeBackendTLSPolicy bool) []fieldInde
 		},
 		{
 			Name:           udpRouteParentGatewayIndex,
-			Object:         &gatewayv1alpha2.UDPRoute{},
+			Object:         &gatewayv1.UDPRoute{},
 			Extract:        udpRouteParentGatewayIndexKeys,
 			Owner:          constants.NameSnapshotSyncer,
 			WatchSource:    constants.KubeGateway,
@@ -316,7 +315,7 @@ func controllerReferenceIndexContracts(includeBackendTLSPolicy bool) []fieldInde
 		},
 		{
 			Name:           udpRouteReferenceGrantNamespaceIndex,
-			Object:         &gatewayv1alpha2.UDPRoute{},
+			Object:         &gatewayv1.UDPRoute{},
 			Extract:        udpRouteReferenceGrantNamespaceIndexKeys,
 			Owner:          constants.NameSnapshotSyncer,
 			WatchSource:    "ReferenceGrant",
@@ -325,7 +324,7 @@ func controllerReferenceIndexContracts(includeBackendTLSPolicy bool) []fieldInde
 		},
 		{
 			Name:           tlsRouteParentGatewayIndex,
-			Object:         &gatewayv1alpha2.TLSRoute{},
+			Object:         &gatewayv1.TLSRoute{},
 			Extract:        tlsRouteParentGatewayIndexKeys,
 			Owner:          constants.NameSnapshotSyncer,
 			WatchSource:    constants.KubeGateway,
@@ -343,7 +342,7 @@ func controllerReferenceIndexContracts(includeBackendTLSPolicy bool) []fieldInde
 		},
 		{
 			Name:           tlsRouteReferenceGrantNamespaceIndex,
-			Object:         &gatewayv1alpha2.TLSRoute{},
+			Object:         &gatewayv1.TLSRoute{},
 			Extract:        tlsRouteReferenceGrantNamespaceIndexKeys,
 			Owner:          constants.NameSnapshotSyncer,
 			WatchSource:    "ReferenceGrant",

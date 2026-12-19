@@ -16,7 +16,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -520,7 +519,7 @@ func newSnapshotBenchmarkScheme(b *testing.B) *runtime.Scheme {
 	snapshotBenchmarkMustAddToScheme(b, scheme, corev1.AddToScheme)
 	snapshotBenchmarkMustAddToScheme(b, scheme, discoveryv1.AddToScheme)
 	snapshotBenchmarkMustAddToScheme(b, scheme, gatewayv1.Install)
-	snapshotBenchmarkMustAddToScheme(b, scheme, gatewayv1alpha2.Install)
+	snapshotBenchmarkMustAddToScheme(b, scheme, gatewayv1.Install)
 	snapshotBenchmarkMustAddToScheme(b, scheme, gatewayv1alpha3.Install)
 	snapshotBenchmarkMustAddToScheme(b, scheme, gatewayv1beta1.Install)
 	snapshotBenchmarkMustAddToScheme(b, scheme, backend.Install)

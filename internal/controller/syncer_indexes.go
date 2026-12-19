@@ -7,13 +7,12 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/extfilter"
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	"github.com/nantian-gw/gateway/internal/mesh"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 const (
@@ -278,7 +277,7 @@ func grpcRouteReferenceGrantNamespaceIndexKeys(object client.Object) []string {
 }
 
 func tcpRouteParentGatewayIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TCPRoute)
+	route, ok := object.(*gatewayv1.TCPRoute)
 	if !ok || route == nil {
 		return nil
 	}
@@ -286,7 +285,7 @@ func tcpRouteParentGatewayIndexKeys(object client.Object) []string {
 }
 
 func tcpRouteReferenceGrantNamespaceIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TCPRoute)
+	route, ok := object.(*gatewayv1.TCPRoute)
 	if !ok || route == nil {
 		return nil
 	}
@@ -306,7 +305,7 @@ func tcpRouteReferenceGrantNamespaceIndexKeys(object client.Object) []string {
 }
 
 func udpRouteParentGatewayIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.UDPRoute)
+	route, ok := object.(*gatewayv1.UDPRoute)
 	if !ok || route == nil {
 		return nil
 	}
@@ -314,7 +313,7 @@ func udpRouteParentGatewayIndexKeys(object client.Object) []string {
 }
 
 func udpRouteReferenceGrantNamespaceIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.UDPRoute)
+	route, ok := object.(*gatewayv1.UDPRoute)
 	if !ok || route == nil {
 		return nil
 	}
@@ -334,7 +333,7 @@ func udpRouteReferenceGrantNamespaceIndexKeys(object client.Object) []string {
 }
 
 func tlsRouteParentGatewayIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TLSRoute)
+	route, ok := object.(*gatewayv1.TLSRoute)
 	if !ok || route == nil {
 		return nil
 	}
@@ -342,7 +341,7 @@ func tlsRouteParentGatewayIndexKeys(object client.Object) []string {
 }
 
 func tlsRouteReferenceGrantNamespaceIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TLSRoute)
+	route, ok := object.(*gatewayv1.TLSRoute)
 	if !ok || route == nil {
 		return nil
 	}

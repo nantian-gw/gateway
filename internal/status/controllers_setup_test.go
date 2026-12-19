@@ -6,7 +6,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
+	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
 	"github.com/nantian-gw/gateway/internal/gatewayexp/backend"
@@ -130,7 +130,7 @@ func TestSupportedControllersSkipsTLSRouteControllerWhenCRDAbsent(t *testing.T) 
 
 	controllers := statusControllerSetups(nil, Options{EnableExperimentalGateway: true})
 	supported := func(object client.Object) bool {
-		_, isTLSRoute := object.(*gatewayv1alpha2.TLSRoute)
+		_, isTLSRoute := object.(*gatewayv1.TLSRoute)
 		return !isTLSRoute
 	}
 

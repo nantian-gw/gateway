@@ -11,7 +11,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/translator"
@@ -21,7 +20,6 @@ import (
 func TestBuildSnapshotIncludesBackendClientCertificateRef(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
 	testutil.Must(discoveryv1.AddToScheme(scheme), t)
@@ -92,7 +90,6 @@ func TestBuildSnapshotIncludesBackendClientCertificateRef(t *testing.T) {
 func TestBuildSnapshotIncludesCrossNamespaceBackendClientCertificateRefWithReferenceGrant(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
 	testutil.Must(discoveryv1.AddToScheme(scheme), t)
@@ -176,7 +173,6 @@ func TestBuildSnapshotIncludesCrossNamespaceBackendClientCertificateRefWithRefer
 func TestBuildSnapshotSkipsCrossNamespaceBackendClientCertificateRefWithoutReferenceGrant(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
 	testutil.Must(discoveryv1.AddToScheme(scheme), t)
@@ -245,7 +241,6 @@ func TestBuildSnapshotSkipsCrossNamespaceBackendClientCertificateRefWithoutRefer
 func TestBuildSnapshotSkipsBackendClientCertificateRefWithUnsupportedKind(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)
 	testutil.Must(discoveryv1.AddToScheme(scheme), t)

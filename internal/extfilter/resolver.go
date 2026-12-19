@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"golang.org/x/net/http/httpguts"
 	"gopkg.in/yaml.v3"
 	corev1 "k8s.io/api/core/v1"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 const (

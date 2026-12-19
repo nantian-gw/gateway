@@ -11,7 +11,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 )
 
@@ -134,7 +133,7 @@ func tcpRouteStatusRequestsForService(
 		object,
 		listTCPRoutesForServiceBackend,
 		listTCPRoutesForServiceParent,
-		func(route gatewayv1alpha2.TCPRoute) client.ObjectKey {
+		func(route gatewayv1.TCPRoute) client.ObjectKey {
 			return client.ObjectKeyFromObject(&route)
 		},
 	)
@@ -150,7 +149,7 @@ func tcpRouteStatusRequestsForServiceImport(
 		reader,
 		object,
 		listTCPRoutesForServiceImportBackend,
-		func(route gatewayv1alpha2.TCPRoute) client.ObjectKey {
+		func(route gatewayv1.TCPRoute) client.ObjectKey {
 			return client.ObjectKeyFromObject(&route)
 		},
 	)
@@ -167,7 +166,7 @@ func udpRouteStatusRequestsForService(
 		object,
 		listUDPRoutesForServiceBackend,
 		listUDPRoutesForServiceParent,
-		func(route gatewayv1alpha2.UDPRoute) client.ObjectKey {
+		func(route gatewayv1.UDPRoute) client.ObjectKey {
 			return client.ObjectKeyFromObject(&route)
 		},
 	)
@@ -183,7 +182,7 @@ func udpRouteStatusRequestsForServiceImport(
 		reader,
 		object,
 		listUDPRoutesForServiceImportBackend,
-		func(route gatewayv1alpha2.UDPRoute) client.ObjectKey {
+		func(route gatewayv1.UDPRoute) client.ObjectKey {
 			return client.ObjectKeyFromObject(&route)
 		},
 	)
@@ -200,7 +199,7 @@ func tlsRouteStatusRequestsForService(
 		object,
 		listTLSRoutesForServiceBackend,
 		listTLSRoutesForServiceParent,
-		func(route gatewayv1alpha2.TLSRoute) client.ObjectKey {
+		func(route gatewayv1.TLSRoute) client.ObjectKey {
 			return client.ObjectKeyFromObject(&route)
 		},
 	)
@@ -216,7 +215,7 @@ func tlsRouteStatusRequestsForServiceImport(
 		reader,
 		object,
 		listTLSRoutesForServiceImportBackend,
-		func(route gatewayv1alpha2.TLSRoute) client.ObjectKey {
+		func(route gatewayv1.TLSRoute) client.ObjectKey {
 			return client.ObjectKeyFromObject(&route)
 		},
 	)

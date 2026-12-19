@@ -12,7 +12,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -384,7 +383,6 @@ func buildTranslatorSnapshot(t *testing.T, objects ...runtime.Object) *ir.Snapsh
 
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
 	testutil.Must(mcsv1alpha1.Install(scheme), t)
 	testutil.Must(corev1.AddToScheme(scheme), t)

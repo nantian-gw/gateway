@@ -9,7 +9,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 )
 
 type rawValidatingClient struct {
@@ -35,9 +34,9 @@ func withInfrastructureRouteParentIndexes(builder *fake.ClientBuilder) *fake.Cli
 	return builder.
 		WithIndex(&gatewayv1.HTTPRoute{}, httpRouteServiceParentIndex, httpRouteServiceParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, grpcRouteServiceParentIndex, grpcRouteServiceParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, tcpRouteServiceParentIndex, tcpRouteServiceParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, udpRouteServiceParentIndex, udpRouteServiceParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, tlsRouteServiceParentIndex, tlsRouteServiceParentIndexKeys)
+		WithIndex(&gatewayv1.TCPRoute{}, tcpRouteServiceParentIndex, tcpRouteServiceParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, udpRouteServiceParentIndex, udpRouteServiceParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, tlsRouteServiceParentIndex, tlsRouteServiceParentIndexKeys)
 }
 
 func withInfrastructureGatewayIndexes(builder *fake.ClientBuilder) *fake.ClientBuilder {

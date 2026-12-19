@@ -3,13 +3,13 @@ package status
 import (
 	"sort"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 type listenerSetEvaluation struct {

@@ -6,7 +6,6 @@ import (
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 )
 
 func loadHTTPRoutesForState(
@@ -142,7 +141,7 @@ func loadTCPRoutesForState(
 	ctx context.Context,
 	reader client.Reader,
 	managedGateways []gatewayv1.Gateway,
-) ([]gatewayv1alpha2.TCPRoute, error) {
+) ([]gatewayv1.TCPRoute, error) {
 	serviceParentRoutes, scoped, err := listTCPRoutesWithServiceParents(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -151,7 +150,7 @@ func loadTCPRoutesForState(
 		return serviceParentRoutes, nil
 	}
 
-	index := make(map[string]gatewayv1alpha2.TCPRoute, len(serviceParentRoutes))
+	index := make(map[string]gatewayv1.TCPRoute, len(serviceParentRoutes))
 	for _, route := range serviceParentRoutes {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
@@ -178,7 +177,7 @@ func loadTCPRoutesForState(
 		}
 	}
 
-	out := make([]gatewayv1alpha2.TCPRoute, 0, len(index))
+	out := make([]gatewayv1.TCPRoute, 0, len(index))
 	for _, route := range index {
 		out = append(out, route)
 	}
@@ -195,7 +194,7 @@ func loadUDPRoutesForState(
 	ctx context.Context,
 	reader client.Reader,
 	managedGateways []gatewayv1.Gateway,
-) ([]gatewayv1alpha2.UDPRoute, error) {
+) ([]gatewayv1.UDPRoute, error) {
 	serviceParentRoutes, scoped, err := listUDPRoutesWithServiceParents(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -204,7 +203,7 @@ func loadUDPRoutesForState(
 		return serviceParentRoutes, nil
 	}
 
-	index := make(map[string]gatewayv1alpha2.UDPRoute, len(serviceParentRoutes))
+	index := make(map[string]gatewayv1.UDPRoute, len(serviceParentRoutes))
 	for _, route := range serviceParentRoutes {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
@@ -231,7 +230,7 @@ func loadUDPRoutesForState(
 		}
 	}
 
-	out := make([]gatewayv1alpha2.UDPRoute, 0, len(index))
+	out := make([]gatewayv1.UDPRoute, 0, len(index))
 	for _, route := range index {
 		out = append(out, route)
 	}
@@ -248,7 +247,7 @@ func loadTLSRoutesForState(
 	ctx context.Context,
 	reader client.Reader,
 	managedGateways []gatewayv1.Gateway,
-) ([]gatewayv1alpha2.TLSRoute, error) {
+) ([]gatewayv1.TLSRoute, error) {
 	serviceParentRoutes, scoped, err := listTLSRoutesWithServiceParents(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -257,7 +256,7 @@ func loadTLSRoutesForState(
 		return serviceParentRoutes, nil
 	}
 
-	index := make(map[string]gatewayv1alpha2.TLSRoute, len(serviceParentRoutes))
+	index := make(map[string]gatewayv1.TLSRoute, len(serviceParentRoutes))
 	for _, route := range serviceParentRoutes {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
@@ -284,7 +283,7 @@ func loadTLSRoutesForState(
 		}
 	}
 
-	out := make([]gatewayv1alpha2.TLSRoute, 0, len(index))
+	out := make([]gatewayv1.TLSRoute, 0, len(index))
 	for _, route := range index {
 		out = append(out, route)
 	}
@@ -324,24 +323,24 @@ func listGRPCRoutesForDefaultScopes(ctx context.Context, reader client.Reader, s
 	return filterGRPCRoutesByDefaultScopes(routes.Items, scopes), nil
 }
 
-func listTCPRoutesForDefaultScopes(ctx context.Context, reader client.Reader, scopes map[gatewayv1.GatewayDefaultScope]struct{}) ([]gatewayv1alpha2.TCPRoute, error) {
-	var routes gatewayv1alpha2.TCPRouteList
+func listTCPRoutesForDefaultScopes(ctx context.Context, reader client.Reader, scopes map[gatewayv1.GatewayDefaultScope]struct{}) ([]gatewayv1.TCPRoute, error) {
+	var routes gatewayv1.TCPRouteList
 	if err := reader.List(ctx, &routes); err != nil {
 		return nil, err
 	}
 	return filterTCPRoutesByDefaultScopes(routes.Items, scopes), nil
 }
 
-func listUDPRoutesForDefaultScopes(ctx context.Context, reader client.Reader, scopes map[gatewayv1.GatewayDefaultScope]struct{}) ([]gatewayv1alpha2.UDPRoute, error) {
-	var routes gatewayv1alpha2.UDPRouteList
+func listUDPRoutesForDefaultScopes(ctx context.Context, reader client.Reader, scopes map[gatewayv1.GatewayDefaultScope]struct{}) ([]gatewayv1.UDPRoute, error) {
+	var routes gatewayv1.UDPRouteList
 	if err := reader.List(ctx, &routes); err != nil {
 		return nil, err
 	}
 	return filterUDPRoutesByDefaultScopes(routes.Items, scopes), nil
 }
 
-func listTLSRoutesForDefaultScopes(ctx context.Context, reader client.Reader, scopes map[gatewayv1.GatewayDefaultScope]struct{}) ([]gatewayv1alpha2.TLSRoute, error) {
-	var routes gatewayv1alpha2.TLSRouteList
+func listTLSRoutesForDefaultScopes(ctx context.Context, reader client.Reader, scopes map[gatewayv1.GatewayDefaultScope]struct{}) ([]gatewayv1.TLSRoute, error) {
+	var routes gatewayv1.TLSRouteList
 	if err := reader.List(ctx, &routes); err != nil {
 		return nil, err
 	}
@@ -356,15 +355,15 @@ func filterGRPCRoutesByDefaultScope(items []gatewayv1.GRPCRoute, scope gatewayv1
 	return filterGRPCRoutesByDefaultScopes(items, map[gatewayv1.GatewayDefaultScope]struct{}{scope: {}})
 }
 
-func filterTCPRoutesByDefaultScope(items []gatewayv1alpha2.TCPRoute, scope gatewayv1.GatewayDefaultScope) []gatewayv1alpha2.TCPRoute {
+func filterTCPRoutesByDefaultScope(items []gatewayv1.TCPRoute, scope gatewayv1.GatewayDefaultScope) []gatewayv1.TCPRoute {
 	return filterTCPRoutesByDefaultScopes(items, map[gatewayv1.GatewayDefaultScope]struct{}{scope: {}})
 }
 
-func filterUDPRoutesByDefaultScope(items []gatewayv1alpha2.UDPRoute, scope gatewayv1.GatewayDefaultScope) []gatewayv1alpha2.UDPRoute {
+func filterUDPRoutesByDefaultScope(items []gatewayv1.UDPRoute, scope gatewayv1.GatewayDefaultScope) []gatewayv1.UDPRoute {
 	return filterUDPRoutesByDefaultScopes(items, map[gatewayv1.GatewayDefaultScope]struct{}{scope: {}})
 }
 
-func filterTLSRoutesByDefaultScope(items []gatewayv1alpha2.TLSRoute, scope gatewayv1.GatewayDefaultScope) []gatewayv1alpha2.TLSRoute {
+func filterTLSRoutesByDefaultScope(items []gatewayv1.TLSRoute, scope gatewayv1.GatewayDefaultScope) []gatewayv1.TLSRoute {
 	return filterTLSRoutesByDefaultScopes(items, map[gatewayv1.GatewayDefaultScope]struct{}{scope: {}})
 }
 
@@ -388,8 +387,8 @@ func filterGRPCRoutesByDefaultScopes(items []gatewayv1.GRPCRoute, scopes map[gat
 	return out
 }
 
-func filterTCPRoutesByDefaultScopes(items []gatewayv1alpha2.TCPRoute, scopes map[gatewayv1.GatewayDefaultScope]struct{}) []gatewayv1alpha2.TCPRoute {
-	out := make([]gatewayv1alpha2.TCPRoute, 0, len(items))
+func filterTCPRoutesByDefaultScopes(items []gatewayv1.TCPRoute, scopes map[gatewayv1.GatewayDefaultScope]struct{}) []gatewayv1.TCPRoute {
+	out := make([]gatewayv1.TCPRoute, 0, len(items))
 	for _, route := range items {
 		if _, ok := scopes[route.Spec.UseDefaultGateways]; ok {
 			out = append(out, route)
@@ -398,8 +397,8 @@ func filterTCPRoutesByDefaultScopes(items []gatewayv1alpha2.TCPRoute, scopes map
 	return out
 }
 
-func filterUDPRoutesByDefaultScopes(items []gatewayv1alpha2.UDPRoute, scopes map[gatewayv1.GatewayDefaultScope]struct{}) []gatewayv1alpha2.UDPRoute {
-	out := make([]gatewayv1alpha2.UDPRoute, 0, len(items))
+func filterUDPRoutesByDefaultScopes(items []gatewayv1.UDPRoute, scopes map[gatewayv1.GatewayDefaultScope]struct{}) []gatewayv1.UDPRoute {
+	out := make([]gatewayv1.UDPRoute, 0, len(items))
 	for _, route := range items {
 		if _, ok := scopes[route.Spec.UseDefaultGateways]; ok {
 			out = append(out, route)
@@ -408,8 +407,8 @@ func filterUDPRoutesByDefaultScopes(items []gatewayv1alpha2.UDPRoute, scopes map
 	return out
 }
 
-func filterTLSRoutesByDefaultScopes(items []gatewayv1alpha2.TLSRoute, scopes map[gatewayv1.GatewayDefaultScope]struct{}) []gatewayv1alpha2.TLSRoute {
-	out := make([]gatewayv1alpha2.TLSRoute, 0, len(items))
+func filterTLSRoutesByDefaultScopes(items []gatewayv1.TLSRoute, scopes map[gatewayv1.GatewayDefaultScope]struct{}) []gatewayv1.TLSRoute {
+	out := make([]gatewayv1.TLSRoute, 0, len(items))
 	for _, route := range items {
 		if _, ok := scopes[route.Spec.UseDefaultGateways]; ok {
 			out = append(out, route)
@@ -460,15 +459,15 @@ func mergeGRPCRoutesByKey(left, right []gatewayv1.GRPCRoute) []gatewayv1.GRPCRou
 	return out
 }
 
-func mergeTCPRoutesByKey(left, right []gatewayv1alpha2.TCPRoute) []gatewayv1alpha2.TCPRoute {
-	index := make(map[string]gatewayv1alpha2.TCPRoute, len(left)+len(right))
+func mergeTCPRoutesByKey(left, right []gatewayv1.TCPRoute) []gatewayv1.TCPRoute {
+	index := make(map[string]gatewayv1.TCPRoute, len(left)+len(right))
 	for _, route := range left {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
 	for _, route := range right {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
-	out := make([]gatewayv1alpha2.TCPRoute, 0, len(index))
+	out := make([]gatewayv1.TCPRoute, 0, len(index))
 	for _, route := range index {
 		out = append(out, route)
 	}
@@ -481,15 +480,15 @@ func mergeTCPRoutesByKey(left, right []gatewayv1alpha2.TCPRoute) []gatewayv1alph
 	return out
 }
 
-func mergeUDPRoutesByKey(left, right []gatewayv1alpha2.UDPRoute) []gatewayv1alpha2.UDPRoute {
-	index := make(map[string]gatewayv1alpha2.UDPRoute, len(left)+len(right))
+func mergeUDPRoutesByKey(left, right []gatewayv1.UDPRoute) []gatewayv1.UDPRoute {
+	index := make(map[string]gatewayv1.UDPRoute, len(left)+len(right))
 	for _, route := range left {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
 	for _, route := range right {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
-	out := make([]gatewayv1alpha2.UDPRoute, 0, len(index))
+	out := make([]gatewayv1.UDPRoute, 0, len(index))
 	for _, route := range index {
 		out = append(out, route)
 	}
@@ -502,15 +501,15 @@ func mergeUDPRoutesByKey(left, right []gatewayv1alpha2.UDPRoute) []gatewayv1alph
 	return out
 }
 
-func mergeTLSRoutesByKey(left, right []gatewayv1alpha2.TLSRoute) []gatewayv1alpha2.TLSRoute {
-	index := make(map[string]gatewayv1alpha2.TLSRoute, len(left)+len(right))
+func mergeTLSRoutesByKey(left, right []gatewayv1.TLSRoute) []gatewayv1.TLSRoute {
+	index := make(map[string]gatewayv1.TLSRoute, len(left)+len(right))
 	for _, route := range left {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
 	for _, route := range right {
 		index[namespacedName(route.Namespace, route.Name)] = route
 	}
-	out := make([]gatewayv1alpha2.TLSRoute, 0, len(index))
+	out := make([]gatewayv1.TLSRoute, 0, len(index))
 	for _, route := range index {
 		out = append(out, route)
 	}

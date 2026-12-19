@@ -9,7 +9,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 )
 
 func TestReconcileTCPRouteMarksCrossNamespaceBackendRefAsNotPermitted(t *testing.T) {
@@ -21,7 +20,7 @@ func TestReconcileTCPRouteMarksCrossNamespaceBackendRefAsNotPermitted(t *testing
 		WithStatusSubresource(
 			&gatewayv1.GatewayClass{},
 			&gatewayv1.Gateway{},
-			&gatewayv1alpha2.TCPRoute{},
+			&gatewayv1.TCPRoute{},
 		).
 		WithObjects(
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "infra"}},
@@ -49,16 +48,16 @@ func TestReconcileTCPRouteMarksCrossNamespaceBackendRefAsNotPermitted(t *testing
 					Ports: []corev1.ServicePort{{Port: 8080}},
 				},
 			},
-			&gatewayv1alpha2.TCPRoute{
+			&gatewayv1.TCPRoute{
 				ObjectMeta: metav1.ObjectMeta{Name: "route", Namespace: "infra", Generation: 1},
-				Spec: gatewayv1alpha2.TCPRouteSpec{
+				Spec: gatewayv1.TCPRouteSpec{
 					CommonRouteSpec: gatewayv1.CommonRouteSpec{
 						ParentRefs: []gatewayv1.ParentReference{{
 							Name: "gw",
 						}},
 					},
-					Rules: []gatewayv1alpha2.TCPRouteRule{{
-						BackendRefs: []gatewayv1alpha2.BackendRef{{
+					Rules: []gatewayv1.TCPRouteRule{{
+						BackendRefs: []gatewayv1.BackendRef{{
 							BackendObjectReference: gatewayv1.BackendObjectReference{
 								Name:      "echo",
 								Namespace: namespacePtr("backend"),
@@ -76,7 +75,7 @@ func TestReconcileTCPRouteMarksCrossNamespaceBackendRefAsNotPermitted(t *testing
 		t.Fatalf("Reconcile returned error: %v", err)
 	}
 
-	var route gatewayv1alpha2.TCPRoute
+	var route gatewayv1.TCPRoute
 	if err := k8sClient.Get(context.Background(), client.ObjectKey{Namespace: "infra", Name: "route"}, &route); err != nil {
 		t.Fatalf("Get TCPRoute returned error: %v", err)
 	}

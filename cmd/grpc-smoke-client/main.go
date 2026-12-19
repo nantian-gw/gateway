@@ -3,10 +3,10 @@ package main
 
 import (
 	"context"
-	jsoniter "github.com/json-iterator/go"
 	"errors"
 	"flag"
 	"fmt"
+	jsoniter "github.com/json-iterator/go"
 	"log"
 	"math"
 	"os"

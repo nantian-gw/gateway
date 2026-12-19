@@ -12,7 +12,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -25,7 +24,6 @@ import (
 func TestBuildSnapshotIncludesBackendLBPolicySessionPersistence(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(backend.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
@@ -33,7 +31,6 @@ func TestBuildSnapshotIncludesBackendLBPolicySessionPersistence(t *testing.T) {
 	testutil.Must(discoveryv1.AddToScheme(scheme), t)
 
 	absolute := gatewayv1.Duration("5m")
-	idle := gatewayv1.Duration("30s")
 	sessionType := gatewayv1.HeaderBasedSessionPersistence
 	sessionName := "x-orders-session"
 
@@ -55,9 +52,8 @@ func TestBuildSnapshotIncludesBackendLBPolicySessionPersistence(t *testing.T) {
 						Name:  "orders",
 					}},
 					SessionPersistence: &gatewayv1.SessionPersistence{
-						SessionName:     &sessionName,
+						Header:          &gatewayv1.HeaderConfig{Name: gatewayv1.HeaderName(sessionName)},
 						AbsoluteTimeout: &absolute,
-						IdleTimeout:     &idle,
 						Type:            &sessionType,
 					},
 				},
@@ -90,9 +86,6 @@ func TestBuildSnapshotIncludesBackendLBPolicySessionPersistence(t *testing.T) {
 	if policy.AbsoluteTimeout == nil || *policy.AbsoluteTimeout != 5*time.Minute {
 		t.Fatalf("unexpected absolute timeout: %#v", policy.AbsoluteTimeout)
 	}
-	if policy.IdleTimeout == nil || *policy.IdleTimeout != 30*time.Second {
-		t.Fatalf("unexpected idle timeout: %#v", policy.IdleTimeout)
-	}
 	if policy.Cookie != nil {
 		t.Fatalf("expected header session persistence to omit cookie config, got %#v", policy.Cookie)
 	}
@@ -101,7 +94,6 @@ func TestBuildSnapshotIncludesBackendLBPolicySessionPersistence(t *testing.T) {
 func TestBuildSnapshotIncludesBackendLBPolicyForServiceImport(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(backend.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
@@ -164,7 +156,6 @@ func TestBuildSnapshotIncludesBackendLBPolicyForServiceImport(t *testing.T) {
 func TestBuildSnapshotIncludesBackendLBPolicyConsistentHash(t *testing.T) {
 	scheme := runtime.NewScheme()
 	testutil.Must(gatewayv1.Install(scheme), t)
-	testutil.Must(gatewayv1alpha2.Install(scheme), t)
 	testutil.Must(backend.Install(scheme), t)
 	testutil.Must(gatewayv1alpha3.Install(scheme), t)
 	testutil.Must(gatewayv1beta1.Install(scheme), t)
