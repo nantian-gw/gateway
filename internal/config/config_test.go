@@ -147,10 +147,13 @@ func TestLoadAppliesAdminOperabilityDefaults(t *testing.T) {
 	if got := cfg.AdminMaxListItems(); got != 1000 {
 		t.Fatalf("unexpected admin max list items: %d", got)
 	}
-	if got := cfg.AdminAuth.RateLimitBurst; got != 0 {
+	if got := cfg.AdminAuth.RateLimitRPS; got != 20 {
+		t.Fatalf("unexpected admin rate limit RPS default: %d", got)
+	}
+	if got := cfg.AdminAuth.RateLimitBurst; got != 40 {
 		t.Fatalf("unexpected raw admin rate limit burst default: %d", got)
 	}
-	if got := cfg.AdminRateLimitBurst(); got != cfg.AdminAuth.RateLimitRPS {
+	if got := cfg.AdminRateLimitBurst(); got != 40 {
 		t.Fatalf("unexpected effective admin rate limit burst default: %d", got)
 	}
 	if cfg.Tracing.Enabled {
