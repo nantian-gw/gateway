@@ -13,6 +13,7 @@ resources:
   - tokenpolicy-crd.yaml
   - wasmplugin-crd.yaml
   - securitypolicy-crd.yaml
+  - external-auth-headers-vap.yaml
 
 generatorOptions:
   disableNameSuffixHash: true

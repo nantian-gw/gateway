@@ -55,6 +55,7 @@ Files in `deploy/kubernetes/base/` are split by resource boundary:
 | `aiservice-crd.yaml` | AIService CRD (AI Gateway Phase 1) |
 | `tokenpolicy-crd.yaml` | TokenPolicy CRD (AI Gateway Phase 2) |
 | `wasmplugin-crd.yaml` | WasmPlugin CRD (Wasm Support) |
+| `external-auth-headers-vap.yaml` | ValidatingAdmissionPolicy denying invalid ExternalAuth `allowedResponseHeaders` (requires Kubernetes 1.30+) |
 | `../addons/dataplane-hpa/hpa.yaml` | dataplane HPA addon |
 
 Responsibilities in `deploy/kubernetes/overlays/`:

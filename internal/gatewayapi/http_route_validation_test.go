@@ -119,6 +119,101 @@ func TestValidateHTTPRouteRulesRejectsExternalAuthForwardBody(t *testing.T) {
 	}
 }
 
+func TestValidateHTTPRouteRulesRejectsExternalAuthInvalidResponseHeaders(t *testing.T) {
+	route := gatewayv1.HTTPRoute{
+		Spec: gatewayv1.HTTPRouteSpec{
+			Rules: []gatewayv1.HTTPRouteRule{{
+				Filters: []gatewayv1.HTTPRouteFilter{{
+					Type: gatewayv1.HTTPRouteFilterExternalAuth,
+					ExternalAuth: &gatewayv1.HTTPExternalAuthFilter{
+						ExternalAuthProtocol: gatewayv1.HTTPRouteExternalAuthHTTPProtocol,
+						BackendRef: gatewayv1.BackendObjectReference{
+							Name: "auth",
+							Port: portNumberPtr(9000),
+						},
+						HTTPAuthConfig: &gatewayv1.HTTPAuthConfig{
+							AllowedResponseHeaders: []string{"x-user", "Transfer-Encoding"},
+						},
+					},
+				}},
+			}},
+		},
+	}
+
+	summary := ValidateHTTPRouteRules(route)
+	if !reflect.DeepEqual(summary.InvalidRuleIndexes, []int{0}) {
+		t.Fatalf("InvalidRuleIndexes = %#v, want [0] (invalid allowedResponseHeaders should be rejected)", summary.InvalidRuleIndexes)
+	}
+	wantAccepted := `HTTPRoute rule 1 has invalid ExternalAuth allowedResponseHeaders: allowedResponseHeaders entry "Transfer-Encoding" is a forbidden control header`
+	if got := summary.AcceptedErrorMessage(); got != wantAccepted {
+		t.Fatalf("AcceptedErrorMessage() = %q, want %q", got, wantAccepted)
+	}
+}
+
+func TestValidateHTTPRouteRulesRejectsBackendExternalAuthInvalidResponseHeaders(t *testing.T) {
+	route := gatewayv1.HTTPRoute{
+		Spec: gatewayv1.HTTPRouteSpec{
+			Rules: []gatewayv1.HTTPRouteRule{{
+				BackendRefs: []gatewayv1.HTTPBackendRef{{
+					BackendRef: gatewayv1.BackendRef{
+						BackendObjectReference: gatewayv1.BackendObjectReference{
+							Name: "backend",
+							Port: portNumberPtr(8080),
+						},
+					},
+					Filters: []gatewayv1.HTTPRouteFilter{{
+						Type: gatewayv1.HTTPRouteFilterExternalAuth,
+						ExternalAuth: &gatewayv1.HTTPExternalAuthFilter{
+							ExternalAuthProtocol: gatewayv1.HTTPRouteExternalAuthHTTPProtocol,
+							BackendRef: gatewayv1.BackendObjectReference{
+								Name: "auth",
+								Port: portNumberPtr(9000),
+							},
+							HTTPAuthConfig: &gatewayv1.HTTPAuthConfig{
+								AllowedResponseHeaders: []string{"connection"},
+							},
+						},
+					}},
+				}},
+			}},
+		},
+	}
+
+	summary := ValidateHTTPRouteRules(route)
+	if !reflect.DeepEqual(summary.InvalidRuleIndexes, []int{0}) {
+		t.Fatalf("InvalidRuleIndexes = %#v, want [0] (invalid backend ExternalAuth headers should be rejected)", summary.InvalidRuleIndexes)
+	}
+}
+
+func TestValidateHTTPRouteRulesAcceptsExternalAuthValidResponseHeaders(t *testing.T) {
+	for _, headers := range [][]string{{}, {"x-user", "x-scope"}} {
+		route := gatewayv1.HTTPRoute{
+			Spec: gatewayv1.HTTPRouteSpec{
+				Rules: []gatewayv1.HTTPRouteRule{{
+					Filters: []gatewayv1.HTTPRouteFilter{{
+						Type: gatewayv1.HTTPRouteFilterExternalAuth,
+						ExternalAuth: &gatewayv1.HTTPExternalAuthFilter{
+							ExternalAuthProtocol: gatewayv1.HTTPRouteExternalAuthHTTPProtocol,
+							BackendRef: gatewayv1.BackendObjectReference{
+								Name: "auth",
+								Port: portNumberPtr(9000),
+							},
+							HTTPAuthConfig: &gatewayv1.HTTPAuthConfig{
+								AllowedResponseHeaders: headers,
+							},
+						},
+					}},
+				}},
+			},
+		}
+
+		summary := ValidateHTTPRouteRules(route)
+		if len(summary.InvalidRuleIndexes) != 0 {
+			t.Fatalf("AllowedResponseHeaders=%#v: InvalidRuleIndexes = %#v, want none", headers, summary.InvalidRuleIndexes)
+		}
+	}
+}
+
 func TestValidateHTTPRouteRulesAcceptsBackendExternalAuthFilter(t *testing.T) {
 	route := gatewayv1.HTTPRoute{
 		Spec: gatewayv1.HTTPRouteSpec{
