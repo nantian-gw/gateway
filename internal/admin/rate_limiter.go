@@ -11,6 +11,11 @@ import (
 
 const defaultCleanupInterval = 5 * time.Minute
 
+const (
+	defaultAdminRateLimitRPS   = 20
+	defaultAdminRateLimitBurst = 40
+)
+
 type rateLimiter struct {
 	rate           float64
 	burst          float64
