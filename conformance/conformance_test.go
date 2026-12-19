@@ -48,15 +48,15 @@ func TestGatewayAPIConformance(t *testing.T) {
 			// HTTPRouteHTTPSListenerDetectMisdirectedRequests: test was passing on 2026-07-31,
 			// incorrectly skipped. Dataplane implementation is complete.
 			// "HTTPRouteHTTPSListenerDetectMisdirectedRequests",
-		// ListenerSetAllowedRoutesSupportedKinds: timing issue - observedGeneration not updated
-		// before test assertion. Pre-existing, not related to code logic.
-		"ListenerSetAllowedRoutesSupportedKinds",
-		// BackendTLSPolicyConflictResolution: CI timing issue (resourceVersion conflict),
-		// not a functional problem. Keep in skip list until retry logic is added.
-		// "BackendTLSPolicyConflictResolution",
-		// BackendTLSPolicy: CI timing issue (resourceVersion conflict),
-		// not a functional problem.
-		// "BackendTLSPolicy",
+			// ListenerSetAllowedRoutesSupportedKinds: timing issue - observedGeneration not updated
+			// before test assertion. Pre-existing, not related to code logic.
+			"ListenerSetAllowedRoutesSupportedKinds",
+			// BackendTLSPolicyConflictResolution: CI timing issue (resourceVersion conflict),
+			// not a functional problem. Keep in skip list until retry logic is added.
+			// "BackendTLSPolicyConflictResolution",
+			// BackendTLSPolicy: CI timing issue (resourceVersion conflict),
+			// not a functional problem.
+			// "BackendTLSPolicy",
 			// TLSRouteHostnameIntersection: reuses same hostname intersection logic as HTTP.
 			// "TLSRouteHostnameIntersection",
 			// TLSRouteMixedTerminationSameNamespace: dataplane shared-tls already handles
@@ -137,7 +137,7 @@ func patchAllFeatures(options conformancesuite.ConformanceOptions) (conformances
 		return options, false
 	}
 
-	options.SupportedFeatures = gatewayapi.SupportedFeatureNameSet()
+	options.SupportedFeatures = gatewayapi.SupportedFeatureNameSet().UnsortedList()
 	options.EnableAllSupportedFeatures = false
 	return options, true
 }
@@ -182,13 +182,13 @@ func logConformanceOptions(t *testing.T, opts conformancesuite.ConformanceOption
 	t.Logf("  Cleanup Resources: %t", opts.CleanupBaseResources)
 	t.Logf("  Debug: %t", opts.Debug)
 	if expandedAllFeatures {
-		t.Logf("  Enable All Features: true (expanded locally to explicit Supported Features + UDPRoute)")
+		t.Logf("  Enable All Features: true (expanded locally to explicit Supported Features)")
 	} else {
 		t.Logf("  Enable All Features: %t", opts.EnableAllSupportedFeatures)
 	}
-	t.Logf("  Supported Features: %v", opts.SupportedFeatures.UnsortedList())
-	t.Logf("  ExemptFeatures: %v", opts.ExemptFeatures.UnsortedList())
-	t.Logf("  ConformanceProfiles: %v", opts.ConformanceProfiles.UnsortedList())
+	t.Logf("  Supported Features: %v", opts.SupportedFeatures)
+	t.Logf("  ExemptFeatures: %v", opts.ExemptFeatures)
+	t.Logf("  ConformanceProfiles: %v", opts.ConformanceProfiles)
 }
 
 func writeConformanceReport(logf func(string, ...any), report any, output string) error {

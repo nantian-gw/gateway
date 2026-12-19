@@ -20,7 +20,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -1054,10 +1053,10 @@ func TestSnapshotReconcileRequestsQueueReferenceGrantScopedRefresh(t *testing.T)
 				}},
 			},
 		},
-		&gatewayv1alpha2.TCPRoute{
+		&gatewayv1.TCPRoute{
 			ObjectMeta: metav1.ObjectMeta{Name: "tcp", Namespace: "default"},
-			Spec: gatewayv1alpha2.TCPRouteSpec{
-				Rules: []gatewayv1alpha2.TCPRouteRule{{
+			Spec: gatewayv1.TCPRouteSpec{
+				Rules: []gatewayv1.TCPRouteRule{{
 					BackendRefs: []gatewayv1.BackendRef{{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name:      "shared-tcp",
@@ -1067,10 +1066,10 @@ func TestSnapshotReconcileRequestsQueueReferenceGrantScopedRefresh(t *testing.T)
 				}},
 			},
 		},
-		&gatewayv1alpha2.UDPRoute{
+		&gatewayv1.UDPRoute{
 			ObjectMeta: metav1.ObjectMeta{Name: "udp", Namespace: "default"},
-			Spec: gatewayv1alpha2.UDPRouteSpec{
-				Rules: []gatewayv1alpha2.UDPRouteRule{{
+			Spec: gatewayv1.UDPRouteSpec{
+				Rules: []gatewayv1.UDPRouteRule{{
 					BackendRefs: []gatewayv1.BackendRef{{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name:      "shared-udp",
@@ -1080,10 +1079,10 @@ func TestSnapshotReconcileRequestsQueueReferenceGrantScopedRefresh(t *testing.T)
 				}},
 			},
 		},
-		&gatewayv1alpha2.TLSRoute{
+		&gatewayv1.TLSRoute{
 			ObjectMeta: metav1.ObjectMeta{Name: "tls", Namespace: "default"},
-			Spec: gatewayv1alpha2.TLSRouteSpec{
-				Rules: []gatewayv1alpha2.TLSRouteRule{{
+			Spec: gatewayv1.TLSRouteSpec{
+				Rules: []gatewayv1.TLSRouteRule{{
 					BackendRefs: []gatewayv1.BackendRef{{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name:      "shared-tls",
@@ -1172,10 +1171,10 @@ func TestSnapshotReconcileRequestsReferenceGrantLookupRunsRouteQueriesConcurrent
 				}},
 			},
 		},
-		&gatewayv1alpha2.TCPRoute{
+		&gatewayv1.TCPRoute{
 			ObjectMeta: metav1.ObjectMeta{Name: "tcp", Namespace: "default"},
-			Spec: gatewayv1alpha2.TCPRouteSpec{
-				Rules: []gatewayv1alpha2.TCPRouteRule{{
+			Spec: gatewayv1.TCPRouteSpec{
+				Rules: []gatewayv1.TCPRouteRule{{
 					BackendRefs: []gatewayv1.BackendRef{{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name:      "shared-tcp",
@@ -1185,10 +1184,10 @@ func TestSnapshotReconcileRequestsReferenceGrantLookupRunsRouteQueriesConcurrent
 				}},
 			},
 		},
-		&gatewayv1alpha2.UDPRoute{
+		&gatewayv1.UDPRoute{
 			ObjectMeta: metav1.ObjectMeta{Name: "udp", Namespace: "default"},
-			Spec: gatewayv1alpha2.UDPRouteSpec{
-				Rules: []gatewayv1alpha2.UDPRouteRule{{
+			Spec: gatewayv1.UDPRouteSpec{
+				Rules: []gatewayv1.UDPRouteRule{{
 					BackendRefs: []gatewayv1.BackendRef{{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name:      "shared-udp",
@@ -1198,10 +1197,10 @@ func TestSnapshotReconcileRequestsReferenceGrantLookupRunsRouteQueriesConcurrent
 				}},
 			},
 		},
-		&gatewayv1alpha2.TLSRoute{
+		&gatewayv1.TLSRoute{
 			ObjectMeta: metav1.ObjectMeta{Name: "tls", Namespace: "default"},
-			Spec: gatewayv1alpha2.TLSRouteSpec{
-				Rules: []gatewayv1alpha2.TLSRouteRule{{
+			Spec: gatewayv1.TLSRouteSpec{
+				Rules: []gatewayv1.TLSRouteRule{{
 					BackendRefs: []gatewayv1.BackendRef{{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name:      "shared-tls",
@@ -1789,7 +1788,7 @@ func TestSnapshotReconcileRequestsQueueRouteScopedRefresh(t *testing.T) {
 		},
 		{
 			name:   "TCPRoute",
-			object: &gatewayv1alpha2.TCPRoute{ObjectMeta: metav1.ObjectMeta{Name: "tcp", Namespace: "default"}},
+			object: &gatewayv1.TCPRoute{ObjectMeta: metav1.ObjectMeta{Name: "tcp", Namespace: "default"}},
 			want: snapshotScopedObjectReconcileRequest("snapshot-routes-tcp", client.ObjectKey{
 				Namespace: "default",
 				Name:      "tcp",
@@ -1797,7 +1796,7 @@ func TestSnapshotReconcileRequestsQueueRouteScopedRefresh(t *testing.T) {
 		},
 		{
 			name:   "UDPRoute",
-			object: &gatewayv1alpha2.UDPRoute{ObjectMeta: metav1.ObjectMeta{Name: "udp", Namespace: "default"}},
+			object: &gatewayv1.UDPRoute{ObjectMeta: metav1.ObjectMeta{Name: "udp", Namespace: "default"}},
 			want: snapshotScopedObjectReconcileRequest("snapshot-routes-udp", client.ObjectKey{
 				Namespace: "default",
 				Name:      "udp",
@@ -1805,7 +1804,7 @@ func TestSnapshotReconcileRequestsQueueRouteScopedRefresh(t *testing.T) {
 		},
 		{
 			name:   "TLSRoute",
-			object: &gatewayv1alpha2.TLSRoute{ObjectMeta: metav1.ObjectMeta{Name: "tls", Namespace: "default"}},
+			object: &gatewayv1.TLSRoute{ObjectMeta: metav1.ObjectMeta{Name: "tls", Namespace: "default"}},
 			want: snapshotScopedObjectReconcileRequest("snapshot-routes-tls", client.ObjectKey{
 				Namespace: "default",
 				Name:      "tls",
@@ -1828,7 +1827,7 @@ func newIndexedWatchTestSyncer(t *testing.T, objects ...client.Object) *Syncer {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, corev1.AddToScheme)
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1alpha3.Install)
 	mustAddToScheme(t, scheme, backend.Install)
 
@@ -1852,12 +1851,12 @@ func newIndexedWatchTestSyncer(t *testing.T, objects ...client.Object) *Syncer {
 		WithIndex(&gatewayv1.GRPCRoute{}, grpcRouteConfigMapReferenceIndex, grpcRouteConfigMapReferenceIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, grpcRouteReferenceGrantNamespaceIndex, grpcRouteReferenceGrantNamespaceIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, grpcRouteParentGatewayIndex, grpcRouteParentGatewayIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, tcpRouteReferenceGrantNamespaceIndex, tcpRouteReferenceGrantNamespaceIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, tcpRouteParentGatewayIndex, tcpRouteParentGatewayIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, udpRouteReferenceGrantNamespaceIndex, udpRouteReferenceGrantNamespaceIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, udpRouteParentGatewayIndex, udpRouteParentGatewayIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, tlsRouteReferenceGrantNamespaceIndex, tlsRouteReferenceGrantNamespaceIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, tlsRouteParentGatewayIndex, tlsRouteParentGatewayIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, tcpRouteReferenceGrantNamespaceIndex, tcpRouteReferenceGrantNamespaceIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, tcpRouteParentGatewayIndex, tcpRouteParentGatewayIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, udpRouteReferenceGrantNamespaceIndex, udpRouteReferenceGrantNamespaceIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, udpRouteParentGatewayIndex, udpRouteParentGatewayIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, tlsRouteReferenceGrantNamespaceIndex, tlsRouteReferenceGrantNamespaceIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, tlsRouteParentGatewayIndex, tlsRouteParentGatewayIndexKeys).
 		WithIndex(
 			gatewayapi.NewBackendTLSPolicyV1Object(),
 			backendTLSPolicyConfigMapRefIndex,
@@ -1937,9 +1936,9 @@ func (c namespaceScopedRouteListValidatingClient) List(
 	switch list.(type) {
 	case *gatewayv1.HTTPRouteList,
 		*gatewayv1.GRPCRouteList,
-		*gatewayv1alpha2.TCPRouteList,
-		*gatewayv1alpha2.UDPRouteList,
-		*gatewayv1alpha2.TLSRouteList:
+		*gatewayv1.TCPRouteList,
+		*gatewayv1.UDPRouteList,
+		*gatewayv1.TLSRouteList:
 		var listOptions client.ListOptions
 		for _, opt := range opts {
 			opt.ApplyToList(&listOptions)
@@ -2047,9 +2046,9 @@ func blocksReferenceGrantLookupList(list client.ObjectList) bool {
 	case *gatewayv1.GatewayList,
 		*gatewayv1.HTTPRouteList,
 		*gatewayv1.GRPCRouteList,
-		*gatewayv1alpha2.TCPRouteList,
-		*gatewayv1alpha2.UDPRouteList,
-		*gatewayv1alpha2.TLSRouteList:
+		*gatewayv1.TCPRouteList,
+		*gatewayv1.UDPRouteList,
+		*gatewayv1.TLSRouteList:
 		return true
 	default:
 		return false

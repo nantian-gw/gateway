@@ -2,7 +2,6 @@ package status
 
 import (
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
 )
@@ -50,7 +49,7 @@ func grpcRouteInput(route gatewayv1.GRPCRoute) routeInput {
 	}
 }
 
-func tcpRouteInput(route gatewayv1alpha2.TCPRoute) routeInput {
+func tcpRouteInput(route gatewayv1.TCPRoute) routeInput {
 	return routeInput{
 		kind:                routeKindTCP,
 		namespace:           route.Namespace,
@@ -62,7 +61,7 @@ func tcpRouteInput(route gatewayv1alpha2.TCPRoute) routeInput {
 	}
 }
 
-func udpRouteInput(route gatewayv1alpha2.UDPRoute) routeInput {
+func udpRouteInput(route gatewayv1.UDPRoute) routeInput {
 	return routeInput{
 		kind:                routeKindUDP,
 		namespace:           route.Namespace,
@@ -74,7 +73,7 @@ func udpRouteInput(route gatewayv1alpha2.UDPRoute) routeInput {
 	}
 }
 
-func tlsRouteInput(route gatewayv1alpha2.TLSRoute) routeInput {
+func tlsRouteInput(route gatewayv1.TLSRoute) routeInput {
 	return routeInput{
 		kind:                routeKindTLS,
 		namespace:           route.Namespace,

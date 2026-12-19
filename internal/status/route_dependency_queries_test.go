@@ -10,7 +10,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 )
 
@@ -89,7 +88,7 @@ func TestListRoutesForBackendRefFallsBackToClientSideFiltering(t *testing.T) {
 	if err := gatewayv1.Install(scheme); err != nil {
 		t.Fatalf("install gateway v1 scheme: %v", err)
 	}
-	if err := gatewayv1alpha2.Install(scheme); err != nil {
+	if err := gatewayv1.Install(scheme); err != nil {
 		t.Fatalf("install gateway v1alpha2 scheme: %v", err)
 	}
 
@@ -106,9 +105,9 @@ func TestListRoutesForBackendRefFallsBackToClientSideFiltering(t *testing.T) {
 				BackendRefs: []gatewayv1.GRPCBackendRef{{BackendRef: serviceBackendRef("users")}},
 			}}},
 		},
-		&gatewayv1alpha2.TLSRoute{
+		&gatewayv1.TLSRoute{
 			ObjectMeta: metav1.ObjectMeta{Namespace: "apps", Name: "match-tls"},
-			Spec: gatewayv1alpha2.TLSRouteSpec{Rules: []gatewayv1alpha2.TLSRouteRule{{
+			Spec: gatewayv1.TLSRouteSpec{Rules: []gatewayv1.TLSRouteRule{{
 				BackendRefs: []gatewayv1.BackendRef{serviceImportBackendRef("imports", "catalog")},
 			}}},
 		},

@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/nantian-gw/gateway/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License"></a>
   <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.26-00ADD8?logo=go" alt="Go"></a>
-  <a href="https://gateway-api.sigs.k8s.io/"><img src="https://img.shields.io/badge/Gateway_API-v1.5.1-326ce5?logo=kubernetes" alt="Gateway API"></a>
+  <a href="https://gateway-api.sigs.k8s.io/"><img src="https://img.shields.io/badge/Gateway_API-v1.7.0-326ce5?logo=kubernetes" alt="Gateway API"></a>
   <a href="https://github.com/nantian-gw/gateway/actions/workflows/e2e.yml"><img src="https://img.shields.io/github/actions/workflow/status/nantian-gw/gateway/e2e.yml?branch=main&label=e2e" alt="E2E"></a>
   <a href="https://github.com/nantian-gw/gateway/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nantian-gw/gateway/ci.yml?branch=main&label=CI" alt="CI"></a>
   <a href="https://nantian.dev"><img src="https://img.shields.io/badge/docs-nantian.dev-7c3aed" alt="Docs"></a>
@@ -36,7 +36,7 @@ Nightly conformance + load test results (600s vegeta, via Gateway → dataplane)
 | **Data plane** | Rust (Pingora) | Envoy (C++) | Envoy (C++) | Traefik (Go) |
 | **AI Gateway** | Yes (native) | — | — | — |
 | **Wasm plugins** | Yes (wasmtime) | Yes (proxy-wasm) | Yes (proxy-wasm) | Yes (yaegi) |
-| **Gateway API** | v1.5.1 | v1.2+ | v1.2+ | v1.2+ |
+| **Gateway API** | v1.7.0 | v1.2+ | v1.2+ | v1.2+ |
 | **L4 (TCP/UDP)** | Yes | Yes | Yes | Yes |
 | **Dashboard** | Yes (Next.js) | — | Kiali | Yes |
 | **License** | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT |
@@ -127,7 +127,7 @@ All commands require local Kubernetes tooling such as Kind, kubectl, and kustomi
 
 ## Gateway API Support
 
-Nantian Gateway targets Gateway API v1.5.1. Use the conformance package and supported-feature declarations as the local source of truth for exact support status:
+Nantian Gateway targets Gateway API v1.7.0. Use the conformance package and supported-feature declarations as the local source of truth for exact support status:
 
 - [Conformance tests](conformance/)
 - [Gateway API support matrix](docs/gateway-api-feature-support.md)

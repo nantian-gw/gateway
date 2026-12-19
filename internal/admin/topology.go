@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"github.com/nantian-gw/gateway/internal/ir"
 )
 
 type TopologyResponse struct {

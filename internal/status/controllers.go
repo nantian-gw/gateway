@@ -23,7 +23,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
@@ -476,7 +475,7 @@ func (c *tcpRouteController) Reconcile(
 }
 
 func (c *tcpRouteController) watchedObject() client.Object {
-	return &gatewayv1alpha2.TCPRoute{}
+	return &gatewayv1.TCPRoute{}
 }
 
 func (c *tcpRouteController) SetupWithManager(mgr ctrl.Manager) error {
@@ -490,7 +489,7 @@ func (c *tcpRouteController) SetupWithManager(mgr ctrl.Manager) error {
 	controllerBuilder := ctrl.NewControllerManagedBy(mgr).
 		Named("tcproute-status").
 		WithOptions(statusControllerOptions(c.reconciler.options)).
-		For(&gatewayv1alpha2.TCPRoute{}, generationChanged).
+		For(&gatewayv1.TCPRoute{}, generationChanged).
 		Watches(
 			&corev1.Service{},
 			serviceRequests,
@@ -520,7 +519,7 @@ func (c *udpRouteController) Reconcile(
 }
 
 func (c *udpRouteController) watchedObject() client.Object {
-	return &gatewayv1alpha2.UDPRoute{}
+	return &gatewayv1.UDPRoute{}
 }
 
 func (c *udpRouteController) SetupWithManager(mgr ctrl.Manager) error {
@@ -534,7 +533,7 @@ func (c *udpRouteController) SetupWithManager(mgr ctrl.Manager) error {
 	controllerBuilder := ctrl.NewControllerManagedBy(mgr).
 		Named("udproute-status").
 		WithOptions(statusControllerOptions(c.reconciler.options)).
-		For(&gatewayv1alpha2.UDPRoute{}, generationChanged).
+		For(&gatewayv1.UDPRoute{}, generationChanged).
 		Watches(
 			&corev1.Service{},
 			serviceRequests,
@@ -564,7 +563,7 @@ func (c *tlsRouteController) Reconcile(
 }
 
 func (c *tlsRouteController) watchedObject() client.Object {
-	return &gatewayv1alpha2.TLSRoute{}
+	return &gatewayv1.TLSRoute{}
 }
 
 func (c *tlsRouteController) SetupWithManager(mgr ctrl.Manager) error {
@@ -578,7 +577,7 @@ func (c *tlsRouteController) SetupWithManager(mgr ctrl.Manager) error {
 	controllerBuilder := ctrl.NewControllerManagedBy(mgr).
 		Named("tlsroute-status").
 		WithOptions(statusControllerOptions(c.reconciler.options)).
-		For(&gatewayv1alpha2.TLSRoute{}, generationChanged).
+		For(&gatewayv1.TLSRoute{}, generationChanged).
 		Watches(
 			&corev1.Service{},
 			serviceRequests,

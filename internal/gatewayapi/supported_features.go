@@ -8,9 +8,6 @@ import (
 	gatewayfeatures "sigs.k8s.io/gateway-api/pkg/features"
 )
 
-// SupportedTCPRoute indicates that the implementation supports TCPRoute resources.
-const SupportedTCPRoute gatewayfeatures.FeatureName = "TCPRoute"
-
 // SupportedBackendLBSessionPersistence indicates that the implementation
 // supports session persistence configuration in BackendLBPolicy.
 const SupportedBackendLBSessionPersistence gatewayfeatures.FeatureName = "BackendLBSessionPersistence"
@@ -22,7 +19,7 @@ type FeatureOptions struct {
 }
 
 var experimentalGatewayFeatures = []gatewayfeatures.FeatureName{
-	SupportedTCPRoute,
+	gatewayfeatures.SupportTCPRoute,
 	gatewayfeatures.SupportUDPRoute,
 	gatewayfeatures.SupportTLSRoute,
 	gatewayfeatures.SupportTLSRouteModeTerminate,
@@ -46,7 +43,9 @@ func SupportedFeatureNameSet() sets.Set[gatewayfeatures.FeatureName] {
 		gatewayfeatures.SupportGatewayFrontendClientCertificateValidationInsecureFallback,
 		gatewayfeatures.SupportGatewayHTTPListenerIsolation,
 		gatewayfeatures.SupportGatewayHTTPSListenerDetectMisdirectedRequests,
-		gatewayfeatures.SupportGatewayInfrastructurePropagation,
+		gatewayfeatures.SupportGatewayInfrastructure,
+		gatewayfeatures.SupportHTTPRouteRetryCodes,
+		gatewayfeatures.SupportHTTPRouteRetryConnectionError,
 		gatewayfeatures.SupportGatewayPort8080,
 		gatewayfeatures.SupportGatewayStaticAddresses,
 		gatewayfeatures.SupportHTTPRoute,
@@ -87,7 +86,7 @@ func SupportedFeatureNameSet() sets.Set[gatewayfeatures.FeatureName] {
 		gatewayfeatures.SupportTLSRoute,
 		gatewayfeatures.SupportTLSRouteModeMixed,
 		gatewayfeatures.SupportTLSRouteModeTerminate,
-		SupportedTCPRoute,
+		gatewayfeatures.SupportTCPRoute,
 		gatewayfeatures.SupportUDPRoute,
 		gatewayfeatures.SupportListenerSet,
 	)

@@ -16,7 +16,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
@@ -54,7 +53,7 @@ func BuildSupportScheme(t *testing.T) *runtime.Scheme {
 
 	scheme := runtime.NewScheme()
 	Must(gatewayv1.Install(scheme), t)
-	Must(gatewayv1alpha2.Install(scheme), t)
+	Must(gatewayv1.Install(scheme), t)
 	Must(gatewayv1alpha3.Install(scheme), t)
 	Must(gatewayv1beta1.Install(scheme), t)
 	Must(backend.Install(scheme), t)

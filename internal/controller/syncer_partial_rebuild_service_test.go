@@ -14,7 +14,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -131,15 +130,15 @@ func TestReconcileServiceImportScopedRequestRefreshesBackendRefsAndBackends(t *t
 		t.Fatalf("delete service import: %v", err)
 	}
 	validatingClient.forbiddenLists = map[reflect.Type]string{
-		reflect.TypeOf(&gatewayv1.GatewayClassList{}):    "serviceimport-scoped rebuild should not list GatewayClasses",
-		reflect.TypeOf(&gatewayv1.GatewayList{}):         "serviceimport-scoped rebuild should not list Gateways",
-		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):       "serviceimport-scoped rebuild should not list HTTPRoutes",
-		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):       "serviceimport-scoped rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):  "serviceimport-scoped rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):  "serviceimport-scoped rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):  "serviceimport-scoped rebuild should not list TLSRoutes",
-		reflect.TypeOf(&corev1.SecretList{}):             "serviceimport-scoped rebuild should not list Secrets",
-		reflect.TypeOf(&corev1.ConfigMapList{}):          "serviceimport-scoped rebuild should not list ConfigMaps",
+		reflect.TypeOf(&gatewayv1.GatewayClassList{}): "serviceimport-scoped rebuild should not list GatewayClasses",
+		reflect.TypeOf(&gatewayv1.GatewayList{}):      "serviceimport-scoped rebuild should not list Gateways",
+		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):    "serviceimport-scoped rebuild should not list HTTPRoutes",
+		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):    "serviceimport-scoped rebuild should not list GRPCRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):     "serviceimport-scoped rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):     "serviceimport-scoped rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):     "serviceimport-scoped rebuild should not list TLSRoutes",
+		reflect.TypeOf(&corev1.SecretList{}):          "serviceimport-scoped rebuild should not list Secrets",
+		reflect.TypeOf(&corev1.ConfigMapList{}):       "serviceimport-scoped rebuild should not list ConfigMaps",
 	}
 	validatingClient.listValidators = map[reflect.Type]func(client.ListOptions) error{
 		reflect.TypeOf(&discoveryv1.EndpointSliceList{}): requireEndpointSliceList(
@@ -274,16 +273,16 @@ func TestReconcileServiceScopedRequestRefreshesMeshListenersBackendsAndBackendRe
 		t.Fatalf("delete service: %v", err)
 	}
 	validatingClient.forbiddenLists = map[reflect.Type]string{
-		reflect.TypeOf(&gatewayv1.GatewayClassList{}):    "service-scoped rebuild should not list GatewayClasses",
-		reflect.TypeOf(&gatewayv1.GatewayList{}):         "service-scoped rebuild should not list Gateways",
-		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):       "service-scoped rebuild should not list HTTPRoutes",
-		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):       "service-scoped rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):  "service-scoped rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):  "service-scoped rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):  "service-scoped rebuild should not list TLSRoutes",
-		reflect.TypeOf(&corev1.NamespaceList{}):          "service-scoped rebuild should not list Namespaces",
-		reflect.TypeOf(&corev1.SecretList{}):             "service-scoped rebuild should not list Secrets",
-		reflect.TypeOf(&corev1.ConfigMapList{}):          "service-scoped rebuild should not list ConfigMaps",
+		reflect.TypeOf(&gatewayv1.GatewayClassList{}): "service-scoped rebuild should not list GatewayClasses",
+		reflect.TypeOf(&gatewayv1.GatewayList{}):      "service-scoped rebuild should not list Gateways",
+		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):    "service-scoped rebuild should not list HTTPRoutes",
+		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):    "service-scoped rebuild should not list GRPCRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):     "service-scoped rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):     "service-scoped rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):     "service-scoped rebuild should not list TLSRoutes",
+		reflect.TypeOf(&corev1.NamespaceList{}):       "service-scoped rebuild should not list Namespaces",
+		reflect.TypeOf(&corev1.SecretList{}):          "service-scoped rebuild should not list Secrets",
+		reflect.TypeOf(&corev1.ConfigMapList{}):       "service-scoped rebuild should not list ConfigMaps",
 	}
 	validatingClient.listValidators = map[reflect.Type]func(client.ListOptions) error{
 		reflect.TypeOf(&discoveryv1.EndpointSliceList{}): requireEndpointSliceList(
@@ -449,16 +448,16 @@ func TestReconcileServiceScopedRequestRefreshesOnlyAffectedBackendRefs(t *testin
 		t.Fatalf("delete service: %v", err)
 	}
 	validatingClient.forbiddenLists = map[reflect.Type]string{
-		reflect.TypeOf(&gatewayv1.GatewayClassList{}):    "service-scoped rebuild should not list GatewayClasses",
-		reflect.TypeOf(&gatewayv1.GatewayList{}):         "service-scoped rebuild should not list Gateways",
-		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):       "service-scoped rebuild should not list HTTPRoutes",
-		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):       "service-scoped rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):  "service-scoped rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):  "service-scoped rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):  "service-scoped rebuild should not list TLSRoutes",
-		reflect.TypeOf(&corev1.NamespaceList{}):          "service-scoped rebuild should not list Namespaces",
-		reflect.TypeOf(&corev1.SecretList{}):             "service-scoped rebuild should not list Secrets",
-		reflect.TypeOf(&corev1.ConfigMapList{}):          "service-scoped rebuild should not list ConfigMaps",
+		reflect.TypeOf(&gatewayv1.GatewayClassList{}): "service-scoped rebuild should not list GatewayClasses",
+		reflect.TypeOf(&gatewayv1.GatewayList{}):      "service-scoped rebuild should not list Gateways",
+		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):    "service-scoped rebuild should not list HTTPRoutes",
+		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):    "service-scoped rebuild should not list GRPCRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):     "service-scoped rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):     "service-scoped rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):     "service-scoped rebuild should not list TLSRoutes",
+		reflect.TypeOf(&corev1.NamespaceList{}):       "service-scoped rebuild should not list Namespaces",
+		reflect.TypeOf(&corev1.SecretList{}):          "service-scoped rebuild should not list Secrets",
+		reflect.TypeOf(&corev1.ConfigMapList{}):       "service-scoped rebuild should not list ConfigMaps",
 	}
 	validatingClient.listValidators = map[reflect.Type]func(client.ListOptions) error{
 		reflect.TypeOf(&discoveryv1.EndpointSliceList{}): requireEndpointSliceList(
@@ -569,9 +568,9 @@ func TestReconcilePodEventRefreshesMeshWorkloadsAfterPodIPAssignment(t *testing.
 	validatingClient.forbiddenLists = map[reflect.Type]string{
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "route-scoped mesh rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "route-scoped mesh rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "route-scoped mesh rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "route-scoped mesh rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "route-scoped mesh rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "route-scoped mesh rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "route-scoped mesh rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "route-scoped mesh rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "route-scoped mesh rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.SecretList{}):                 "route-scoped mesh rebuild should not list Secrets",
 		reflect.TypeOf(&corev1.ConfigMapList{}):              "route-scoped mesh rebuild should not list ConfigMaps",
@@ -629,9 +628,9 @@ func TestReconcilePodEventRefreshesMeshWorkloadsAfterPodIPAssignment(t *testing.
 		reflect.TypeOf(&gatewayv1.GatewayList{}):             "workload-only rebuild should not list Gateways",
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "workload-only rebuild should not list HTTPRoutes",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "workload-only rebuild should not list GRPCRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "workload-only rebuild should not list TCPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "workload-only rebuild should not list UDPRoutes",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "workload-only rebuild should not list TLSRoutes",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "workload-only rebuild should not list TCPRoutes",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "workload-only rebuild should not list UDPRoutes",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "workload-only rebuild should not list TLSRoutes",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "workload-only rebuild should not list ReferenceGrants",
 		reflect.TypeOf(&corev1.NamespaceList{}):              "workload-only rebuild should not list Namespaces",
 		reflect.TypeOf(&corev1.SecretList{}):                 "workload-only rebuild should not list Secrets",

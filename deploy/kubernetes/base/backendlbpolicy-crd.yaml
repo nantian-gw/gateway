@@ -46,21 +46,38 @@ spec:
               sessionPersistence:
                 type: object
                 properties:
-                  sessionName:
-                    type: string
-                    maxLength: 253
                   absoluteTimeout:
                     type: string
                     pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
-                  idleTimeout:
+                  type:
                     type: string
-                    pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
-                  cookieConfig:
+                    enum: [Cookie, Header]
+                    default: Cookie
+                  cookie:
                     type: object
                     properties:
+                      name:
+                        type: string
+                        minLength: 1
+                        maxLength: 256
+                        pattern: ^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$
+                      path:
+                        type: string
+                        maxLength: 1024
+                        default: /
                       lifetimeType:
                         type: string
                         enum: [Session, Permanent]
+                        default: Session
+                  header:
+                    type: object
+                    required: [name]
+                    properties:
+                      name:
+                        type: string
+                        minLength: 1
+                        maxLength: 256
+                        pattern: ^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$
               loadBalancing:
                 type: object
                 properties:

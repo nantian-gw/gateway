@@ -36,6 +36,7 @@ func buildScheme(cfg *config.Config) (*runtime.Scheme, error) {
 		{name: "discovery/v1", fn: discoveryv1.AddToScheme},
 		{name: "apiextensions/v1", fn: apiextensionsv1.AddToScheme},
 		{name: "gateway/v1", fn: gatewayv1.Install},
+		// v1alpha2 registration is retained for backward-compatible object decoding only.
 		{name: "gateway/v1alpha2", fn: gatewayv1alpha2.Install},
 		{name: "gateway/v1alpha3", fn: gatewayv1alpha3.Install},
 		{name: "gateway/v1beta1", fn: gatewayv1beta1.Install},

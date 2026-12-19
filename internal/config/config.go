@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"gopkg.in/yaml.v3"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"gopkg.in/yaml.v3"
 )
 
 const (

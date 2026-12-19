@@ -13,7 +13,6 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
@@ -429,7 +428,7 @@ func (r *Reconciler) reconcileGRPCRoutes(
 
 func (r *Reconciler) reconcileTCPRoutes(
 	ctx context.Context,
-	_ []gatewayv1alpha2.TCPRoute,
+	_ []gatewayv1.TCPRoute,
 	evals map[types.NamespacedName][]routeParentEvaluation,
 ) error {
 	timer := prometheus.NewTimer(statusBatchDurationSeconds.WithLabelValues(statusUpdateResourceTCPRoute))
@@ -447,7 +446,7 @@ func (r *Reconciler) reconcileTCPRoutes(
 
 func (r *Reconciler) reconcileUDPRoutes(
 	ctx context.Context,
-	_ []gatewayv1alpha2.UDPRoute,
+	_ []gatewayv1.UDPRoute,
 	evals map[types.NamespacedName][]routeParentEvaluation,
 ) error {
 	timer := prometheus.NewTimer(statusBatchDurationSeconds.WithLabelValues(statusUpdateResourceUDPRoute))
@@ -465,7 +464,7 @@ func (r *Reconciler) reconcileUDPRoutes(
 
 func (r *Reconciler) reconcileTLSRoutes(
 	ctx context.Context,
-	_ []gatewayv1alpha2.TLSRoute,
+	_ []gatewayv1.TLSRoute,
 	evals map[types.NamespacedName][]routeParentEvaluation,
 ) error {
 	timer := prometheus.NewTimer(statusBatchDurationSeconds.WithLabelValues(statusUpdateResourceTLSRoute))

@@ -6,7 +6,6 @@ import (
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/mesh"
 )
@@ -36,7 +35,7 @@ func statusGRPCRouteBackendRefIndexKeys(object client.Object) []string {
 }
 
 func statusTCPRouteBackendRefIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TCPRoute)
+	route, ok := object.(*gatewayv1.TCPRoute)
 	if !ok {
 		return nil
 	}
@@ -44,7 +43,7 @@ func statusTCPRouteBackendRefIndexKeys(object client.Object) []string {
 }
 
 func statusUDPRouteBackendRefIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.UDPRoute)
+	route, ok := object.(*gatewayv1.UDPRoute)
 	if !ok {
 		return nil
 	}
@@ -52,7 +51,7 @@ func statusUDPRouteBackendRefIndexKeys(object client.Object) []string {
 }
 
 func statusTLSRouteBackendRefIndexKeys(object client.Object) []string {
-	route, ok := object.(*gatewayv1alpha2.TLSRoute)
+	route, ok := object.(*gatewayv1.TLSRoute)
 	if !ok {
 		return nil
 	}
@@ -177,7 +176,7 @@ func listTCPRoutesForServiceBackend(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TCPRoute, bool, error) {
+) ([]gatewayv1.TCPRoute, bool, error) {
 	return listTCPRoutesForBackendRef(ctx, reader, "Service", key)
 }
 
@@ -185,7 +184,7 @@ func listTCPRoutesForServiceImportBackend(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TCPRoute, bool, error) {
+) ([]gatewayv1.TCPRoute, bool, error) {
 	return listTCPRoutesForBackendRef(ctx, reader, "ServiceImport", key)
 }
 
@@ -193,8 +192,8 @@ func listTCPRoutesForServiceParent(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TCPRoute, bool, error) {
-	var routes gatewayv1alpha2.TCPRouteList
+) ([]gatewayv1.TCPRoute, bool, error) {
+	var routes gatewayv1.TCPRouteList
 	scoped, err := listRoutesForServiceParent(ctx, reader, &routes, statusTCPRouteServiceParentIndex, key)
 	if err != nil {
 		return nil, scoped, err
@@ -202,7 +201,7 @@ func listTCPRoutesForServiceParent(
 	if scoped {
 		return routes.Items, true, nil
 	}
-	out := make([]gatewayv1alpha2.TCPRoute, 0, len(routes.Items))
+	out := make([]gatewayv1.TCPRoute, 0, len(routes.Items))
 	for _, route := range routes.Items {
 		if routeUsesServiceParent(tcpRouteInput(route), key) {
 			out = append(out, route)
@@ -215,7 +214,7 @@ func listUDPRoutesForServiceBackend(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.UDPRoute, bool, error) {
+) ([]gatewayv1.UDPRoute, bool, error) {
 	return listUDPRoutesForBackendRef(ctx, reader, "Service", key)
 }
 
@@ -223,7 +222,7 @@ func listUDPRoutesForServiceImportBackend(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.UDPRoute, bool, error) {
+) ([]gatewayv1.UDPRoute, bool, error) {
 	return listUDPRoutesForBackendRef(ctx, reader, "ServiceImport", key)
 }
 
@@ -231,8 +230,8 @@ func listUDPRoutesForServiceParent(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.UDPRoute, bool, error) {
-	var routes gatewayv1alpha2.UDPRouteList
+) ([]gatewayv1.UDPRoute, bool, error) {
+	var routes gatewayv1.UDPRouteList
 	scoped, err := listRoutesForServiceParent(ctx, reader, &routes, statusUDPRouteServiceParentIndex, key)
 	if err != nil {
 		return nil, scoped, err
@@ -240,7 +239,7 @@ func listUDPRoutesForServiceParent(
 	if scoped {
 		return routes.Items, true, nil
 	}
-	out := make([]gatewayv1alpha2.UDPRoute, 0, len(routes.Items))
+	out := make([]gatewayv1.UDPRoute, 0, len(routes.Items))
 	for _, route := range routes.Items {
 		if routeUsesServiceParent(udpRouteInput(route), key) {
 			out = append(out, route)
@@ -253,7 +252,7 @@ func listTLSRoutesForServiceBackend(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TLSRoute, bool, error) {
+) ([]gatewayv1.TLSRoute, bool, error) {
 	return listTLSRoutesForBackendRef(ctx, reader, "Service", key)
 }
 
@@ -261,7 +260,7 @@ func listTLSRoutesForServiceImportBackend(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TLSRoute, bool, error) {
+) ([]gatewayv1.TLSRoute, bool, error) {
 	return listTLSRoutesForBackendRef(ctx, reader, "ServiceImport", key)
 }
 
@@ -269,8 +268,8 @@ func listTLSRoutesForServiceParent(
 	ctx context.Context,
 	reader client.Reader,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TLSRoute, bool, error) {
-	var routes gatewayv1alpha2.TLSRouteList
+) ([]gatewayv1.TLSRoute, bool, error) {
+	var routes gatewayv1.TLSRouteList
 	scoped, err := listRoutesForServiceParent(ctx, reader, &routes, statusTLSRouteServiceParentIndex, key)
 	if err != nil {
 		return nil, scoped, err
@@ -278,7 +277,7 @@ func listTLSRoutesForServiceParent(
 	if scoped {
 		return routes.Items, true, nil
 	}
-	out := make([]gatewayv1alpha2.TLSRoute, 0, len(routes.Items))
+	out := make([]gatewayv1.TLSRoute, 0, len(routes.Items))
 	for _, route := range routes.Items {
 		if routeUsesServiceParent(tlsRouteInput(route), key) {
 			out = append(out, route)
@@ -338,8 +337,8 @@ func listTCPRoutesForBackendRef(
 	reader client.Reader,
 	backendKind string,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TCPRoute, bool, error) {
-	var routes gatewayv1alpha2.TCPRouteList
+) ([]gatewayv1.TCPRoute, bool, error) {
+	var routes gatewayv1.TCPRouteList
 	scoped, err := listRoutesForBackendRef(ctx, reader, &routes, statusTCPRouteBackendRefIndex, backendKind, key)
 	if err != nil {
 		return nil, scoped, err
@@ -347,7 +346,7 @@ func listTCPRoutesForBackendRef(
 	if scoped {
 		return routes.Items, true, nil
 	}
-	out := make([]gatewayv1alpha2.TCPRoute, 0, len(routes.Items))
+	out := make([]gatewayv1.TCPRoute, 0, len(routes.Items))
 	for _, route := range routes.Items {
 		if routeUsesBackendRef(tcpRouteInput(route), backendKind, key) {
 			out = append(out, route)
@@ -361,8 +360,8 @@ func listUDPRoutesForBackendRef(
 	reader client.Reader,
 	backendKind string,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.UDPRoute, bool, error) {
-	var routes gatewayv1alpha2.UDPRouteList
+) ([]gatewayv1.UDPRoute, bool, error) {
+	var routes gatewayv1.UDPRouteList
 	scoped, err := listRoutesForBackendRef(ctx, reader, &routes, statusUDPRouteBackendRefIndex, backendKind, key)
 	if err != nil {
 		return nil, scoped, err
@@ -370,7 +369,7 @@ func listUDPRoutesForBackendRef(
 	if scoped {
 		return routes.Items, true, nil
 	}
-	out := make([]gatewayv1alpha2.UDPRoute, 0, len(routes.Items))
+	out := make([]gatewayv1.UDPRoute, 0, len(routes.Items))
 	for _, route := range routes.Items {
 		if routeUsesBackendRef(udpRouteInput(route), backendKind, key) {
 			out = append(out, route)
@@ -384,8 +383,8 @@ func listTLSRoutesForBackendRef(
 	reader client.Reader,
 	backendKind string,
 	key client.ObjectKey,
-) ([]gatewayv1alpha2.TLSRoute, bool, error) {
-	var routes gatewayv1alpha2.TLSRouteList
+) ([]gatewayv1.TLSRoute, bool, error) {
+	var routes gatewayv1.TLSRouteList
 	scoped, err := listRoutesForBackendRef(ctx, reader, &routes, statusTLSRouteBackendRefIndex, backendKind, key)
 	if err != nil {
 		return nil, scoped, err
@@ -393,7 +392,7 @@ func listTLSRoutesForBackendRef(
 	if scoped {
 		return routes.Items, true, nil
 	}
-	out := make([]gatewayv1alpha2.TLSRoute, 0, len(routes.Items))
+	out := make([]gatewayv1.TLSRoute, 0, len(routes.Items))
 	for _, route := range routes.Items {
 		if routeUsesBackendRef(tlsRouteInput(route), backendKind, key) {
 			out = append(out, route)

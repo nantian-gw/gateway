@@ -13,7 +13,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -35,9 +34,9 @@ func TestReconcileGatewayObjectAvoidsFullDependencyLists(t *testing.T) {
 		}).
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteGatewayParentIndex, statusHTTPRouteGatewayParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, statusGRPCRouteGatewayParentIndex, statusGRPCRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
 		WithStatusSubresource(&gatewayv1.Gateway{}).
 		WithObjects(
 			&gatewayv1.GatewayClass{
@@ -110,13 +109,13 @@ func TestReconcileGatewayObjectAvoidsFullDependencyLists(t *testing.T) {
 			reflect.TypeOf(&gatewayv1.GRPCRouteList{}): func(opts []client.ListOption) error {
 				return requireGatewayParentMatchingField(opts, statusGRPCRouteGatewayParentIndex, "default", "gw")
 			},
-			reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}): func(opts []client.ListOption) error {
+			reflect.TypeOf(&gatewayv1.TCPRouteList{}): func(opts []client.ListOption) error {
 				return requireGatewayParentMatchingField(opts, statusTCPRouteGatewayParentIndex, "default", "gw")
 			},
-			reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}): func(opts []client.ListOption) error {
+			reflect.TypeOf(&gatewayv1.UDPRouteList{}): func(opts []client.ListOption) error {
 				return requireGatewayParentMatchingField(opts, statusUDPRouteGatewayParentIndex, "default", "gw")
 			},
-			reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}): func(opts []client.ListOption) error {
+			reflect.TypeOf(&gatewayv1.TLSRouteList{}): func(opts []client.ListOption) error {
 				return requireGatewayParentMatchingField(opts, statusTLSRouteGatewayParentIndex, "default", "gw")
 			},
 			reflect.TypeOf(&discoveryv1.EndpointSliceList{}): func(opts []client.ListOption) error {
@@ -186,9 +185,9 @@ func TestReconcileGatewayObjectListsReferenceGrantsPerReferencedNamespace(t *tes
 		}).
 		WithIndex(&gatewayv1.HTTPRoute{}, statusHTTPRouteGatewayParentIndex, statusHTTPRouteGatewayParentIndexKeys).
 		WithIndex(&gatewayv1.GRPCRoute{}, statusGRPCRouteGatewayParentIndex, statusGRPCRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
-		WithIndex(&gatewayv1alpha2.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TCPRoute{}, statusTCPRouteGatewayParentIndex, statusTCPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.UDPRoute{}, statusUDPRouteGatewayParentIndex, statusUDPRouteGatewayParentIndexKeys).
+		WithIndex(&gatewayv1.TLSRoute{}, statusTLSRouteGatewayParentIndex, statusTLSRouteGatewayParentIndexKeys).
 		WithStatusSubresource(&gatewayv1.Gateway{}, &gatewayv1.ListenerSet{}).
 		WithObjects(
 			&gatewayv1.GatewayClass{
@@ -385,13 +384,13 @@ func TestReconcileGatewayObjectListsReferenceGrantsPerReferencedNamespace(t *tes
 			reflect.TypeOf(&gatewayv1.GRPCRouteList{}): func(opts []client.ListOption) error {
 				return requireGatewayParentMatchingField(opts, statusGRPCRouteGatewayParentIndex, "default", "gw")
 			},
-			reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}): func(opts []client.ListOption) error {
+			reflect.TypeOf(&gatewayv1.TCPRouteList{}): func(opts []client.ListOption) error {
 				return requireGatewayParentMatchingField(opts, statusTCPRouteGatewayParentIndex, "default", "gw")
 			},
-			reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}): func(opts []client.ListOption) error {
+			reflect.TypeOf(&gatewayv1.UDPRouteList{}): func(opts []client.ListOption) error {
 				return requireGatewayParentMatchingField(opts, statusUDPRouteGatewayParentIndex, "default", "gw")
 			},
-			reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}): func(opts []client.ListOption) error {
+			reflect.TypeOf(&gatewayv1.TLSRouteList{}): func(opts []client.ListOption) error {
 				return requireGatewayParentMatchingField(opts, statusTLSRouteGatewayParentIndex, "default", "gw")
 			},
 		},

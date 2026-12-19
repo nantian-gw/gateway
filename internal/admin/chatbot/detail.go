@@ -7,7 +7,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
@@ -29,11 +28,11 @@ func renderDetail(obj client.Object, entry IndexEntry) string {
 		return renderHTTPRoute(o)
 	case *gatewayv1.GRPCRoute:
 		return renderGRPCRoute(o)
-	case *gatewayv1alpha2.TLSRoute:
+	case *gatewayv1.TLSRoute:
 		return renderTLSRoute(o)
-	case *gatewayv1alpha2.TCPRoute:
+	case *gatewayv1.TCPRoute:
 		return renderTCPRoute(o)
-	case *gatewayv1alpha2.UDPRoute:
+	case *gatewayv1.UDPRoute:
 		return renderUDPRoute(o)
 	case *aiservice.AIService:
 		return renderAIService(o)
@@ -178,7 +177,7 @@ func renderGRPCRoute(r *gatewayv1.GRPCRoute) string {
 	return sb.String()
 }
 
-func renderTLSRoute(r *gatewayv1alpha2.TLSRoute) string {
+func renderTLSRoute(r *gatewayv1.TLSRoute) string {
 	var sb strings.Builder
 	writeHostnames(&sb, r.Spec.Hostnames)
 	for i, rule := range r.Spec.Rules {
@@ -192,7 +191,7 @@ func renderTLSRoute(r *gatewayv1alpha2.TLSRoute) string {
 	return sb.String()
 }
 
-func renderTCPRoute(r *gatewayv1alpha2.TCPRoute) string {
+func renderTCPRoute(r *gatewayv1.TCPRoute) string {
 	var sb strings.Builder
 	for i, rule := range r.Spec.Rules {
 		fmt.Fprintf(&sb, "rule[%d]:\n", i)
@@ -205,7 +204,7 @@ func renderTCPRoute(r *gatewayv1alpha2.TCPRoute) string {
 	return sb.String()
 }
 
-func renderUDPRoute(r *gatewayv1alpha2.UDPRoute) string {
+func renderUDPRoute(r *gatewayv1.UDPRoute) string {
 	var sb strings.Builder
 	for i, rule := range r.Spec.Rules {
 		fmt.Fprintf(&sb, "rule[%d]:\n", i)

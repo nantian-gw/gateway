@@ -8,7 +8,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 )
 
 func (s *Syncer) logDependencyLookupError(kind, namespace, name string, err error) {
@@ -146,8 +145,8 @@ func (s *Syncer) grpcRoutesForGatewayParentIndex(
 func (s *Syncer) tcpRoutesForGatewayParentIndex(
 	ctx context.Context,
 	indexValue string,
-) ([]gatewayv1alpha2.TCPRoute, error) {
-	var list gatewayv1alpha2.TCPRouteList
+) ([]gatewayv1.TCPRoute, error) {
+	var list gatewayv1.TCPRouteList
 	if err := s.client.List(ctx, &list, client.MatchingFields{tcpRouteParentGatewayIndex: indexValue}); err != nil {
 		return nil, err
 	}
@@ -162,8 +161,8 @@ func (s *Syncer) tcpRoutesForGatewayParentIndex(
 func (s *Syncer) udpRoutesForGatewayParentIndex(
 	ctx context.Context,
 	indexValue string,
-) ([]gatewayv1alpha2.UDPRoute, error) {
-	var list gatewayv1alpha2.UDPRouteList
+) ([]gatewayv1.UDPRoute, error) {
+	var list gatewayv1.UDPRouteList
 	if err := s.client.List(ctx, &list, client.MatchingFields{udpRouteParentGatewayIndex: indexValue}); err != nil {
 		return nil, err
 	}
@@ -178,8 +177,8 @@ func (s *Syncer) udpRoutesForGatewayParentIndex(
 func (s *Syncer) tlsRoutesForGatewayParentIndex(
 	ctx context.Context,
 	indexValue string,
-) ([]gatewayv1alpha2.TLSRoute, error) {
-	var list gatewayv1alpha2.TLSRouteList
+) ([]gatewayv1.TLSRoute, error) {
+	var list gatewayv1.TLSRouteList
 	if err := s.client.List(ctx, &list, client.MatchingFields{tlsRouteParentGatewayIndex: indexValue}); err != nil {
 		return nil, err
 	}
@@ -226,8 +225,8 @@ func (s *Syncer) grpcRoutesForReferenceGrantNamespace(
 func (s *Syncer) tcpRoutesForReferenceGrantNamespace(
 	ctx context.Context,
 	namespace string,
-) ([]gatewayv1alpha2.TCPRoute, error) {
-	var list gatewayv1alpha2.TCPRouteList
+) ([]gatewayv1.TCPRoute, error) {
+	var list gatewayv1.TCPRouteList
 	if err := s.client.List(ctx, &list, client.MatchingFields{tcpRouteReferenceGrantNamespaceIndex: namespace}); err != nil {
 		return nil, err
 	}
@@ -242,8 +241,8 @@ func (s *Syncer) tcpRoutesForReferenceGrantNamespace(
 func (s *Syncer) udpRoutesForReferenceGrantNamespace(
 	ctx context.Context,
 	namespace string,
-) ([]gatewayv1alpha2.UDPRoute, error) {
-	var list gatewayv1alpha2.UDPRouteList
+) ([]gatewayv1.UDPRoute, error) {
+	var list gatewayv1.UDPRouteList
 	if err := s.client.List(ctx, &list, client.MatchingFields{udpRouteReferenceGrantNamespaceIndex: namespace}); err != nil {
 		return nil, err
 	}
@@ -258,8 +257,8 @@ func (s *Syncer) udpRoutesForReferenceGrantNamespace(
 func (s *Syncer) tlsRoutesForReferenceGrantNamespace(
 	ctx context.Context,
 	namespace string,
-) ([]gatewayv1alpha2.TLSRoute, error) {
-	var list gatewayv1alpha2.TLSRouteList
+) ([]gatewayv1.TLSRoute, error) {
+	var list gatewayv1.TLSRouteList
 	if err := s.client.List(ctx, &list, client.MatchingFields{tlsRouteReferenceGrantNamespaceIndex: namespace}); err != nil {
 		return nil, err
 	}

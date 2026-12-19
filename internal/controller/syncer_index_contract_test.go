@@ -11,7 +11,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1alpha3 "sigs.k8s.io/gateway-api/apis/v1alpha3"
 
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -21,7 +20,7 @@ import (
 func TestBackendTLSPolicyConfigMapIndexFallbackLogsMissingIndexOnceWithoutIndexValue(t *testing.T) {
 	scheme := runtime.NewScheme()
 	mustAddToScheme(t, scheme, gatewayv1.Install)
-	mustAddToScheme(t, scheme, gatewayv1alpha2.Install)
+	mustAddToScheme(t, scheme, gatewayv1.Install)
 	mustAddToScheme(t, scheme, gatewayv1alpha3.Install)
 
 	var logs bytes.Buffer

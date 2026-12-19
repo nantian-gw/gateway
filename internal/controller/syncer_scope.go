@@ -12,9 +12,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
+	"github.com/nantian-gw/gateway/internal/constants"
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/translator"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 type snapshotBuildScope uint16
@@ -344,6 +344,7 @@ func reconcilerRunnerScopesForSnapshotBuildScope(scope snapshotBuildScope) []Rec
 
 	return scopes.sortedOrFull()
 }
+
 // hasMeshRouteChanges checks if any of the changed routes have Service parentRefs,
 // indicating a mesh route change that requires rebuilding backends, backend ref
 // metadata, and mesh listeners.

@@ -8,12 +8,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
-	"github.com/nantian-gw/gateway/internal/mesh"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"github.com/nantian-gw/gateway/internal/mesh"
 )
 
 func serviceParentPortMatches(service corev1.Service, parentRef gatewayv1.ParentReference) bool {
@@ -299,7 +298,7 @@ func grpcRouteBackends(route gatewayv1.GRPCRoute) []backendInput {
 	return out
 }
 
-func tcpRouteBackends(route gatewayv1alpha2.TCPRoute) []backendInput {
+func tcpRouteBackends(route gatewayv1.TCPRoute) []backendInput {
 	total := 0
 	for _, rule := range route.Spec.Rules {
 		total += len(rule.BackendRefs)
@@ -320,7 +319,7 @@ func tcpRouteBackends(route gatewayv1alpha2.TCPRoute) []backendInput {
 	return out
 }
 
-func udpRouteBackends(route gatewayv1alpha2.UDPRoute) []backendInput {
+func udpRouteBackends(route gatewayv1.UDPRoute) []backendInput {
 	total := 0
 	for _, rule := range route.Spec.Rules {
 		total += len(rule.BackendRefs)
@@ -341,7 +340,7 @@ func udpRouteBackends(route gatewayv1alpha2.UDPRoute) []backendInput {
 	return out
 }
 
-func tlsRouteBackends(route gatewayv1alpha2.TLSRoute) []backendInput {
+func tlsRouteBackends(route gatewayv1.TLSRoute) []backendInput {
 	total := 0
 	for _, rule := range route.Spec.Rules {
 		total += len(rule.BackendRefs)

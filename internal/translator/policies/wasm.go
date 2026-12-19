@@ -32,6 +32,7 @@ var wasmHookNameMapping = map[string]string{
 	"onResponse":    "on_response",
 	"onStreamChunk": "on_stream_chunk",
 }
+
 func ReferencedConfigMapKeysForWasmPlugins(plugins []wasmplugin.WasmPlugin) []client.ObjectKey {
 	keys := make([]client.ObjectKey, 0, len(plugins))
 	for _, p := range plugins {
@@ -123,12 +124,12 @@ func TranslateWasmPlugin(p wasmplugin.WasmPlugin, configMaps []corev1.ConfigMap,
 }
 
 func TranslateWasmPlugins(
-    plugins []wasmplugin.WasmPlugin,
-    configMaps []corev1.ConfigMap,
-    services map[string]struct{},
-    serviceImports map[string]struct{},
-    httpRoutes map[string][]string,
-    logger *slog.Logger,
+	plugins []wasmplugin.WasmPlugin,
+	configMaps []corev1.ConfigMap,
+	services map[string]struct{},
+	serviceImports map[string]struct{},
+	httpRoutes map[string][]string,
+	logger *slog.Logger,
 ) map[string]ir.WasmPluginConfig {
 	if logger == nil {
 		logger = slog.Default()

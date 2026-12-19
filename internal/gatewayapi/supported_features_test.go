@@ -27,7 +27,7 @@ func TestSupportedFeatureNamesAreSortedAndComplete(t *testing.T) {
 		gatewayfeatures.SupportBackendTLSPolicySANValidation,
 		gatewayfeatures.SupportGatewayBackendClientCertificate,
 		gatewayfeatures.SupportGatewayHTTPSListenerDetectMisdirectedRequests,
-		gatewayfeatures.SupportGatewayInfrastructurePropagation,
+		gatewayfeatures.SupportGatewayInfrastructure,
 		gatewayfeatures.SupportGatewayFrontendClientCertificateValidation,
 		gatewayfeatures.SupportGatewayFrontendClientCertificateValidationInsecureFallback,
 		gatewayfeatures.SupportGatewayHTTPListenerIsolation,
@@ -57,6 +57,8 @@ func TestSupportedFeatureNamesAreSortedAndComplete(t *testing.T) {
 		gatewayfeatures.SupportHTTPRouteRequestPercentageMirror,
 		gatewayfeatures.SupportHTTPRouteRequestTimeout,
 		gatewayfeatures.SupportHTTPRouteResponseHeaderModification,
+		gatewayfeatures.SupportHTTPRouteRetryCodes,
+		gatewayfeatures.SupportHTTPRouteRetryConnectionError,
 		gatewayfeatures.SupportListenerSet,
 		gatewayfeatures.SupportMesh,
 		gatewayfeatures.SupportMeshClusterIPMatching,
@@ -72,7 +74,7 @@ func TestSupportedFeatureNamesAreSortedAndComplete(t *testing.T) {
 		gatewayfeatures.SupportTLSRoute,
 		gatewayfeatures.SupportTLSRouteModeMixed,
 		gatewayfeatures.SupportTLSRouteModeTerminate,
-		SupportedTCPRoute,
+		gatewayfeatures.SupportTCPRoute,
 		gatewayfeatures.SupportUDPRoute,
 	})
 	if !reflect.DeepEqual(got, want) {
@@ -86,7 +88,7 @@ func TestSupportedFeatureNamesForOptionsExcludesExperimentalGatewayFeaturesWhenD
 
 	for _, name := range []gatewayfeatures.FeatureName{
 		gatewayfeatures.SupportListenerSet,
-		SupportedTCPRoute,
+		gatewayfeatures.SupportTCPRoute,
 		gatewayfeatures.SupportUDPRoute,
 		gatewayfeatures.SupportTLSRoute,
 		gatewayfeatures.SupportTLSRouteModeTerminate,
@@ -114,7 +116,7 @@ func TestSupportedFeatureNamesForOptionsIncludesExperimentalGatewayFeaturesWhenE
 	names := featureNameSet(got)
 
 	for _, name := range []gatewayfeatures.FeatureName{
-		SupportedTCPRoute,
+		gatewayfeatures.SupportTCPRoute,
 		gatewayfeatures.SupportUDPRoute,
 		gatewayfeatures.SupportTLSRoute,
 		gatewayfeatures.SupportTLSRouteModeTerminate,
@@ -138,7 +140,7 @@ func TestSupportedFeatureNamesForOptionsIncludesExperimentalGatewayFeaturesWhenE
 		gatewayfeatures.SupportGatewayFrontendClientCertificateValidationInsecureFallback,
 		gatewayfeatures.SupportGatewayHTTPListenerIsolation,
 		gatewayfeatures.SupportGatewayHTTPSListenerDetectMisdirectedRequests,
-		gatewayfeatures.SupportGatewayInfrastructurePropagation,
+		gatewayfeatures.SupportGatewayInfrastructure,
 		gatewayfeatures.SupportGatewayPort8080,
 		gatewayfeatures.SupportGatewayStaticAddresses,
 		gatewayfeatures.SupportHTTPRoute,
@@ -165,6 +167,8 @@ func TestSupportedFeatureNamesForOptionsIncludesExperimentalGatewayFeaturesWhenE
 		gatewayfeatures.SupportHTTPRouteRequestPercentageMirror,
 		gatewayfeatures.SupportHTTPRouteRequestTimeout,
 		gatewayfeatures.SupportHTTPRouteResponseHeaderModification,
+		gatewayfeatures.SupportHTTPRouteRetryCodes,
+		gatewayfeatures.SupportHTTPRouteRetryConnectionError,
 		gatewayfeatures.SupportListenerSet,
 		gatewayfeatures.SupportMesh,
 		gatewayfeatures.SupportMeshClusterIPMatching,
@@ -180,7 +184,7 @@ func TestSupportedFeatureNamesForOptionsIncludesExperimentalGatewayFeaturesWhenE
 		gatewayfeatures.SupportTLSRoute,
 		gatewayfeatures.SupportTLSRouteModeMixed,
 		gatewayfeatures.SupportTLSRouteModeTerminate,
-		SupportedTCPRoute,
+		gatewayfeatures.SupportTCPRoute,
 		gatewayfeatures.SupportUDPRoute,
 	})
 	if !reflect.DeepEqual(got, want) {

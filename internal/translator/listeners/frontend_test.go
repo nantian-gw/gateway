@@ -13,7 +13,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -24,7 +23,7 @@ import (
 func TestBuildSnapshotIncludesFrontendValidationCAPEMs(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -104,7 +103,7 @@ func TestBuildSnapshotIncludesFrontendValidationCAPEMs(t *testing.T) {
 func TestBuildSnapshotIncludesFrontendValidationMode(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -178,7 +177,7 @@ func TestBuildSnapshotIncludesFrontendValidationMode(t *testing.T) {
 func TestBuildSnapshotIncludesCrossNamespaceFrontendValidationWithReferenceGrant(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -270,7 +269,7 @@ func TestBuildSnapshotIncludesCrossNamespaceFrontendValidationWithReferenceGrant
 func TestBuildSnapshotRejectsHTTPSListenerForCrossNamespaceFrontendValidationWithoutReferenceGrant(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -351,7 +350,7 @@ func TestBuildSnapshotRejectsHTTPSListenerForCrossNamespaceFrontendValidationWit
 func TestBuildSnapshotIgnoresFrontendValidationForTLSPassthroughListener(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -431,7 +430,7 @@ func TestBuildSnapshotIgnoresFrontendValidationForTLSPassthroughListener(t *test
 func TestBuildSnapshotRejectsHTTPSListenerWhenDefaultFrontendValidationHasNoValidCA(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -537,7 +536,7 @@ func TestBuildSnapshotRejectsHTTPSListenerWhenDefaultFrontendValidationHasNoVali
 func TestBuildSnapshotKeepsRejectedFrontendValidationListenerFromCurrentStatus(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -638,7 +637,7 @@ func TestBuildSnapshotKeepsRejectedFrontendValidationListenerFromCurrentStatus(t
 func TestBuildSnapshotSkipsCrossNamespaceCertificateRefWithoutReferenceGrant(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -709,7 +708,7 @@ func TestBuildSnapshotSkipsCrossNamespaceCertificateRefWithoutReferenceGrant(t *
 func TestBuildSnapshotIncludesCrossNamespaceCertificateRefWithReferenceGrant(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -795,7 +794,7 @@ func TestBuildSnapshotIncludesCrossNamespaceCertificateRefWithReferenceGrant(t *
 func TestBuildSnapshotDeduplicatesValidListenerCertificateRefs(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)
@@ -894,7 +893,7 @@ func TestBuildSnapshotDeduplicatesValidListenerCertificateRefs(t *testing.T) {
 func TestBuildSnapshotPreservesValidCertificateRefOrderAcrossMixedValidityRefs(t *testing.T) {
 	scheme := runtime.NewScheme()
 	must(gatewayv1.Install(scheme), t)
-	must(gatewayv1alpha2.Install(scheme), t)
+	must(gatewayv1.Install(scheme), t)
 	must(gatewayv1beta1.Install(scheme), t)
 	must(corev1.AddToScheme(scheme), t)
 	must(discoveryv1.AddToScheme(scheme), t)

@@ -8,7 +8,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
@@ -115,9 +114,9 @@ func TestRenderDetail_GRPCRoute(t *testing.T) {
 }
 
 func TestRenderDetail_TCPRoute(t *testing.T) {
-	r := &gatewayv1alpha2.TCPRoute{
+	r := &gatewayv1.TCPRoute{
 		ObjectMeta: metav1.ObjectMeta{Name: "tcp", Namespace: "default"},
-		Spec: gatewayv1alpha2.TCPRouteSpec{Rules: []gatewayv1alpha2.TCPRouteRule{{
+		Spec: gatewayv1.TCPRouteSpec{Rules: []gatewayv1.TCPRouteRule{{
 			BackendRefs: []gatewayv1.BackendRef{{BackendObjectReference: gatewayv1.BackendObjectReference{Name: "tcp-svc", Port: ptr(gatewayv1.PortNumber(9000))}}},
 		}}},
 	}

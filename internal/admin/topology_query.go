@@ -1,9 +1,9 @@
 package admin
 
 import (
+	"github.com/nantian-gw/gateway/internal/constants"
 	"net/url"
 	"strings"
-	"github.com/nantian-gw/gateway/internal/constants"
 )
 
 type topologyQueryFilter struct {

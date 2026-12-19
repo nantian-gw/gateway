@@ -7,12 +7,11 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
-	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	"github.com/nantian-gw/gateway/internal/constants"
+	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	aiservice "github.com/nantian-gw/gateway/internal/gatewayexp/aiservice"
 	backend "github.com/nantian-gw/gateway/internal/gatewayexp/backend"
 	tokenpolicy "github.com/nantian-gw/gateway/internal/gatewayexp/tokenpolicy"
@@ -57,6 +56,7 @@ const (
 	categoryAI            = "ai"
 	categoryWasm          = "wasm"
 )
+
 var supportedResourceKinds = []resourceKindSpec{
 	{
 		descriptor: ResourceKindDescriptor{
@@ -119,8 +119,8 @@ var supportedResourceKinds = []resourceKindSpec{
 			Namespaced:  true,
 		},
 		aliases:    []string{"tcproute", "tcproutes", "tcp"},
-		newObject:  func() client.Object { return &gatewayv1alpha2.TCPRoute{} },
-		newList:    func() client.ObjectList { return &gatewayv1alpha2.TCPRouteList{} },
+		newObject:  func() client.Object { return &gatewayv1.TCPRoute{} },
+		newList:    func() client.ObjectList { return &gatewayv1.TCPRouteList{} },
 		namespaced: true,
 	},
 	{
@@ -132,8 +132,8 @@ var supportedResourceKinds = []resourceKindSpec{
 			Namespaced:  true,
 		},
 		aliases:    []string{"udproute", "udproutes", "udp"},
-		newObject:  func() client.Object { return &gatewayv1alpha2.UDPRoute{} },
-		newList:    func() client.ObjectList { return &gatewayv1alpha2.UDPRouteList{} },
+		newObject:  func() client.Object { return &gatewayv1.UDPRoute{} },
+		newList:    func() client.ObjectList { return &gatewayv1.UDPRouteList{} },
 		namespaced: true,
 	},
 	{
@@ -145,8 +145,8 @@ var supportedResourceKinds = []resourceKindSpec{
 			Namespaced:  true,
 		},
 		aliases:    []string{"tlsroute", "tlsroutes", "tls"},
-		newObject:  func() client.Object { return &gatewayv1alpha2.TLSRoute{} },
-		newList:    func() client.ObjectList { return &gatewayv1alpha2.TLSRouteList{} },
+		newObject:  func() client.Object { return &gatewayv1.TLSRoute{} },
+		newList:    func() client.ObjectList { return &gatewayv1.TLSRouteList{} },
 		namespaced: true,
 	},
 	{

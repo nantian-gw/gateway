@@ -6,7 +6,6 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/mesh"
@@ -54,7 +53,7 @@ func (s *Syncer) liveGRPCRouteUsesOnlyServiceParents(ctx context.Context, key cl
 }
 
 func (s *Syncer) liveTCPRouteUsesOnlyServiceParents(ctx context.Context, key client.ObjectKey) bool {
-	route := &gatewayv1alpha2.TCPRoute{}
+	route := &gatewayv1.TCPRoute{}
 	if err := s.client.Get(ctx, key, route); err != nil {
 		return false
 	}
@@ -62,7 +61,7 @@ func (s *Syncer) liveTCPRouteUsesOnlyServiceParents(ctx context.Context, key cli
 }
 
 func (s *Syncer) liveUDPRouteUsesOnlyServiceParents(ctx context.Context, key client.ObjectKey) bool {
-	route := &gatewayv1alpha2.UDPRoute{}
+	route := &gatewayv1.UDPRoute{}
 	if err := s.client.Get(ctx, key, route); err != nil {
 		return false
 	}
@@ -70,7 +69,7 @@ func (s *Syncer) liveUDPRouteUsesOnlyServiceParents(ctx context.Context, key cli
 }
 
 func (s *Syncer) liveTLSRouteUsesOnlyServiceParents(ctx context.Context, key client.ObjectKey) bool {
-	route := &gatewayv1alpha2.TLSRoute{}
+	route := &gatewayv1.TLSRoute{}
 	if err := s.client.Get(ctx, key, route); err != nil {
 		return false
 	}

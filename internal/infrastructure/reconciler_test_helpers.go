@@ -15,7 +15,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 )
 
 func newScheme(t *testing.T) *runtime.Scheme {
@@ -28,7 +27,7 @@ func newScheme(t *testing.T) *runtime.Scheme {
 	if err := gatewayv1.Install(scheme); err != nil {
 		t.Fatalf("add gateway scheme: %v", err)
 	}
-	if err := gatewayv1alpha2.Install(scheme); err != nil {
+	if err := gatewayv1.Install(scheme); err != nil {
 		t.Fatalf("add gateway alpha2 scheme: %v", err)
 	}
 	if err := discoveryv1.AddToScheme(scheme); err != nil {

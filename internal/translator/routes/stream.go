@@ -4,18 +4,17 @@ import (
 	"strings"
 
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 
 	"github.com/nantian-gw/gateway/internal/gatewayapi"
 	"github.com/nantian-gw/gateway/internal/ir"
 	"github.com/nantian-gw/gateway/internal/translator/shared"
 )
 
-func TranslateTCPRoute(route gatewayv1alpha2.TCPRoute) ir.StreamRoute {
+func TranslateTCPRoute(route gatewayv1.TCPRoute) ir.StreamRoute {
 	return TranslateTCPRouteWithDefaultGateways(route, nil)
 }
 
-func TranslateTCPRouteWithDefaultGateways(route gatewayv1alpha2.TCPRoute, defaultGateways []gatewayv1.Gateway) ir.StreamRoute {
+func TranslateTCPRouteWithDefaultGateways(route gatewayv1.TCPRoute, defaultGateways []gatewayv1.Gateway) ir.StreamRoute {
 	parentRefs := gatewayapi.DefaultGatewayParentRefs(
 		route.Spec.ParentRefs,
 		route.Namespace,
@@ -43,11 +42,11 @@ func TranslateTCPRouteWithDefaultGateways(route gatewayv1alpha2.TCPRoute, defaul
 	return out
 }
 
-func TranslateUDPRoute(route gatewayv1alpha2.UDPRoute) ir.StreamRoute {
+func TranslateUDPRoute(route gatewayv1.UDPRoute) ir.StreamRoute {
 	return TranslateUDPRouteWithDefaultGateways(route, nil)
 }
 
-func TranslateUDPRouteWithDefaultGateways(route gatewayv1alpha2.UDPRoute, defaultGateways []gatewayv1.Gateway) ir.StreamRoute {
+func TranslateUDPRouteWithDefaultGateways(route gatewayv1.UDPRoute, defaultGateways []gatewayv1.Gateway) ir.StreamRoute {
 	parentRefs := gatewayapi.DefaultGatewayParentRefs(
 		route.Spec.ParentRefs,
 		route.Namespace,
@@ -75,11 +74,11 @@ func TranslateUDPRouteWithDefaultGateways(route gatewayv1alpha2.UDPRoute, defaul
 	return out
 }
 
-func TranslateTLSRoute(route gatewayv1alpha2.TLSRoute) ir.StreamRoute {
+func TranslateTLSRoute(route gatewayv1.TLSRoute) ir.StreamRoute {
 	return TranslateTLSRouteWithDefaultGateways(route, nil)
 }
 
-func TranslateTLSRouteWithDefaultGateways(route gatewayv1alpha2.TLSRoute, defaultGateways []gatewayv1.Gateway) ir.StreamRoute {
+func TranslateTLSRouteWithDefaultGateways(route gatewayv1.TLSRoute, defaultGateways []gatewayv1.Gateway) ir.StreamRoute {
 	parentRefs := gatewayapi.DefaultGatewayParentRefs(
 		route.Spec.ParentRefs,
 		route.Namespace,

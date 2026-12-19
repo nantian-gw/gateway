@@ -12,7 +12,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 
 	"github.com/nantian-gw/gateway/internal/ir"
@@ -52,14 +51,14 @@ func TestBuildMarksTCPRouteCrossNamespaceBackendWithoutGrant(t *testing.T) {
 				Addresses: []string{"10.0.0.20"},
 			}},
 		},
-		&gatewayv1alpha2.TCPRoute{
+		&gatewayv1.TCPRoute{
 			ObjectMeta: metav1.ObjectMeta{Name: "cross-ns", Namespace: "default"},
-			Spec: gatewayv1alpha2.TCPRouteSpec{
+			Spec: gatewayv1.TCPRouteSpec{
 				CommonRouteSpec: gatewayv1.CommonRouteSpec{
 					ParentRefs: []gatewayv1.ParentReference{{Name: "gw"}},
 				},
-				Rules: []gatewayv1alpha2.TCPRouteRule{{
-					BackendRefs: []gatewayv1alpha2.BackendRef{{
+				Rules: []gatewayv1.TCPRouteRule{{
+					BackendRefs: []gatewayv1.BackendRef{{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name:      "echo",
 							Namespace: &otherNamespace,
@@ -127,14 +126,14 @@ func TestBuildAllowsTCPRouteCrossNamespaceBackendWithReferenceGrant(t *testing.T
 				}},
 			},
 		},
-		&gatewayv1alpha2.TCPRoute{
+		&gatewayv1.TCPRoute{
 			ObjectMeta: metav1.ObjectMeta{Name: "cross-ns", Namespace: "default"},
-			Spec: gatewayv1alpha2.TCPRouteSpec{
+			Spec: gatewayv1.TCPRouteSpec{
 				CommonRouteSpec: gatewayv1.CommonRouteSpec{
 					ParentRefs: []gatewayv1.ParentReference{{Name: "gw"}},
 				},
-				Rules: []gatewayv1alpha2.TCPRouteRule{{
-					BackendRefs: []gatewayv1alpha2.BackendRef{{
+				Rules: []gatewayv1.TCPRouteRule{{
+					BackendRefs: []gatewayv1.BackendRef{{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name:      "echo",
 							Namespace: &otherNamespace,

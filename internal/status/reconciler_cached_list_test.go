@@ -14,7 +14,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-	gatewayv1alpha2 "sigs.k8s.io/gateway-api/apis/v1alpha2"
 	gatewayv1beta1 "sigs.k8s.io/gateway-api/apis/v1beta1"
 	mcsv1alpha1 "sigs.k8s.io/mcs-api/pkg/apis/v1alpha1"
 
@@ -138,10 +137,10 @@ func TestReconcileStandardModeSkipsExperimentalGatewayAPILists(t *testing.T) {
 		restrictedReader{
 			Reader: k8sClient,
 			blockedListTypes: map[reflect.Type]string{
-				reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}): "standard mode should not list TCPRoutes",
-				reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}): "standard mode should not list UDPRoutes",
-				reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}): "standard mode should not list TLSRoutes",
-				reflect.TypeOf(&gatewayv1.ListenerSetList{}):    "standard mode should not list ListenerSets",
+				reflect.TypeOf(&gatewayv1.TCPRouteList{}):    "standard mode should not list TCPRoutes",
+				reflect.TypeOf(&gatewayv1.UDPRouteList{}):    "standard mode should not list UDPRoutes",
+				reflect.TypeOf(&gatewayv1.TLSRouteList{}):    "standard mode should not list TLSRoutes",
+				reflect.TypeOf(&gatewayv1.ListenerSetList{}): "standard mode should not list ListenerSets",
 			},
 		},
 		string(controllerName),
@@ -1098,9 +1097,9 @@ func blockedStatusListTypesForFullReconcile() map[reflect.Type]string {
 		reflect.TypeOf(&gatewayv1.GatewayList{}):             "full reconcile should not use the object reader for Gateway list scans",
 		reflect.TypeOf(&gatewayv1.HTTPRouteList{}):           "full reconcile should not use the object reader for HTTPRoute list scans",
 		reflect.TypeOf(&gatewayv1.GRPCRouteList{}):           "full reconcile should not use the object reader for GRPCRoute list scans",
-		reflect.TypeOf(&gatewayv1alpha2.TCPRouteList{}):      "full reconcile should not use the object reader for TCPRoute list scans",
-		reflect.TypeOf(&gatewayv1alpha2.UDPRouteList{}):      "full reconcile should not use the object reader for UDPRoute list scans",
-		reflect.TypeOf(&gatewayv1alpha2.TLSRouteList{}):      "full reconcile should not use the object reader for TLSRoute list scans",
+		reflect.TypeOf(&gatewayv1.TCPRouteList{}):            "full reconcile should not use the object reader for TCPRoute list scans",
+		reflect.TypeOf(&gatewayv1.UDPRouteList{}):            "full reconcile should not use the object reader for UDPRoute list scans",
+		reflect.TypeOf(&gatewayv1.TLSRouteList{}):            "full reconcile should not use the object reader for TLSRoute list scans",
 		reflect.TypeOf(&gatewayv1beta1.ReferenceGrantList{}): "full reconcile should not use the object reader for ReferenceGrant list scans",
 		reflect.TypeOf(&backend.BackendLBPolicyList{}):       "full reconcile should not use the object reader for BackendLBPolicy list scans",
 		reflect.TypeOf(&unstructured.UnstructuredList{}):     "full reconcile should not use the object reader for BackendTLSPolicy list scans",
