@@ -1,8 +1,13 @@
 package gatewayapi
 
 import (
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 func TestValidateExternalAuthAllowedResponseHeadersRejectsControlHeaders(t *testing.T) {
@@ -78,4 +83,60 @@ func repeatHeader(header string, count int) []string {
 		out[i] = header
 	}
 	return out
+}
+
+func TestExternalAuthControlHeadersMatchVAPAddon(t *testing.T) {
+	path := filepath.Join("..", "..", "deploy", "kubernetes", "addons", "external-auth-headers-vap", "external-auth-headers-vap.yaml")
+	file, err := os.Open(path)
+	if err != nil {
+		t.Fatalf("open VAP addon manifest: %v", err)
+	}
+	defer file.Close()
+
+	var policy struct {
+		Spec struct {
+			Variables []struct {
+				Name       string `yaml:"name"`
+				Expression string `yaml:"expression"`
+			} `yaml:"variables"`
+		} `yaml:"spec"`
+	}
+	if err := yaml.NewDecoder(file).Decode(&policy); err != nil {
+		t.Fatalf("decode VAP addon manifest: %v", err)
+	}
+
+	var expr string
+	for _, variable := range policy.Spec.Variables {
+		if variable.Name == "controlHeaders" {
+			expr = variable.Expression
+			break
+		}
+	}
+	if expr == "" {
+		t.Fatalf("VAP addon manifest has no controlHeaders variable")
+	}
+
+	brackets := regexp.MustCompile(`\[([^\]]*)\]`).FindStringSubmatch(expr)
+	if brackets == nil {
+		t.Fatalf("unexpected controlHeaders expression %q", expr)
+	}
+
+	vapHeaders := map[string]struct{}{}
+	for _, match := range regexp.MustCompile(`'([^']+)'`).FindAllStringSubmatch(brackets[1], -1) {
+		vapHeaders[match[1]] = struct{}{}
+	}
+
+	if len(vapHeaders) != len(externalAuthControlHeaders) {
+		t.Fatalf("VAP addon controlHeaders has %d entries, Go map has %d", len(vapHeaders), len(externalAuthControlHeaders))
+	}
+	for header := range externalAuthControlHeaders {
+		if _, ok := vapHeaders[header]; !ok {
+			t.Errorf("Go externalAuthControlHeaders entry %q is missing from the VAP addon controlHeaders", header)
+		}
+	}
+	for header := range vapHeaders {
+		if _, ok := externalAuthControlHeaders[header]; !ok {
+			t.Errorf("VAP addon controlHeaders entry %q is missing from Go externalAuthControlHeaders", header)
+		}
+	}
 }

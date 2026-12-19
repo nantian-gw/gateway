@@ -242,6 +242,9 @@ func externalHTTPAuthConfig(filter *gatewayv1.HTTPAuthConfig) map[string]any {
 	if allowedHeaders := stringsToConfig(filter.AllowedRequestHeaders); len(allowedHeaders) > 0 {
 		config["allowedHeaders"] = allowedHeaders
 	}
+	// Defense-in-depth: drop invalid headers rather than translating them. Route
+	// status validation already reports the rejection, and omitting them is
+	// fail-closed because no authorization response headers are copied.
 	if len(filter.AllowedResponseHeaders) > 0 && gatewayapi.ValidateExternalAuthAllowedResponseHeaders(filter.AllowedResponseHeaders) == nil {
 		config["allowedResponseHeaders"] = stringsToConfig(filter.AllowedResponseHeaders)
 	}
