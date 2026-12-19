@@ -4,8 +4,8 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	jsoniter "github.com/json-iterator/go"
 	"fmt"
+	jsoniter "github.com/json-iterator/go"
 	"net/http"
 	"regexp"
 	"strings"
@@ -215,17 +215,17 @@ func (s *Server) handleChatbotChat(w http.ResponseWriter, r *http.Request) {
 	// Create the LLM adapter.
 	llm := chatbot.NewOpenAIAdapter(cfg.APIEndpoint, cfg.APIKey, cfg.Model, cfg.Temperature, s.logger)
 
+	sse, ok := newSSEWriter(w)
+	if !ok {
+		http.Error(w, "streaming not supported", http.StatusInternalServerError)
+		return
+	}
+
 	// Set SSE headers.
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache, no-transform")
 	w.Header().Set("Connection", "keep-alive")
 	w.Header().Set("X-Accel-Buffering", "no")
-
-	flusher, ok := w.(http.Flusher)
-	if !ok {
-		http.Error(w, "streaming not supported", http.StatusInternalServerError)
-		return
-	}
 
 	// Stream the LLM response.
 	chunkChan := make(chan string, 64)
@@ -246,17 +246,15 @@ func (s *Server) handleChatbotChat(w http.ResponseWriter, r *http.Request) {
 
 	for chunk := range chunkChan {
 		fullResponse.WriteString(chunk)
-		if _, err := fmt.Fprintf(w, "data: %s\n\n", chunk); err != nil {
+		if err := sse.writeJSON("", sseTokenPayload{Text: chunk}); err != nil {
 			cancel() // cancel the LLM request context to stop token generation
 			return
 		}
-		flusher.Flush()
 	}
 
 	if err := <-errCh; err != nil {
 		s.logger.Error("chatbot streaming error", "error", err)
-		_, _ = fmt.Fprintf(w, "event: error\ndata: %s\n\n", escapeSSEData(err.Error()))
-		flusher.Flush()
+		_ = sse.writeJSON(sseEventError, sseErrorPayload{Error: err.Error()})
 		return
 	}
 
@@ -264,9 +262,7 @@ func (s *Server) handleChatbotChat(w http.ResponseWriter, r *http.Request) {
 	responseText := fullResponse.String()
 	yamlBlocks := extractYAMLBlocks(responseText)
 	if len(yamlBlocks) == 0 {
-		// Signal end of stream.
-		_, _ = fmt.Fprintf(w, "data: [DONE]\n\n")
-		flusher.Flush()
+		_ = sse.writeDone()
 		return
 	}
 
@@ -274,38 +270,49 @@ func (s *Server) handleChatbotChat(w http.ResponseWriter, r *http.Request) {
 	for _, yamlBlock := range yamlBlocks {
 		_, err := chatbot.DryRunValidate(r.Context(), "gateway.networking.k8s.io/nantian-gw", yamlBlock)
 		if err == nil {
-			// Validation succeeded.
-			_, _ = fmt.Fprintf(w, "event: dry_run_status\ndata: {\"success\":true}\n\n")
-			_, _ = fmt.Fprintf(w, "event: manifests\ndata: %s\n\n", escapeSSEData(yamlBlock))
-			flusher.Flush()
+			if sseErr := sse.writeJSON(sseEventDryRunStatus, sseDryRunStatusPayload{Success: true}); sseErr != nil {
+				cancel()
+				return
+			}
+			if sseErr := sse.writeJSON(sseEventManifests, sseManifestsPayload{Manifests: yamlBlock}); sseErr != nil {
+				cancel()
+				return
+			}
 		} else {
-			// Validation failed – stream auto-correction progress.
-			_, _ = fmt.Fprintf(w, "event: dry_run_status\ndata: {\"success\":false,\"error\":\"%s\"}\n\n",
-				escapeSSEData(err.Error()))
-			_, _ = fmt.Fprintf(w, "event: manifests\ndata: %s\n\n", escapeSSEData(yamlBlock))
-			flusher.Flush()
+			if sseErr := sse.writeJSON(sseEventDryRunStatus, sseDryRunStatusPayload{Success: false, Error: err.Error()}); sseErr != nil {
+				cancel()
+				return
+			}
+			if sseErr := sse.writeJSON(sseEventManifests, sseManifestsPayload{Manifests: yamlBlock}); sseErr != nil {
+				cancel()
+				return
+			}
 
-			runAutoCorrectSSE(r.Context(), w, flusher, llm, systemPrompt, req.Prompt, history, err)
+			if sseErr := runAutoCorrectSSE(r.Context(), sse, llm, systemPrompt, req.Prompt, history, err); sseErr != nil {
+				cancel()
+				return
+			}
 		}
 	}
 
-	// Signal end of stream.
-	_, _ = fmt.Fprintf(w, "data: [DONE]\n\n")
-	flusher.Flush()
+	_ = sse.writeDone()
 }
 
 // runAutoCorrectSSE streams the auto-correction loop progress via SSE.
+// It returns an error only when writing to the client fails.
 func runAutoCorrectSSE(
 	ctx context.Context,
-	w http.ResponseWriter,
-	flusher http.Flusher,
+	sse *sseWriter,
 	llm chatbot.LLMClient,
 	systemPrompt string,
 	userQuery string,
 	history []chatbot.Message,
 	initialErr error,
-) {
+) error {
 	const maxRetries = 2
+
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 
 	correctionHistory := append([]chatbot.Message(nil), history...)
 	correctionHistory = append(correctionHistory,
@@ -315,9 +322,12 @@ func runAutoCorrectSSE(
 
 	lastErr := initialErr
 	for attempt := 1; attempt <= maxRetries; attempt++ {
-		_, _ = fmt.Fprintf(w, "event: correction_progress\ndata: {\"attempt\":%d,\"maxRetries\":%d}\n\n",
-			attempt, maxRetries)
-		flusher.Flush()
+		if err := sse.writeJSON(sseEventCorrectionProgress, sseCorrectionProgressPayload{
+			Attempt:    attempt,
+			MaxRetries: maxRetries,
+		}); err != nil {
+			return err
+		}
 
 		feedback := fmt.Sprintf(
 			"The YAML manifests you generated failed Kubernetes validation with the following error:\n\n%s\n\nPlease fix the manifests and regenerate them. Output ONLY the corrected YAML, no other text.",
@@ -334,15 +344,14 @@ func runAutoCorrectSSE(
 		var corrected strings.Builder
 		for chunk := range chunkChan {
 			corrected.WriteString(chunk)
-			_, _ = fmt.Fprintf(w, "data: %s\n\n", chunk)
-			flusher.Flush()
+			if err := sse.writeJSON("", sseTokenPayload{Text: chunk}); err != nil {
+				cancel()
+				return err
+			}
 		}
 
 		if streamErr := <-errCh; streamErr != nil {
-			_, _ = fmt.Fprintf(w, "event: correction_error\ndata: {\"error\":\"%s\"}\n\n",
-				escapeSSEData(streamErr.Error()))
-			flusher.Flush()
-			return
+			return sse.writeJSON(sseEventCorrectionError, sseErrorPayload{Error: streamErr.Error()})
 		}
 
 		correctionHistory = append(correctionHistory,
@@ -356,22 +365,28 @@ func runAutoCorrectSSE(
 			_, dryRunErr := chatbot.DryRunValidate(ctx, "gateway.networking.k8s.io/nantian-gw", yb)
 			if dryRunErr == nil {
 				validated = true
-				_, _ = fmt.Fprintf(w, "event: dry_run_status\ndata: {\"success\":true,\"corrected\":true}\n\n")
-				_, _ = fmt.Fprintf(w, "event: manifests\ndata: %s\n\n", escapeSSEData(yb))
-				flusher.Flush()
+				if err := sse.writeJSON(sseEventDryRunStatus, sseDryRunStatusPayload{Success: true, Corrected: true}); err != nil {
+					return err
+				}
+				if err := sse.writeJSON(sseEventManifests, sseManifestsPayload{Manifests: yb}); err != nil {
+					return err
+				}
 				break
 			}
 			lastErr = dryRunErr
 		}
 
 		if validated {
-			return
+			return nil
 		}
 	}
 
-	_, _ = fmt.Fprintf(w, "event: correction_failed\ndata: {\"error\":\"validation failed after %d retries\"}\n\n",
-		maxRetries)
-	flusher.Flush()
+	if err := sse.writeJSON(sseEventCorrectionFailed, sseErrorPayload{
+		Error: fmt.Sprintf("validation failed after %d retries", maxRetries),
+	}); err != nil {
+		return err
+	}
+	return nil
 }
 
 // yamlBlockPattern matches fenced YAML code blocks.
@@ -392,15 +407,6 @@ func extractYAMLBlocks(text string) []string {
 		}
 	}
 	return blocks
-}
-
-// escapeSSEData escapes a string for safe inclusion in an SSE data field.
-// Splits multi-line content into separate data: lines per SSE spec.
-func escapeSSEData(s string) string {
-	s = strings.ReplaceAll(s, "\\", "\\\\")
-	s = strings.ReplaceAll(s, "\"", "\\\"")
-	s = strings.ReplaceAll(s, "\n", "\\n")
-	return s
 }
 
 // buildSystemPrompt constructs the system prompt with RAG context.
