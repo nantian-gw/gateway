@@ -4,9 +4,12 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	jsoniter "github.com/json-iterator/go"
 	"fmt"
+	jsoniter "github.com/json-iterator/go"
+	"log/slog"
 	"net/http"
+	"net/url"
+	"os"
 	"regexp"
 	"strings"
 
@@ -19,9 +22,11 @@ import (
 )
 
 const (
-	chatbotConfigNamespace = "nantian-gw"
-	chatbotConfigSecret    = "chatbot-config" //nolint:gosec // G101: config map name, not a credential
-	maxChatHistoryMessages = 40
+	chatbotConfigNamespace         = "nantian-gw"
+	chatbotConfigSecret            = "chatbot-config" //nolint:gosec // G101: config map name, not a credential
+	maxChatHistoryMessages         = 40
+	chatbotAllowHTTPEndpointEnv    = "CHATBOT_ALLOW_HTTP_ENDPOINT"
+	chatbotAllowedEndpointHostsEnv = "CHATBOT_ALLOWED_ENDPOINT_HOSTS"
 )
 
 // maskAPIKey returns a masked version of the API key for safe display.
@@ -71,11 +76,83 @@ func (s *Server) handleChatbotConfig(w http.ResponseWriter, r *http.Request) {
 }
 
 type chatbotConfigRequest struct {
-	Provider    string  `json:"provider"`
-	APIEndpoint string  `json:"apiEndpoint"`
-	APIKey      string  `json:"apiKey"`
-	Model       string  `json:"model"`
-	Temperature float64 `json:"temperature"`
+	Provider    string   `json:"provider"`
+	APIEndpoint string   `json:"apiEndpoint"`
+	APIKey      string   `json:"apiKey"`
+	Model       string   `json:"model"`
+	Temperature *float64 `json:"temperature"`
+}
+
+// validateChatbotAPIEndpoint parses and validates a caller-supplied apiEndpoint.
+// Only https endpoints with a non-empty host and no userinfo are accepted;
+// http requires the explicit CHATBOT_ALLOW_HTTP_ENDPOINT=true development
+// opt-in. When CHATBOT_ALLOWED_ENDPOINT_HOSTS is set, the host must also be
+// one of its comma-separated entries.
+func validateChatbotAPIEndpoint(raw string) error {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return fmt.Errorf("apiEndpoint is not a valid URL: %w", err)
+	}
+	if u.Host == "" {
+		return fmt.Errorf("apiEndpoint must include a host")
+	}
+	if u.User != nil {
+		return fmt.Errorf("apiEndpoint must not include userinfo")
+	}
+	switch strings.ToLower(u.Scheme) {
+	case "https":
+	case "http":
+		if os.Getenv(chatbotAllowHTTPEndpointEnv) != "true" {
+			return fmt.Errorf("apiEndpoint must use https (set %s=true to allow http in development)", chatbotAllowHTTPEndpointEnv)
+		}
+	default:
+		return fmt.Errorf("apiEndpoint must use https")
+	}
+	if allowed := parseAllowedChatbotEndpointHosts(); len(allowed) > 0 {
+		host := strings.ToLower(u.Hostname())
+		if _, ok := allowed[host]; !ok {
+			return fmt.Errorf("apiEndpoint host %q is not allowed", host)
+		}
+	}
+	return nil
+}
+
+func parseAllowedChatbotEndpointHosts() map[string]struct{} {
+	raw := os.Getenv(chatbotAllowedEndpointHostsEnv)
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	allowed := make(map[string]struct{})
+	for _, entry := range strings.Split(raw, ",") {
+		if host := strings.ToLower(strings.TrimSpace(entry)); host != "" {
+			allowed[host] = struct{}{}
+		}
+	}
+	return allowed
+}
+
+func sameChatbotEndpoint(current, next string) bool {
+	normalize := func(raw string) string {
+		u, err := url.Parse(raw)
+		if err != nil {
+			return strings.TrimRight(raw, "/")
+		}
+		u.Scheme = strings.ToLower(u.Scheme)
+		u.Host = strings.ToLower(u.Host)
+		u.Path = strings.TrimRight(u.Path, "/")
+		return u.String()
+	}
+	return normalize(current) == normalize(next)
+}
+
+// chatbotEndpointHost returns only the host portion of an endpoint for audit
+// logging; credentials, paths, and query parameters are never logged.
+func chatbotEndpointHost(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Hostname() == "" {
+		return ""
+	}
+	return strings.ToLower(u.Hostname())
 }
 
 // handleChatbotConfigPut (PUT) writes the chatbot configuration into the
@@ -89,6 +166,17 @@ func (s *Server) handleChatbotConfigPut(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	if req.Temperature != nil && (*req.Temperature < 0 || *req.Temperature > 2) {
+		s.respondRequestError(w, errInvalidRequest(fmt.Sprintf("temperature %.2f is out of range [0, 2]", *req.Temperature)))
+		return
+	}
+	if req.APIEndpoint != "" {
+		if err := validateChatbotAPIEndpoint(req.APIEndpoint); err != nil {
+			s.respondRequestError(w, errInvalidRequest(err.Error()))
+			return
+		}
+	}
+
 	k8sClient := s.resources.client
 	ctx := r.Context()
 
@@ -96,15 +184,27 @@ func (s *Server) handleChatbotConfigPut(w http.ResponseWriter, r *http.Request) 
 	key := client.ObjectKey{Namespace: chatbotConfigNamespace, Name: chatbotConfigSecret}
 	getErr := k8sClient.Get(ctx, key, secret)
 
+	existingKey := ""
+	existingEndpoint := ""
+	if getErr == nil && secret.Data != nil {
+		existingKey = string(secret.Data["api-key"])
+		existingEndpoint = string(secret.Data["api-endpoint"])
+	}
+
+	hasNewKey := req.APIKey != "" && !isMaskedKey(req.APIKey)
+	endpointChanged := req.APIEndpoint != "" && !sameChatbotEndpoint(existingEndpoint, req.APIEndpoint)
+	if endpointChanged && existingKey != "" && !hasNewKey {
+		s.respondRequestError(w, errInvalidRequest("apiEndpoint changed: provide a new apiKey; the previously stored key is not reused for a different endpoint"))
+		return
+	}
+
 	data := map[string]string{}
 
-	// Preserve existing api-key when the request contains a masked key.
-	if req.APIKey != "" && !isMaskedKey(req.APIKey) {
+	// Preserve the existing api-key only when the endpoint is unchanged.
+	if hasNewKey {
 		data["api-key"] = req.APIKey
-	} else if getErr == nil && secret.Data != nil {
-		if existingKey, ok := secret.Data["api-key"]; ok {
-			data["api-key"] = string(existingKey)
-		}
+	} else if existingKey != "" {
+		data["api-key"] = existingKey
 	}
 
 	if req.Provider != "" {
@@ -116,8 +216,8 @@ func (s *Server) handleChatbotConfigPut(w http.ResponseWriter, r *http.Request) 
 	if req.Model != "" {
 		data["model"] = req.Model
 	}
-	if req.Temperature != 0 || len(data) > 0 {
-		data["temperature"] = fmt.Sprintf("%.2f", req.Temperature)
+	if req.Temperature != nil {
+		data["temperature"] = fmt.Sprintf("%.2f", *req.Temperature)
 	}
 
 	// If the secret doesn't exist, create it; otherwise update.
@@ -152,6 +252,13 @@ func (s *Server) handleChatbotConfigPut(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
+	if endpointChanged {
+		s.logger.Info("chatbot config endpoint changed",
+			slog.String("log_type", "audit"),
+			slog.String("old_host", chatbotEndpointHost(existingEndpoint)),
+			slog.String("new_host", chatbotEndpointHost(req.APIEndpoint)),
+		)
+	}
 	s.logger.Info("chatbot config updated")
 	s.respondJSON(w, map[string]any{"status": "ok"})
 }
