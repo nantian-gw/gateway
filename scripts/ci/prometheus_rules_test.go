@@ -13,9 +13,13 @@ import (
 )
 
 type prometheusRule struct {
-	Record string `yaml:"record"`
-	Alert  string `yaml:"alert"`
-	Expr   string `yaml:"expr"`
+	Record        string            `yaml:"record"`
+	Alert         string            `yaml:"alert"`
+	Expr          string            `yaml:"expr"`
+	For           string            `yaml:"for,omitempty"`
+	KeepFiringFor string            `yaml:"keep_firing_for,omitempty"`
+	Labels        map[string]string `yaml:"labels,omitempty"`
+	Annotations   map[string]string `yaml:"annotations,omitempty"`
 }
 
 type prometheusRuleGroup struct {
@@ -35,12 +39,15 @@ type operatorRulesFile struct {
 
 var (
 	prometheusBundleMetricRE = regexp.MustCompile(`\bnantian_[a-zA-Z0-9_]+\b`)
-	goMetricLiteralRE        = regexp.MustCompile("[\"\x60](nantian_[a-zA-Z0-9_]+)[\"\x60]")
+	goMetricNameRE           = regexp.MustCompile(`Name:\s*"(nantian_[a-zA-Z0-9_]+)"`)
 )
 
 // Metrics emitted by the Rust data plane (nantian-gw/dataplane) that the
 // Prometheus bundle may reference. The data plane source lives in a sibling
-// repository, so keep this list in sync when rules start using new metrics.
+// repository; refresh this list from its admin metrics implementation
+// (crates/ntgw-app/src/admin/metrics/) when rules start using new metrics.
+// "nantian_gw_dataplane_ready" is the canonical alias of
+// "nantian_gateway_dataplane_ready".
 var dataplaneEmittedMetrics = map[string]struct{}{
 	"nantian_gateway_dataplane_ready":                          {},
 	"nantian_gw_dataplane_ready":                               {},
@@ -171,8 +178,11 @@ func gatewayEmittedMetrics(t *testing.T) map[string]struct{} {
 			if entry.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 				return nil
 			}
-			for _, match := range goMetricLiteralRE.FindAllStringSubmatch(string(readFile(t, path)), -1) {
+			for _, match := range goMetricNameRE.FindAllStringSubmatch(string(readFile(t, path)), -1) {
 				metrics[match[1]] = struct{}{}
+				if alias, ok := canonicalMetricAliasName(match[1]); ok {
+					metrics[alias] = struct{}{}
+				}
 			}
 			return nil
 		})
@@ -181,6 +191,25 @@ func gatewayEmittedMetrics(t *testing.T) map[string]struct{} {
 		}
 	}
 	return metrics
+}
+
+func canonicalMetricAliasName(name string) (string, bool) {
+	switch {
+	case name == "":
+		return "", false
+	case strings.HasPrefix(name, "nantian_gw_"):
+		return "", false
+	case strings.HasPrefix(name, "nantian_gateway_controlplane_"):
+		return "nantian_gw_controlplane_" + strings.TrimPrefix(name, "nantian_gateway_controlplane_"), true
+	case strings.HasPrefix(name, "nantian_gateway_snapshot_"):
+		return "nantian_gw_controlplane_snapshot_" + strings.TrimPrefix(name, "nantian_gateway_snapshot_"), true
+	case name == "nantian_gateway_build_info":
+		return "nantian_gw_controlplane_build_info", true
+	case strings.HasPrefix(name, "nantian_controlplane_"):
+		return "nantian_gw_controlplane_" + strings.TrimPrefix(name, "nantian_controlplane_"), true
+	default:
+		return "", false
+	}
 }
 
 func isEmittedMetric(name string, emitted map[string]struct{}) bool {
