@@ -114,7 +114,15 @@ func NewServer(
 
 	handler := wrapAuthHandler(mux, opts)
 	handler = wrapAuditHandler(handler, opts)
-	if rl := newRateLimiter(opts.RateLimitRPS, opts.RateLimitBurst, opts.TrustedProxies); rl != nil {
+	rps := opts.RateLimitRPS
+	burst := opts.RateLimitBurst
+	if rps <= 0 {
+		rps = defaultAdminRateLimitRPS
+	}
+	if burst <= 0 {
+		burst = defaultAdminRateLimitBurst
+	}
+	if rl := newRateLimiter(rps, burst, opts.TrustedProxies); rl != nil {
 		s.rateLimiter = rl
 		handler = rl.middleware(handler)
 	}
